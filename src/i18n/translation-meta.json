@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T14:57:47.288Z",
+  "updatedAt": "2026-12-02T16:08:08.724Z",
   "source": {
     "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
     "locale.pickerAria": "b2614ab78fc967579b0f2ca1de521173bb786444cc994c6da12a1c5e5573d931",
@@ -1657,7 +1657,8 @@
     "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
     "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
     "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-    "common.cacheStatus.refreshCacheAria": "03a78731cc8b9b7fe83d6584e8cbbc382c7cd0f54ea939199e99c1fd26f7827c"
+    "common.cacheStatus.refreshCacheAria": "03a78731cc8b9b7fe83d6584e8cbbc382c7cd0f54ea939199e99c1fd26f7827c",
+    "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "locales": {
     "zh": {
@@ -3316,7 +3317,8 @@
       "common.cacheStatus.cached": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
-      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862"
+      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "es": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -4974,7 +4976,8 @@
       "common.cacheStatus.cached": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
-      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862"
+      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "fr": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -6632,7 +6635,8 @@
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-      "common.cacheStatus.refreshCacheAria": "03a78731cc8b9b7fe83d6584e8cbbc382c7cd0f54ea939199e99c1fd26f7827c"
+      "common.cacheStatus.refreshCacheAria": "03a78731cc8b9b7fe83d6584e8cbbc382c7cd0f54ea939199e99c1fd26f7827c",
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "de": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -8290,7 +8294,8 @@
       "common.cacheStatus.cached": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
-      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862"
+      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "ja": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -9948,7 +9953,8 @@
       "common.cacheStatus.cached": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
-      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862"
+      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "pt": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -11606,7 +11612,8 @@
       "common.cacheStatus.cached": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
-      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862"
+      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "ru": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -13264,7 +13271,8 @@
       "common.cacheStatus.cached": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
-      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862"
+      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "ko": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -14922,7 +14930,8 @@
       "common.cacheStatus.cached": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
-      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862"
+      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "it": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -16580,7 +16589,8 @@
       "common.cacheStatus.cached": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
-      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862"
+      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "ar": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -18238,7 +18248,8 @@
       "common.cacheStatus.cached": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
-      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862"
+      "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   }
 }

@@ -174,7 +174,8 @@
             "2": "寻找“ Idling App” 或类似",
             "3": "删除或取消此应用程序的访问",
             "4": "确认删除"
-          }
+          },
+          "link": ""
         },
         "google": {
           "steps": {
@@ -1505,7 +1506,8 @@
       },
       "modrinthMetricsTitle": "模拟量子",
       "technologyStackTitle": "技术堆栈"
-    }
+    },
+    "totalProjectCount": 38
   },
   "admin": {
     "dashboard": {

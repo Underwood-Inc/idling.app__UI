@@ -185,7 +185,8 @@
             "2": "\"Idling App\" や \"Idling App\" などを検索",
             "3": "このアプリへのアクセスを削除または削除する",
             "4": "取り外しを確認して下さい"
-          }
+          },
+          "link": ""
         }
       }
     },
@@ -1505,7 +1506,8 @@
       "privacyNote": "数値はModrinthと表紙のMinecraftプロジェクトのみです。 ビルドバイ ビット購入とメトリックの更新は公開されません。 当社の他のアプリケーションでダウンロード、アクティビティ、またはユーザーをトラッキングしません。設計、プライバシーにより、これらのプロジェクトに公開メトリックはありません.",
       "modrinthMetricsTitle": "Modrinth メトリック",
       "technologyStackTitle": "技術スタック"
-    }
+    },
+    "totalProjectCount": 38
   },
   "admin": {
     "dashboard": {

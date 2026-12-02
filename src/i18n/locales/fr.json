@@ -185,7 +185,8 @@
             "2": "Recherchez \"Idling App\" ou similaire",
             "3": "Supprimer ou révoquer l'accès à cette application",
             "4": "Confirmer l'enlèvement"
-          }
+          },
+          "link": ""
         }
       }
     },
@@ -1505,7 +1506,8 @@
       },
       "modrinthMetricsTitle": "Modrinth Metrics",
       "technologyStackTitle": "Stack technologique"
-    }
+    },
+    "totalProjectCount": 38
   },
   "admin": {
     "dashboard": {

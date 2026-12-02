@@ -736,8 +736,7 @@ type RootTranslation = {
 						 */
 						'4': string
 					}
-					link: {
-					}
+					link: string
 				}
 			}
 		}
@@ -8326,8 +8325,7 @@ export type TranslationFunctions = {
 						 */
 						'4': () => LocalizedString
 					}
-					link: {
-					}
+					link: () => LocalizedString
 				}
 			}
 		}

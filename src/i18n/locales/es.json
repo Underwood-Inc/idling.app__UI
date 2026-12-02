@@ -185,7 +185,8 @@
             "2": "Busque \"Aplicación de cobertura\" o similar",
             "3": "Eliminar o revocar el acceso para esta aplicación",
             "4": "Confirme la eliminación"
-          }
+          },
+          "link": ""
         }
       }
     },
@@ -1505,7 +1506,8 @@
       },
       "modrinthMetricsTitle": "Modrinth Metrics",
       "technologyStackTitle": "Technology Stack"
-    }
+    },
+    "totalProjectCount": 38
   },
   "admin": {
     "dashboard": {

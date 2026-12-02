@@ -203,7 +203,8 @@
             "2": "\"Idling App\"또는 유사한 것",
             "3": "이 앱에 대한 액세스 제거 또는 수정",
             "4": "제거 확인"
-          }
+          },
+          "link": ""
         }
       }
     }
@@ -1505,7 +1506,8 @@
       "modrinthMetricsTitle": "Modrinth 미터",
       "technologyStackTitle": "기술 스택",
       "privacyNote": "그림은 Modrinth 및 Cover에 나열된 Minecraft 프로젝트 만 있습니다. 내장By Bit 구매 및 업데이트 메트릭은 공개되지 않습니다. 우리는 다운로드, 활동, 또는 다른 응용 프로그램에 대한 사용자를 추적하지 않습니다 - 디자인, 개인 정보 보호를위한 - 그래서 그 프로젝트에 대한 공공 미터가 없습니다."
-    }
+    },
+    "totalProjectCount": 38
   },
   "admin": {
     "dashboard": {

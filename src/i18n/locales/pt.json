@@ -203,7 +203,8 @@
             "3": "Remover ou revogar o acesso para esta aplicação",
             "4": "Confirmar a remoção"
           },
-          "title": "Revogar o Acesso de OAuth"
+          "title": "Revogar o Acesso de OAuth",
+          "link": ""
         }
       }
     }
@@ -1505,7 +1506,8 @@
       },
       "modrinthMetricsTitle": "Métrica Modrinta",
       "technologyStackTitle": "Pilha de Tecnologia"
-    }
+    },
+    "totalProjectCount": 38
   },
   "admin": {
     "dashboard": {
