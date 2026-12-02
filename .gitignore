@@ -6,8 +6,6 @@
 /vendor/*
 !/vendor/@strixun/
 !/vendor/@strixun/**
-!/vendor/@strixun/**/dist/
-!/vendor/@strixun/**/dist/**
 /.pnp
 .pnp.js
 .pnpm-store/
@@ -65,6 +63,8 @@ __pycache__/
 build/
 develop-eggs/
 dist/
+!vendor/@strixun/otp-login/dist/
+!vendor/@strixun/otp-login/dist/**
 downloads/
 eggs/
 .eggs/
