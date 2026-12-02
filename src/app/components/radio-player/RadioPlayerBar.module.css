@@ -1335,7 +1335,8 @@
   flex: 0 0 auto;
   flex-shrink: 0;
   margin-left: auto;
-  padding-inline-end: 0.15rem;
+  min-width: 0;
+  padding-inline-end: 0;
 }
 
 .toolsDivider {

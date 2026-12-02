@@ -14,6 +14,7 @@ import {
   resolveRadioPlayerAccountMenuPosition,
   type RadioPlayerAccountMenuPlacement,
 } from './radioPlayerAccountMenuPosition';
+import { resolveRadioPlayerAccountMenuPortalRoot } from './radioPlayerAccountMenuPortal';
 import styles from './RadioPlayerAccountMenu.module.css';
 import { useAuthCopy } from '../auth/useAuthCopy';
 import { resolveAuthProviderLabel } from '@molecules/i18n/resolveAuthProviderLabel';
@@ -27,13 +28,6 @@ export interface RadioPlayerAccountMenuProps {
 interface RadioPlayerAccountMenuPanelStyle extends CSSProperties {
   top?: number;
   left?: number;
-}
-
-function getAccountMenuPortalRoot(): HTMLElement | null {
-  if (typeof document === 'undefined') {
-    return null;
-  }
-  return document.getElementById('overlay-portal') ?? document.body;
 }
 
 export function RadioPlayerAccountMenu({
@@ -127,10 +121,19 @@ export function RadioPlayerAccountMenu({
       }
     };
 
-    document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
+
+    let removePointerDown: (() => void) | null = null;
+    const frame = window.requestAnimationFrame(() => {
+      document.addEventListener('pointerdown', onPointerDown);
+      removePointerDown = () => {
+        document.removeEventListener('pointerdown', onPointerDown);
+      };
+    });
+
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
+      window.cancelAnimationFrame(frame);
+      removePointerDown?.();
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [close, open]);
@@ -150,7 +153,7 @@ export function RadioPlayerAccountMenu({
     left: position.left,
   };
 
-  const portalRoot = portalReady ? getAccountMenuPortalRoot() : null;
+  const portalRoot = portalReady ? resolveRadioPlayerAccountMenuPortalRoot() : null;
 
   const menuPanel = open ? (
     <div
@@ -268,7 +271,7 @@ export function RadioPlayerAccountMenu({
         }}
       >
         {signedIn ? (
-          <AuthAvatar size="sm" />
+          <AuthAvatar size="xxs" />
         ) : (
           <SiteIcon id="user" sizeRem={0.9} title="" />
         )}
