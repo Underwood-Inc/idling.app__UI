@@ -185,7 +185,7 @@ export function RadioPlayerAccountMenu({
             ) : (
               <>
                 <InstantLink
-                  href={`${NAV_PATHS.SIGN_IN}?provider=google`}
+                  href={`${NAV_PATHS.SIGNIN}?provider=google`}
                   className={styles.menuItem}
                   role="menuitem"
                   onClick={close}
@@ -193,7 +193,7 @@ export function RadioPlayerAccountMenu({
                   {resolveAuthProviderLabel(auth.signIn.providers, 'google')}
                 </InstantLink>
                 <InstantLink
-                  href={`${NAV_PATHS.SIGN_IN}?provider=twitch`}
+                  href={`${NAV_PATHS.SIGNIN}?provider=twitch`}
                   className={styles.menuItem}
                   role="menuitem"
                   onClick={close}
