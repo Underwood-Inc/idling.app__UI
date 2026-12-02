@@ -2,13 +2,13 @@ name: Quality Assurance
 
 # Concurrency group to cancel in-progress runs on PR updates
 concurrency:
-  group: tests-pr-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
+  group: tests-pr-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 # PERFORMANCE OPTIMIZATION:
-# This workflow uses a shared setup job to install dependencies and browsers once,
-# then caches them for reuse across all matrix jobs. This significantly reduces
-# build time and resource usage compared to each matrix job installing dependencies separately.
+# Shared setup installs pnpm deps only (fast). Playwright browsers install in a
+# separate job so Vitest / production build / docs are not blocked by apt + browsers.
+# Cache keys use pnpm-lock.yaml only (version bumps in package.json do not bust cache).
 
 on:
   push:
@@ -51,7 +51,7 @@ env:
   NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN: ${{ secrets.NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN }}
 jobs:
   setup:
-    timeout-minutes: 20
+    timeout-minutes: 10
     name: Setup Environment
     runs-on: ubuntu-latest
     environment: actions
@@ -86,24 +86,76 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Install Playwright browsers for caching
-      - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps
-
-      # Cache dependencies and browsers to speed up future runs
-      - name: Cache dependencies and browsers
+      # Cache dependencies only — Playwright browsers cached in playwright-browser-cache job
+      - name: Cache dependencies
         id: cache
         uses: actions/cache/save@v4
         with:
+          path: node_modules
+          key: ${{ runner.os }}-pnpm-deps-${{ hashFiles('pnpm-lock.yaml') }}
+
+  playwright-browser-cache:
+    timeout-minutes: 25
+    name: Playwright Browser Cache
+    needs: setup
+    runs-on: ubuntu-latest
+    environment: actions
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack install
+
+      - name: Restore dependencies cache
+        id: deps-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-pnpm-deps-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-deps-
+            ${{ runner.os }}-deps-browsers-
+          fail-on-cache-miss: false
+
+      - name: Install dependencies
+        if: steps.deps-restore.outputs.cache-hit != 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Restore Playwright browsers cache
+        id: pw-restore
+        uses: actions/cache/restore@v4
+        with:
           path: |
-            node_modules
             ~/.cache/playwright
             ~/.cache/ms-playwright
-          key: ${{ runner.os }}-deps-browsers-${{ hashFiles('**/pnpm-lock.yaml', '**/package.json') }}
+          key: ${{ runner.os }}-playwright-browsers-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-browsers-
+            ${{ runner.os }}-deps-browsers-
+          fail-on-cache-miss: false
+
+      - name: Install Playwright browsers
+        if: steps.pw-restore.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps
+
+      - name: Cache Playwright browsers
+        if: steps.pw-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/playwright
+            ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-browsers-${{ hashFiles('pnpm-lock.yaml') }}
 
   playwright-tests:
     name: Playwright Tests
-    needs: setup
+    needs: [setup, playwright-browser-cache]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: actions
@@ -147,27 +199,40 @@ jobs:
           corepack install
 
 
-      # Restore cached dependencies and browsers from setup job
-      - name: Restore dependencies and browsers cache
-        id: cache-restore
+      # Restore cached dependencies and browsers (from setup + playwright-browser-cache)
+      - name: Restore dependencies cache
+        id: deps-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-pnpm-deps-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-deps-
+            ${{ runner.os }}-deps-browsers-
+          fail-on-cache-miss: false
+
+      - name: Restore Playwright browsers cache
+        id: pw-restore
         uses: actions/cache/restore@v4
         with:
           path: |
-            node_modules
             ~/.cache/playwright
             ~/.cache/ms-playwright
-          key: ${{ runner.os }}-deps-browsers-${{ hashFiles('**/pnpm-lock.yaml', '**/package.json') }}
+          key: ${{ runner.os }}-playwright-browsers-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
+            ${{ runner.os }}-playwright-browsers-
             ${{ runner.os }}-deps-browsers-
-            ${{ runner.os }}-deps-
           fail-on-cache-miss: false
 
-      # Install dependencies if cache miss (first run or cache eviction)
       - name: Install dependencies and browsers
-        if: steps.cache-restore.outputs.cache-hit != 'true'
+        if: steps.deps-restore.outputs.cache-hit != 'true' || steps.pw-restore.outputs.cache-hit != 'true'
         run: |
-          pnpm install --frozen-lockfile
-          pnpm exec playwright install --with-deps
+          if [[ "${{ steps.deps-restore.outputs.cache-hit }}" != "true" ]]; then
+            pnpm install --frozen-lockfile
+          fi
+          if [[ "${{ steps.pw-restore.outputs.cache-hit }}" != "true" ]]; then
+            pnpm exec playwright install --with-deps
+          fi
 
       # Setup test database
       - name: Run migrations
@@ -239,14 +304,14 @@ jobs:
 
       # Restore cached dependencies from setup job
       - name: Restore dependencies cache
+        id: cache-restore
         uses: actions/cache/restore@v4
         with:
-          path: |
-            node_modules
-          key: ${{ runner.os }}-deps-browsers-${{ hashFiles('**/pnpm-lock.yaml', '**/package.json') }}
+          path: node_modules
+          key: ${{ runner.os }}-pnpm-deps-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
+            ${{ runner.os }}-pnpm-deps-
             ${{ runner.os }}-deps-browsers-
-            ${{ runner.os }}-deps-
           fail-on-cache-miss: false
 
       # Install dependencies if cache miss
@@ -679,10 +744,10 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: node_modules
-          key: ${{ runner.os }}-deps-browsers-${{ hashFiles('**/pnpm-lock.yaml', '**/package.json') }}
+          key: ${{ runner.os }}-pnpm-deps-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
+            ${{ runner.os }}-pnpm-deps-
             ${{ runner.os }}-deps-browsers-
-            ${{ runner.os }}-deps-
           fail-on-cache-miss: false
 
       - name: Install dependencies
@@ -724,14 +789,11 @@ jobs:
         id: cache-restore
         uses: actions/cache/restore@v4
         with:
-          path: |
-            node_modules
-            ~/.cache/playwright
-            ~/.cache/ms-playwright
-          key: ${{ runner.os }}-deps-browsers-${{ hashFiles('**/pnpm-lock.yaml', '**/package.json') }}
+          path: node_modules
+          key: ${{ runner.os }}-pnpm-deps-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
+            ${{ runner.os }}-pnpm-deps-
             ${{ runner.os }}-deps-browsers-
-            ${{ runner.os }}-deps-
           fail-on-cache-miss: false
 
       # Install dependencies if cache miss (first run or cache eviction)
