@@ -13,6 +13,7 @@ import { resolveRadioSongFavoriteUserId } from '@widgets/radio-player/radioSongF
 import { useSession } from 'next-auth/react';
 import { useRadioStationPanelHeight } from '@lib/hooks/useRadioStationPanelHeight';
 import { useRadioMetaWidth } from '@lib/hooks/useRadioMetaWidth';
+import { useRadioControlBarPreferences } from '@lib/hooks/useRadioControlBarPreferences';
 import { HumanFriendlySearchHighlight } from '@molecules/humanFriendlySearch/HumanFriendlySearchHighlight';
 import { parseHumanFriendlySearchQuery } from '@molecules/humanFriendlySearch/parseHumanFriendlySearchQuery';
 import { SiteIcon } from '@molecules/lucide/SiteIcon';
@@ -95,16 +96,18 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import styles from './RadioPlayerBar.module.css';
 import { RadioPlayerBpmDisplay } from './RadioPlayerBpmDisplay';
+import { RadioPlayerDockBarStyleSelect } from './RadioPlayerDockBarStyleSelect';
 import { RadioPlayerEqualizerPanel } from './RadioPlayerEqualizerPanel';
 import { RadioPlayerLocaleSection } from './RadioPlayerLocaleSection';
 import { RadioPlayerPanelResizeHandle } from './RadioPlayerPanelResizeHandle';
+import { RadioPlayerSettingSwitch } from './RadioPlayerSettingSwitch';
 import { RadioPlayerVolumeFader } from './RadioPlayerVolumeFader';
 import { RadioPlayerTrackTitleTip } from './RadioPlayerTrackTitleTip';
 import { RadioPlayerOverflowText } from './RadioPlayerOverflowText';
 import { RadioPlayerTrackSearchButton } from './RadioPlayerTrackSearchButton';
 import { RadioPlayerSongSaveButton } from './RadioPlayerSongSaveButton';
 import { RadioPlayerSavedSongsPanel } from './RadioPlayerSavedSongsPanel';
-import { RadioPlayerViewSavedSongsButton } from './RadioPlayerViewSavedSongsButton';
+import { RadioPlayerAccountMenu } from './RadioPlayerAccountMenu';
 
 export interface RadioPlayerBarPlaybackState {
   isPlaying: boolean;
@@ -155,8 +158,13 @@ export function RadioPlayerVolumeStepper({ volume, onChange }: RadioPlayerVolume
 
 export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   const radioCopy = useRadioCopy();
-  const { aria: radioAria, bar: radioBar, settings: radioSettings, visualizer: radioViz } =
-    radioCopy;
+  const {
+    account: radioAccount,
+    aria: radioAria,
+    bar: radioBar,
+    settings: radioSettings,
+    visualizer: radioViz,
+  } = radioCopy;
   const {
     handle: contextHandle,
     stationDefinitions,
@@ -195,10 +203,8 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   const stationPanelRef = useRef<HTMLElement>(null);
   const settingsPanelRef = useRef<HTMLElement>(null);
   const savedSongsPanelRef = useRef<HTMLElement>(null);
-  const lookPanelRef = useRef<HTMLDivElement>(null);
   const stationSearchInputRef = useRef<HTMLInputElement>(null);
   const prevActivePanelRef = useRef<RadioPlayerPanel>(null);
-  const prevLookPanelOpenRef = useRef(false);
   const lastSyncedStationRef = useRef<string | null>(null);
   const [playback, setPlayback] = useState<RadioPlayerBarPlaybackState | null>(null);
   const [activePanel, setActivePanel] = useState<RadioPlayerPanel>(null);
@@ -210,6 +216,8 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const { data: session, status: sessionStatus } = useSession();
   const signedInUserId = resolveRadioSongFavoriteUserId(sessionStatus, session?.user?.id);
+  const { preferences: controlBarPreferences, setShowBpm } =
+    useRadioControlBarPreferences();
 
   useEffect(() => {
     const closeSavedSongsOnPurge = () => {
@@ -647,39 +655,6 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
     stationDefinitions,
   ]);
 
-  useEffect(() => {
-    const isSettingsOpen = activePanel === 'settings';
-    const justOpenedLook = isSettingsOpen && !prevLookPanelOpenRef.current;
-    prevLookPanelOpenRef.current = isSettingsOpen;
-
-    if (!justOpenedLook) {
-      return undefined;
-    }
-
-    const frame = window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        const selectedOption = lookPanelRef.current?.querySelector<HTMLElement>(
-          '[data-look-option="true"][aria-pressed="true"]'
-        );
-        selectedOption?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      });
-    });
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-    };
-  }, [
-    activePanel,
-    fullscreenSource,
-    isActive,
-    playback?.visualizerPrefs.dockPresetId,
-    playback?.visualizerPrefs.enabled,
-    playback?.visualizerPrefs.presetId,
-    spectrumEnabled,
-    spectrumPresetIndex,
-    webglPresetId,
-  ]);
-
   if (!handle || !playback) {
     return null;
   }
@@ -743,6 +718,10 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
     setActivePanel((current) => (current === panel ? null : panel));
   };
 
+  const collapseActivePanel = () => {
+    setActivePanel(null);
+  };
+
   return (
     <div
       ref={playerRef}
@@ -769,6 +748,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
             panelHeightPx={panelHeightPx}
             onBeginResize={beginControlBarPanelResize}
             onResetHeight={resetControlBarPanelHeight}
+            onCollapse={collapseActivePanel}
           />
           <div className={styles.stationPickerHeader}>
             <div className={styles.stationSearch}>
@@ -1039,12 +1019,46 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
             panelHeightPx={panelHeightPx}
             onBeginResize={beginControlBarPanelResize}
             onResetHeight={resetControlBarPanelHeight}
+            onCollapse={collapseActivePanel}
           />
           <div className={styles.panelBodyScroll}>
-          <RadioPlayerLocaleSection />
+          <div className={styles.panelSettingsCompactRow}>
+            <RadioPlayerLocaleSection />
+            <div className={styles.panelSection}>
+              <h2 className={styles.panelSection__title}>{radioAccount.controlBar}</h2>
+              <RadioPlayerSettingSwitch
+                label={radioAccount.showBpm}
+                checked={controlBarPreferences.showBpm}
+                testId="radio-settings-show-bpm"
+                onChange={setShowBpm}
+              />
+            </div>
+          </div>
+          {!isActive ? (
+            <RadioPlayerDockBarStyleSelect
+              enabled={playback.visualizerPrefs.enabled}
+              dockPresetId={playback.visualizerPrefs.dockPresetId}
+              onSelectNone={() => {
+                handle.setVisualizerPreferences({ enabled: false });
+                setPlayback((current) =>
+                  current ? { ...current, visualizerPrefs: handle.getVisualizerPreferences() } : current
+                );
+              }}
+              onSelectPreset={(presetId) => {
+                handle.setVisualizerPreferences({
+                  presetId,
+                  dockPresetId: presetId,
+                  enabled: true,
+                });
+                setPlayback((current) =>
+                  current ? { ...current, visualizerPrefs: handle.getVisualizerPreferences() } : current
+                );
+              }}
+            />
+          ) : null}
           <RadioPlayerEqualizerPanel handle={handle} />
         {isActive ? (
-          <div ref={lookPanelRef} className={styles.settingsSection} aria-label={radioAria.fullscreenVisualizerStyle}>
+          <div className={styles.settingsSection} aria-label={radioAria.fullscreenVisualizerStyle}>
             <h2 className={styles.panelSection__title}>{radioSettings.look}</h2>
             <div className={styles.panelSection}>
               <div className={styles.optionList} role="listbox" aria-label={radioAria.fullscreenVisualizerStyles}>
@@ -1403,55 +1417,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
             </div>
           </div>
         ) : (
-          <div ref={lookPanelRef} className={styles.settingsSection} aria-label={radioAria.barVisualizerLook}>
-            <div className={styles.panelSection}>
-              <h2 className={styles.panelSection__title}>{radioSettings.barStyle}</h2>
-              <div className={styles.optionList} role="group" aria-label={radioAria.barVisualizerStyles}>
-                <button
-                  type="button"
-                  className={`${styles.optionRow} no-glass`}
-                  data-look-option="true"
-                  aria-pressed={!playback.visualizerPrefs.enabled}
-                  onClick={() => {
-                    handle.setVisualizerPreferences({ enabled: false });
-                    setPlayback((current) =>
-                      current
-                        ? { ...current, visualizerPrefs: handle.getVisualizerPreferences() }
-                        : current
-                    );
-                  }}
-                >
-                  {radioSettings.none}
-                </button>
-                {listBarVisualizerPresetsForSurface('dock').map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className={`${styles.optionRow} no-glass`}
-                    data-look-option="true"
-                    aria-pressed={
-                      playback.visualizerPrefs.enabled &&
-                      preset.id === playback.visualizerPrefs.dockPresetId
-                    }
-                    title={resolveRadioBarPresetDescription(radioCopy, preset.id, preset.description)}
-                    onClick={() => {
-                      handle.setVisualizerPreferences({
-                        presetId: preset.id,
-                        dockPresetId: preset.id,
-                        enabled: true,
-                      });
-                      setPlayback((current) =>
-                        current
-                          ? { ...current, visualizerPrefs: handle.getVisualizerPreferences() }
-                          : current
-                      );
-                    }}
-                  >
-                    {resolveRadioBarPresetLabel(radioCopy, preset.id, preset.label)}
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div className={styles.settingsSection} aria-label={radioAria.barVisualizerLook}>
             {playback.visualizerPrefs.enabled && playback.visualizerPrefs.dockPresetId === 'wave' ? (
               <div className={styles.panelSection}>
                 <h2 className={styles.panelSection__title}>{radioSettings.waveStyle}</h2>
@@ -1728,6 +1694,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
           panelHeightPx={panelHeightPx}
           onBeginResize={beginControlBarPanelResize}
           onResetHeight={resetControlBarPanelHeight}
+          onCollapse={collapseActivePanel}
           signedIn={signedInUserId !== null}
           songs={savedSongs}
           onToggleSong={(song) => {
@@ -1894,12 +1861,6 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
                     as="p"
                   />
                 ) : null}
-                <RadioPlayerViewSavedSongsButton
-                  expanded={activePanel === 'savedSongs'}
-                  onClick={() => {
-                    togglePanel('savedSongs');
-                  }}
-                />
               </div>
             </div>
             {!useExpandedMetaLayout ? (
@@ -1941,23 +1902,13 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
             }}
           />
 
-          <button
-            type="button"
-            className={`${styles.toolIconBtn} no-glass`}
-            aria-pressed={activePanel === 'settings'}
-            aria-label={radioAria.playerSettings}
-            title={radioAria.playerSettingsTitle}
-            data-testid="radio-settings-trigger"
-            onClick={() => {
-              togglePanel('settings');
-            }}
-          >
-            <SiteIcon id="settings" sizeRem={0.9} title="" />
-          </button>
+          <span className={styles.toolsVolumeGap} aria-hidden="true" />
 
-          <div className={styles.toolsBpm}>
-            <RadioPlayerBpmDisplay isPlaying={playback.isPlaying} />
-          </div>
+          {controlBarPreferences.showBpm ? (
+            <div className={styles.toolsBpm}>
+              <RadioPlayerBpmDisplay isPlaying={playback.isPlaying} />
+            </div>
+          ) : null}
 
           {isStandalonePwa() ? (
             <button
@@ -1997,6 +1948,17 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
               <SiteIcon id={isActive ? 'close' : 'maximize'} sizeRem={0.9} title="" />
             </button>
           )}
+
+          <span className={styles.toolsDivider} aria-hidden="true" />
+
+          <RadioPlayerAccountMenu
+            onOpenSavedSongs={() => {
+              togglePanel('savedSongs');
+            }}
+            onOpenSettings={() => {
+              togglePanel('settings');
+            }}
+          />
         </div>
       </div>
     </div>

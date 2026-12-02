@@ -7,6 +7,8 @@
  * in client components to avoid Edge Runtime compatibility issues.
  */
 
+import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
+import { logoutIdlingAuthSession } from '@lib/idling-sso/logoutIdlingAuthSession';
 import { performSecureLogout } from './secure-logout';
 
 /**
@@ -33,6 +35,10 @@ export function useSecureLogout() {
     secureLogout: async (
       options?: Parameters<typeof performSecureLogout>[0]
     ) => {
+      if (isIdlingSsoClientEnabled()) {
+        await logoutIdlingAuthSession();
+      }
+
       // First perform the cache clearing
       const result = await performSecureLogout(options);
 

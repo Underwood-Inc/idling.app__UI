@@ -1,4 +1,5 @@
 import { auth } from '@lib/auth';
+import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
 import { NAV_PATHS } from '@lib/routes';
 import { redirect } from 'next/navigation';
 import { PageContainer } from 'src/app/components/page-container/PageContainer';
@@ -21,19 +22,23 @@ export default async function Page({
 }) {
   const params = await searchParams;
   const session = await auth();
-  let providers: SignInProviders[] = ['twitch', 'google'];
+  const providers: SignInProviders[] = isIdlingSsoAuthEnabled()
+    ? []
+    : ['twitch', 'google'];
   const redirectTo = params.redirect || NAV_PATHS.ROOT;
   const error = params.error;
   const provider = params.provider;
 
-  // Handle OAuth account linking conflicts
-  if (error === 'OAuthAccountNotLinked') {
+  // Handle OAuth account linking conflicts (legacy OAuth only)
+  if (!isIdlingSsoAuthEnabled() && error === 'OAuthAccountNotLinked') {
     return (
-      <PageContainer>
-        <div className="signin__container">
-          <OAuthAccountConflictHandler provider={provider} />
-        </div>
-      </PageContainer>
+      <div className="signin__layout">
+        <PageContainer>
+          <div className="signin__container">
+            <OAuthAccountConflictHandler provider={provider} />
+          </div>
+        </PageContainer>
+      </div>
     );
   }
 
@@ -44,8 +49,10 @@ export default async function Page({
   }
 
   return (
-    <PageContainer>
-      <SignInPageClient providers={providers} redirectTo={redirectTo} />
-    </PageContainer>
+    <div className="signin__layout">
+      <PageContainer>
+        <SignInPageClient providers={providers} redirectTo={redirectTo} />
+      </PageContainer>
+    </div>
   );
 }

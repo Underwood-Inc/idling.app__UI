@@ -1,9 +1,20 @@
-.panelResizeHandle {
+.panelResizeHandleWrap {
+  --panel-resize-bar-max: 28rem;
+  --panel-resize-bar-inset: 3.25rem;
+
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
   width: 100%;
-  height: 0.7rem;
+  height: 1.35rem;
   margin: 0.35rem 0 0.15rem;
+}
+
+.panelResizeHandle {
+  position: absolute;
+  inset: 0;
   border: 0;
   background: transparent;
   cursor: var(--mappy-cursor-ns-resize, ns-resize);
@@ -15,10 +26,10 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 2.4rem;
-  height: 3px;
+  width: min(var(--panel-resize-bar-max), calc(100% - var(--panel-resize-bar-inset)));
+  height: 5px;
   border-radius: 999px;
-  background: rgb(229 193 133 / 28%);
+  background: rgb(229 193 133 / 32%);
   transform: translate(-50%, -50%);
   transition:
     background-color 0.12s ease,
@@ -26,9 +37,8 @@
     height 0.12s ease;
 }
 
-.panelResizeHandle:hover::after {
-  width: 3.2rem;
-  height: 4px;
+.panelResizeHandleWrap:hover .panelResizeHandle::after {
+  height: 6px;
   background: rgb(229 193 133 / 52%);
 }
 
@@ -36,7 +46,41 @@
   outline: none;
 }
 
-.panelResizeHandle:focus-visible::after {
-  width: 3.2rem;
+.panelResizeHandleWrap:has(.panelResizeHandle:focus-visible) .panelResizeHandle::after {
+  height: 6px;
   background: rgb(229 193 133 / 62%);
+}
+
+.panelResizeCollapse {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 1.35rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(8 8 12 / 88%);
+  color: var(--brand-primary, #e5c185);
+  cursor: var(--mappy-cursor-pointer, pointer);
+  box-shadow:
+    0 0 0 1px rgb(229 193 133 / 22%),
+    0 2px 8px rgb(0 0 0 / 35%);
+}
+
+.panelResizeCollapse:hover:not(:disabled) {
+  background: rgb(229 193 133 / 16%);
+  color: var(--brand-primary--light, #f0d4a8);
+}
+
+.panelResizeCollapse:focus-visible {
+  outline: 2px solid rgb(229 193 133 / 55%);
+  outline-offset: 2px;
+}
+
+.panelResizeCollapse:active:not(:disabled) {
+  transform: translateY(1px);
 }

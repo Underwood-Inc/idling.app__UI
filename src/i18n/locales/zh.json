@@ -44,22 +44,29 @@
   "auth": {
     "signIn": {
       "loginWithProviderPrefix": "登录方式",
-      "signOut": "签名退出"
+      "signOut": "签名退出",
+      "providers": {
+        "google": "谷歌",
+        "twitch": "切换",
+        "oauth": "奥奥特"
+      }
     },
     "signInNav": "签名",
     "oauthConflict": {
       "title": "账户已链接",
       "whatWouldYouLike": "你想怎么办?",
       "option1Title": "备选案文1:用不同的账户签名",
-      "option1DescriptionSignin": "签出并签入另一个账户,该账户没有这个提供者账户链接.",
+      "option1DescriptionSignin": "签出并签入另一个账户,该账户没有链接到此 {provider} 账户.",
       "option1ButtonSignin": "用不同的账户签名( S)",
       "option2Title": "备选案文2:解开这个账户的链接",
-      "option2Description": "我们可以帮助您解开此提供者账户与其它用户的链接, 并将其链接到您的经常账户 .",
+      "option2Description": "我们可以帮助您将这个 {provider} 账户与另一个用户解锁,并将其链接到您的经常账户.",
       "option2Button": "解除链接和重新链接账户",
       "option3Title": "备选办法3:联系支助",
       "option3Description": "如果你需要帮助解决这个问题,我们的支援小组可以帮助你.",
       "option3Button": "联系人支持",
-      "goHome": "滚回家"
+      "goHome": "滚回家",
+      "messageAlreadyLinked": "您想要登录的 {provider} 账户已经链接到另一个用户账户 .",
+      "messageUsuallyHappens": "这通常发生在你之前用不同的电子邮件地址或账户签名时."
     },
     "callback": {
       "tryAgain": "再试一次",
@@ -86,12 +93,13 @@
         "option1Description": "如果你记得你的另一个账户, 签到这个.",
         "option1Button": "用不同的账户签名"
       },
-      "signInDifferentAccount": "用不同的账户签名"
+      "signInDifferentAccount": "用不同的账户签名",
+      "completingSignInWithNamedProvider": "签入 {provider}..."
     },
     "unlink": {
       "howItWorksTitle": "如何运作:",
       "howItWorksSteps": {
-        "0": "我们会找到一个账户,目前 与这个供应商的账户相连",
+        "0": "我们会找到这个账户的链接 {provider} ",
         "1": "我们把它和那个账户解开",
         "2": "然后可以链接到您的经常账户",
         "3": "这个过程是安全的, 不会删除任何数据"
@@ -108,11 +116,96 @@
         "1": "您的账户数据和订阅状态将被保存",
         "2": "你要和另一个账户签约才能完成",
         "3": "如果无法进入另一个账户,请联系人支持"
+      },
+      "form": {
+        "openProviderSettings": "打开 {provider} 设置",
+        "backToPreviousStep": "返回上一个步骤",
+        "signingOut": "签名...",
+        "signOutAndSignInWithProvider": "用 {provider}签名( S)",
+        "currentSituationTitle": "目前情况",
+        "instructionsIntroAuthenticated": "为了彻底解决这个问题,你需要取消 + {provider}一边的接入。 遵循这些步骤:",
+        "instructionsIntroUnauthenticated": "要解决OAuth账户冲突, 您需要取消 {provider}侧的访问 。 遵循这些步骤:",
+        "showProviderInstructions": "显示 {provider} 说明",
+        "needHelpTitle": "需要帮忙吗?",
+        "needHelpBody": "如果您无法进入其他账户或需要援助,请联系我们的支援小组.",
+        "contactSupport": "联系人支持",
+        "failedRedirectSignIn": "重新定向以签名失败",
+        "signedInAsPrefix": "现签入:",
+        "providerLinkedElsewhere": "您要链接的 {provider} 账户目前连接到另一个用户账户.",
+        "unlinkSuccess": "账户与我们数据库的解链接成功 ! {provider} 账号已从其他用户删除.",
+        "nextRevokeProviderAccess": "下一步: 撤销提供者访问",
+        "step1Title": "步骤1:与我们的数据库脱钩",
+        "failedUnlinkAccount": "解链接账户失败",
+        "unexpectedError": "发生了意外错误",
+        "unauthenticatedTitle": "需要签名",
+        "unauthenticatedBody": "您需要签入有 {provider} 提供者链接的账户来完成解链接进程 .",
+        "unauthenticatedTryingSignIn": "您正试图与 {provider}签名, 但是该账户已经链接到另一个用户 .",
+        "unauthenticatedRevokeFirst": "要解决这个问题,首先需要取消在 {provider}的一侧的访问.",
+        "unauthenticatedStep1Title": "第一步:在 {provider}的一侧取消访问",
+        "unauthenticatedStep1Body": "您需要取消您 {provider} 账户设置中的“ Idling App” 访问权限 。 这将允许您注册 。 .",
+        "unauthenticatedStep2Title": "第2步:与 {provider}签入",
+        "unauthenticatedStep2Body": "在 {provider}的一侧取消访问后,可以再次与 {provider} 签约.",
+        "unauthenticatedNeedHelpBody": "如果您无法进入 {provider} 账户或需要帮助,请联系支援团队.",
+        "signInWithProvider": "用 {provider}签入",
+        "redirecting": "正在重定向...",
+        "step1Body": "这将从我们数据库中的另一个用户中移除 {provider} 账户, 使其可以链接到您的账户 .",
+        "unlinking": "正在解锁...",
+        "unlinkProviderAccount": "解链接 {provider} 账户",
+        "step2Title": "步骤2:在 {provider}的一侧取消访问",
+        "step2Body": "你还需要取消在 {provider}的一侧的访问权限来彻底解决冲突."
+      },
+      "revocation": {
+        "twitch": {
+          "title": "撤销切换访问",
+          "steps": {
+            "0": "转到您的 Twitch 账户设置",
+            "1": "访问:https://www.twitch.tv/settings/connections",
+            "2": "在连接的应用程序列表中查找“ Idling App ”",
+            "3": "点击旁边的“ 断开连接 ”",
+            "4": "确认断开"
+          },
+          "link": "https://www.twitch.tv/settings/connections(英语:"
+        },
+        "default": {
+          "title": "撤销 OAuth 访问",
+          "steps": {
+            "0": "转到此提供者的账户设置",
+            "1": "查找连接的应用程序列表",
+            "2": "寻找“ Idling App” 或类似",
+            "3": "删除或取消此应用程序的访问",
+            "4": "确认删除"
+          }
+        },
+        "google": {
+          "steps": {
+            "0": "转到您的 Google 账户设置",
+            "1": "访问:https://myaccount.google.com/permissions",
+            "2": "在连接的应用程序列表中查找“ Idling App ”",
+            "3": "单击并选择“ 移除访问”",
+            "4": "确认删除"
+          },
+          "link": "https://myaccount.google.com/permissions(英语:",
+          "title": "撤销谷歌访问"
+        }
       }
     },
     "signInPage": {
       "headline": "欢迎使用 Idling App",
-      "subtitle": "选择您想要继续使用的登录方法"
+      "subtitle": "选择您想要继续使用的登录方法",
+      "otpSendCode": "发送校验代码",
+      "otpSending": "正在发送...",
+      "otpCodeLabelSuffix": "校验代码",
+      "otpVerifyLogin": "校验并签名",
+      "otpVerifying": "正在校验...",
+      "otpLearnMore": "更多地了解此认证方法",
+      "otpBack": "回来",
+      "otpCodeExpired": "密码过期了 请求一个新的.",
+      "ssoBridgeFailed": "您的注册有效, 但我们无法启动应用会话。 请再试一次.",
+      "subtitleSso": "用你的IDLIN账户签名——我们给你的电子邮件发送一次性代码.",
+      "otpTitle": "Idling 应用程序",
+      "otpSubtitle": "输入您的电子邮件以接收验证码",
+      "otpEmailLabel": "电子邮件地址",
+      "otpEmailPlaceholder": "请检查date=中的日期值 (帮助) your@email.com"
     }
   },
   "search": {
@@ -390,6 +483,24 @@
       "titleWithPage": "回上一页(页 {page})",
       "titleGoBack": "回来",
       "defaultLabel": "{\\fn黑体\\fs22\\bord1\\shad0\\3aHBE\\4aH00\\fscx67\\fscy66\\2cHFFFFFF\\3cH808080}请回到原位"
+    },
+    "linkPreview": {
+      "cachedContent": "缓存内容",
+      "lastUpdatedPrefix": "上次更新 :",
+      "refresh": "刷新",
+      "clearCache": "清除",
+      "clearCacheTitle": "清除所有缓存工具提示",
+      "loadingPreview": "正在装入预览...",
+      "noPreviewAvailable": "没有可用的预览",
+      "visitLink": "访问链接  "
+    },
+    "cacheStatus": {
+      "refreshCacheAria": "刷新缓存以获取最新版本",
+      "live": "现场直播",
+      "cached": "缓存",
+      "cachedPrefix": "缓存",
+      "clickForCacheDetails": "点击以获取缓存细节",
+      "refreshToLatest": "刷新到最新版本"
     }
   },
   "errors": {
@@ -2285,8 +2396,11 @@
       "saveSong": "Favorite this song",
       "removeSavedSong": "Remove this song from saved songs",
       "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "View saved songs",
-      "savedSongs": "Saved songs"
+      "viewSavedSongs": "查看您保存的歌曲",
+      "savedSongs": "Saved songs",
+      "collapsePanel": "折叠面板",
+      "searchSavedSongs": "按标题、站点或流派搜索保存的歌曲",
+      "clearSavedSongSearch": "清除已保存的歌曲搜索"
     },
     "equalizer": {
       "reset": "重设",
@@ -2306,8 +2420,8 @@
       "matchNear": "这些滑动器设置接近 {label}. 考虑选择预设.",
       "deleteConfirm": "删除已保存的预设“{label}” ? 这一点是无法消除的.",
       "presets": {
-        "bass-boost": "贝斯助推",
-        "treble-boost": "双倍助推",
+        "bass-boost": "贝斯+",
+        "treble-boost": "三联+",
         "vocal": "声音",
         "rock": "摇滚",
         "jazz": "爵士乐",
@@ -2334,7 +2448,9 @@
       "emptySearchPrefix": "没有站台匹配",
       "checkingStreamAvailability": "正在检查流可用性..",
       "emptySavedSongs": "No saved songs yet. Favorite a song while it is playing.",
-      "savedSongsSignIn": "Sign in to favorite songs and look them up again later."
+      "savedSongsSignIn": "Sign in to favorite songs and look them up again later.",
+      "savedSongsSearchPlaceholder": "搜索保存的歌曲... (\"不要停止\"或#jazz)",
+      "emptySavedSongSearchPrefix": "没有保存的歌曲匹配"
     },
     "settings": {
       "look": "听着",
@@ -2473,6 +2589,14 @@
         "led-orangered": "LED 频谱",
         "graph-steel": "波形图"
       }
+    },
+    "account": {
+      "signInLink": "签名",
+      "profile": "简介",
+      "controlBar": "控制栏",
+      "showBpm": "显示 BPM",
+      "menu": "账户",
+      "signInHint": "签名以同步最爱并保存歌曲."
     }
   }
 }

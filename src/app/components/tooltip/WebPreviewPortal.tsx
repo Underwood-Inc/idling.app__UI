@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { createPortal } from 'react-dom';
+import { useCommonCopy } from '../common/useCommonCopy';
 import './WebPreviewPortal.css';
 
 interface WebPreviewPortalProps {
@@ -15,6 +16,7 @@ export const WebPreviewPortal: React.FC<WebPreviewPortalProps> = ({
   isVisible,
   position
 }) => {
+  const preview = useCommonCopy().linkPreview;
   const [mounted, setMounted] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(true);
   const iframeRef = React.useRef<HTMLIFrameElement>(null);
@@ -49,7 +51,7 @@ export const WebPreviewPortal: React.FC<WebPreviewPortalProps> = ({
       {isLoading && (
         <div className="web-preview-loading">
           <div className="web-preview-spinner"></div>
-          Loading preview...
+          {preview.loadingPreview}
         </div>
       )}
       <iframe

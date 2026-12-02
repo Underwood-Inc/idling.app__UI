@@ -1,64 +1,36 @@
 'use client';
 
+import { resolveUnlinkRevocationCopy } from '@lib/auth/resolveUnlinkRevocationCopy';
 import { SiteIcon } from '@molecules/lucide/SiteIcon';
+import { interpolateCatalogCopy } from '@molecules/i18n/interpolateCatalogCopy';
+import { resolveAuthProviderLabel } from '@molecules/i18n/resolveAuthProviderLabel';
 import { signIn } from 'next-auth/react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useAuthCopy } from '../../components/auth/useAuthCopy';
 import { InstantLink } from '../../components/ui/InstantLink';
 import './UnlinkAccountForm.css';
 
-interface UnauthenticatedUnlinkFormProps {
+export interface UnauthenticatedUnlinkFormProps {
   provider: string;
   redirectTo: string;
 }
 
 export function UnauthenticatedUnlinkForm({
   provider,
-  redirectTo
+  redirectTo,
 }: UnauthenticatedUnlinkFormProps) {
+  const auth = useAuthCopy();
+  const form = auth.unlink.form;
+  const providerLabel = resolveAuthProviderLabel(auth.signIn.providers, provider);
+  const vars = useMemo(() => ({ provider: providerLabel }), [providerLabel]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<'initial' | 'instructions'>('initial');
 
-  const getProviderRevocationInstructions = () => {
-    switch (provider.toLowerCase()) {
-      case 'google':
-        return {
-          title: 'Revoke Google Access',
-          steps: [
-            'Go to your Google Account settings',
-            'Visit: https://myaccount.google.com/permissions',
-            'Find "Idling App" in the list of connected apps',
-            'Click on it and select "Remove Access"',
-            'Confirm the removal'
-          ],
-          link: 'https://myaccount.google.com/permissions'
-        };
-      case 'twitch':
-        return {
-          title: 'Revoke Twitch Access',
-          steps: [
-            'Go to your Twitch Account settings',
-            'Visit: https://www.twitch.tv/settings/connections',
-            'Find "Idling App" in the list of connected apps',
-            'Click "Disconnect" next to it',
-            'Confirm the disconnection'
-          ],
-          link: 'https://www.twitch.tv/settings/connections'
-        };
-      default:
-        return {
-          title: 'Revoke OAuth Access',
-          steps: [
-            'Go to your account settings for this provider',
-            'Find the list of connected applications',
-            'Look for "Idling App" or similar',
-            'Remove or revoke access for this app',
-            'Confirm the removal'
-          ],
-          link: null
-        };
-    }
-  };
+  const instructions = useMemo(
+    () => resolveUnlinkRevocationCopy(auth.unlink.revocation, provider),
+    [auth.unlink.revocation, provider]
+  );
 
   const handleShowInstructions = () => {
     setStep('instructions');
@@ -67,38 +39,32 @@ export function UnauthenticatedUnlinkForm({
   const handleSignInWithProvider = async () => {
     setIsLoading(true);
     try {
-      // Sign in with the specific provider
       await signIn(provider, {
         callbackUrl: redirectTo,
-        redirect: true
+        redirect: true,
       });
-    } catch (err) {
-      setError('Failed to redirect to sign in');
+    } catch {
+      setError(form.failedRedirectSignIn);
       setIsLoading(false);
     }
   };
-
-  const instructions = getProviderRevocationInstructions();
 
   if (step === 'instructions') {
     return (
       <div className="unlink-account-form">
         <div className="unlink-account-form__section">
           <h3>{instructions.title}</h3>
-          <p>
-            To resolve this OAuth account conflict, you need to revoke access on{' '}
-            {provider}&apos;s side. Follow these steps:
-          </p>
+          <p>{interpolateCatalogCopy(form.instructionsIntroUnauthenticated, vars)}</p>
 
           <div className="unlink-account-form__instructions">
             <ol>
-              {instructions.steps.map((step, index) => (
-                <li key={index}>{step}</li>
+              {instructions.steps.map((instructionStep) => (
+                <li key={instructionStep}>{instructionStep}</li>
               ))}
             </ol>
           </div>
 
-          {instructions.link && (
+          {instructions.link ? (
             <div className="unlink-account-form__provider-link">
               <a
                 href={instructions.link}
@@ -106,25 +72,29 @@ export function UnauthenticatedUnlinkForm({
                 rel="noopener noreferrer"
                 className="unlink-account-form__button unlink-account-form__button--primary"
               >
-                Open {provider} Settings
+                {interpolateCatalogCopy(form.openProviderSettings, vars)}
               </a>
             </div>
-          )}
+          ) : null}
         </div>
 
         <div className="unlink-account-form__actions">
           <button
+            type="button"
             onClick={() => setStep('initial')}
             className="unlink-account-form__button unlink-account-form__button--secondary"
           >
-            Back to Previous Step
+            {form.backToPreviousStep}
           </button>
           <button
+            type="button"
             onClick={handleSignInWithProvider}
             className="unlink-account-form__button unlink-account-form__button--primary"
             disabled={isLoading}
           >
-            {isLoading ? 'Redirecting...' : `Sign in with ${provider}`}
+            {isLoading
+              ? form.redirecting
+              : interpolateCatalogCopy(form.signInWithProvider, vars)}
           </button>
         </div>
       </div>
@@ -134,70 +104,58 @@ export function UnauthenticatedUnlinkForm({
   return (
     <div className="unlink-account-form">
       <div className="unlink-account-form__section">
-        <h3>Current Situation</h3>
-        <p>
-          You&apos;re trying to sign in with {provider}, but that account is
-          already linked to another user.
-        </p>
-        <p>
-          To resolve this, you need to revoke access on {provider}&apos;s side
-          first.
-        </p>
+        <h3>{form.currentSituationTitle}</h3>
+        <p>{interpolateCatalogCopy(form.unauthenticatedTryingSignIn, vars)}</p>
+        <p>{interpolateCatalogCopy(form.unauthenticatedRevokeFirst, vars)}</p>
       </div>
 
-      {error && (
+      {error ? (
         <div className="unlink-account-form__error">
           <p>
             <SiteIcon id="circleX" sizeRem={0.875} />
             {error}
           </p>
         </div>
-      )}
+      ) : null}
 
       <div className="unlink-account-form__actions">
         <div className="unlink-account-form__action-group">
-          <h4>Step 1: Revoke access on {provider}&apos;s side</h4>
-          <p>
-            You need to revoke access for &quot;Idling App&quot; in your{' '}
-            {provider} account settings. This will allow you to sign in with
-            this {provider} account.
-          </p>
+          <h4>{interpolateCatalogCopy(form.unauthenticatedStep1Title, vars)}</h4>
+          <p>{interpolateCatalogCopy(form.unauthenticatedStep1Body, vars)}</p>
           <button
+            type="button"
             onClick={handleShowInstructions}
             className="unlink-account-form__button unlink-account-form__button--primary"
             disabled={isLoading}
           >
-            Show {provider} Instructions
+            {interpolateCatalogCopy(form.showProviderInstructions, vars)}
           </button>
         </div>
 
         <div className="unlink-account-form__action-group">
-          <h4>Step 2: Sign in with {provider}</h4>
-          <p>
-            After revoking access on {provider}&apos;s side, you can sign in
-            with {provider} again.
-          </p>
+          <h4>{interpolateCatalogCopy(form.unauthenticatedStep2Title, vars)}</h4>
+          <p>{interpolateCatalogCopy(form.unauthenticatedStep2Body, vars)}</p>
           <button
+            type="button"
             onClick={handleSignInWithProvider}
             className="unlink-account-form__button unlink-account-form__button--secondary"
             disabled={isLoading}
           >
-            {isLoading ? 'Redirecting...' : `Sign in with ${provider}`}
+            {isLoading
+              ? form.redirecting
+              : interpolateCatalogCopy(form.signInWithProvider, vars)}
           </button>
         </div>
       </div>
 
       <div className="unlink-account-form__help">
-        <h4>Need help?</h4>
-        <p>
-          If you don&apos;t have access to the {provider} account or need
-          assistance, please contact our support team.
-        </p>
+        <h4>{form.needHelpTitle}</h4>
+        <p>{interpolateCatalogCopy(form.unauthenticatedNeedHelpBody, vars)}</p>
         <InstantLink
           href="/support"
           className="unlink-account-form__button unlink-account-form__button--tertiary"
         >
-          Contact Support
+          {form.contactSupport}
         </InstantLink>
       </div>
     </div>

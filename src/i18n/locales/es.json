@@ -44,7 +44,12 @@
   "auth": {
     "signIn": {
       "loginWithProviderPrefix": "Iniciar sesión con",
-      "signOut": "Sign Out"
+      "signOut": "Sign Out",
+      "providers": {
+        "google": "Google",
+        "twitch": "Twitch",
+        "oauth": "OAuth"
+      }
     },
     "signInNav": "Ingresar",
     "oauthConflict": {
@@ -56,10 +61,12 @@
       "option3Button": "Contacto",
       "goHome": "Vete a casa",
       "option1Title": "Opción 1: Iniciar sesión con una cuenta diferente",
-      "option1DescriptionSignin": "Inicie sesión y regístrese con una cuenta diferente que no tenga vinculada a esta cuenta de proveedor.",
+      "option1DescriptionSignin": "Iniciar sesión con una cuenta diferente que no tiene esta cuenta {provider} vinculada.",
       "option1ButtonSignin": "Iniciar sesión con otra cuenta",
       "option2Title": "Opción 2: Desvincular y reenlazar esta cuenta",
-      "option2Description": "Podemos ayudarle a desvincular esta cuenta de proveedor del otro usuario y conectarla a su cuenta actual."
+      "option2Description": "Podemos ayudarle a desvincular esta cuenta {provider} del otro usuario y vincularla a su cuenta actual.",
+      "messageAlreadyLinked": "La cuenta {provider} que estás intentando iniciar sesión ya está vinculada a otra cuenta de usuario.",
+      "messageUsuallyHappens": "Esto generalmente sucede cuando usted ha firmado previamente con una dirección de correo electrónico o cuenta diferente."
     },
     "callback": {
       "accountAlreadyLinkedTitle": "Cuenta ya vinculada",
@@ -86,12 +93,13 @@
         "credentialsSignin": "Las credenciales inválidas proporcionadas.",
         "sessionRequired": "Inicia sesión para acceder a esta página.",
         "unexpected": "Se produjo un error de autenticación inesperado."
-      }
+      },
+      "completingSignInWithNamedProvider": "Firmando con {provider}..."
     },
     "unlink": {
       "howItWorksTitle": "Cómo funciona esto:",
       "howItWorksSteps": {
-        "0": "Encontraremos la cuenta que actualmente tiene esta cuenta de proveedor conectada",
+        "0": "Encontraremos la cuenta que actualmente tiene esta cuenta {provider} ",
         "1": "Lo desconectaremos de esa cuenta",
         "2": "Usted puede conectarlo a su cuenta actual",
         "3": "Este proceso es seguro y no eliminará ningún dato"
@@ -108,11 +116,96 @@
         "1": "Los datos de su cuenta y estado de suscripción se conservarán",
         "2": "Necesitarás iniciar sesión con la otra cuenta para completar el proceso",
         "3": "Si no tiene acceso a la otra cuenta, soporte de contacto"
+      },
+      "form": {
+        "instructionsIntroAuthenticated": "Para resolver completamente este problema, usted necesita revocar el acceso en el lado de {provider}también. Siga estos pasos:",
+        "instructionsIntroUnauthenticated": "Para resolver este conflicto de cuentas OAuth, es necesario revocar el acceso al lado de {provider}. Siga estos pasos:",
+        "openProviderSettings": "Abrir {provider} Ajustes",
+        "backToPreviousStep": "Volver a Paso anterior",
+        "signingOut": "Firmando...",
+        "signOutAndSignInWithProvider": "Iniciar sesión con {provider}",
+        "currentSituationTitle": "Situación actual",
+        "signedInAsPrefix": "Actualmente está firmado como:",
+        "providerLinkedElsewhere": "La cuenta {provider} que desea vincular está actualmente conectada a una cuenta de usuario diferente.",
+        "needHelpBody": "Si no tiene acceso a la otra cuenta o necesita ayuda, póngase en contacto con nuestro equipo de soporte.",
+        "contactSupport": "Contacto",
+        "failedRedirectSignIn": "Failed to redirect to sign in",
+        "failedUnlinkAccount": "Failed to unlink account",
+        "unexpectedError": "Un error inesperado ocurrió",
+        "unlinkSuccess": "Cuenta sin conexión de nuestra base de datos con éxito! La cuenta {provider} se ha eliminado del otro usuario.",
+        "nextRevokeProviderAccess": "Siguiente: Revoque el acceso del proveedor",
+        "step1Title": "Paso 1: Desvincular de nuestra base de datos",
+        "step1Body": "Esto eliminará la cuenta {provider} del otro usuario en nuestra base de datos, haciéndolo disponible para conectarse a su cuenta.",
+        "unlinking": "Desvincular...",
+        "unauthenticatedTitle": "Inscripción requerida",
+        "unauthenticatedBody": "Necesita iniciar sesión con la cuenta que tiene el proveedor {provider} conectado para completar el proceso de unlink.",
+        "unauthenticatedTryingSignIn": "Estás intentando iniciar sesión con {provider}, pero esa cuenta ya está vinculada a otro usuario.",
+        "unauthenticatedRevokeFirst": "Para resolver esto, debe revocar el acceso al lado de {provider}primero.",
+        "unauthenticatedStep1Title": "Paso 1: Revoque el acceso al lado de {provider}",
+        "unauthenticatedStep1Body": "Necesita revocar el acceso para \"Idling App\" en la configuración de su cuenta {provider} . Esto le permitirá iniciar sesión con esta cuenta {provider} .",
+        "unauthenticatedStep2Title": "Paso 2: Inicie sesión con {provider}",
+        "unauthenticatedStep2Body": "Después de revocar el acceso en el lado de {provider}, puede iniciar sesión con {provider} de nuevo.",
+        "unauthenticatedNeedHelpBody": "Si no tiene acceso a la cuenta {provider} o necesita ayuda, póngase en contacto con nuestro equipo de soporte.",
+        "signInWithProvider": "Iniciar sesión con {provider}",
+        "redirecting": "Redirección...",
+        "unlinkProviderAccount": "Unlink {provider} ",
+        "step2Title": "Paso 2: Revoque el acceso al lado de {provider}",
+        "step2Body": "También tendrá que revocar el acceso al lado de {provider}para resolver completamente el conflicto.",
+        "showProviderInstructions": "Show {provider} Instrucciones",
+        "needHelpTitle": "¿Necesitas ayuda?"
+      },
+      "revocation": {
+        "google": {
+          "steps": {
+            "0": "Vaya a la configuración de su cuenta de Google",
+            "1": "Visita:https://myaccount.google.com/permissions",
+            "2": "Encontrar \"Idling App\" en la lista de aplicaciones conectadas",
+            "3": "Haga clic en él y seleccione \"Remove Access\"",
+            "4": "Confirme la eliminación"
+          },
+          "link": "https://myaccount.google.com/permissions",
+          "title": "Revoque Google Access"
+        },
+        "twitch": {
+          "title": "Revoque el acceso Twitch",
+          "steps": {
+            "0": "Vaya a la configuración de su cuenta Twitch",
+            "1": "Visita:https://www.twitch.tv/settings/connections",
+            "2": "Encontrar \"Idling App\" en la lista de aplicaciones conectadas",
+            "3": "Haga clic en \"Desconectar\" junto a él",
+            "4": "Confirme la desconexión"
+          },
+          "link": "https://www.twitch.tv/settings/connections"
+        },
+        "default": {
+          "title": "Revoque OAuth Access",
+          "steps": {
+            "0": "Vaya a la configuración de su cuenta para este proveedor",
+            "1": "Encontrar la lista de aplicaciones conectadas",
+            "2": "Busque \"Aplicación de cobertura\" o similar",
+            "3": "Eliminar o revocar el acceso para esta aplicación",
+            "4": "Confirme la eliminación"
+          }
+        }
       }
     },
     "signInPage": {
       "headline": "Bienvenido a Idling App",
-      "subtitle": "Elija su método de registro preferido para continuar"
+      "subtitle": "Elija su método de registro preferido para continuar",
+      "otpSendCode": "Enviar código de verificación",
+      "otpSending": "Enviando...",
+      "otpCodeLabelSuffix": "código de verificación",
+      "otpVerifyLogin": "Verifica y firma",
+      "otpVerifying": "Verificante...",
+      "subtitleSso": "Inicia sesión con tu cuenta de Idling — enviamos un código de una sola vez a tu correo electrónico.",
+      "otpTitle": "Idling App",
+      "otpSubtitle": "Introduzca su correo electrónico para recibir un código de verificación",
+      "otpEmailLabel": "Dirección de correo electrónico",
+      "otpEmailPlaceholder": "su@email.com",
+      "otpLearnMore": "Más información sobre este método de autenticación",
+      "otpBack": "Atrás",
+      "otpCodeExpired": "El código caducó. Solicita una nueva.",
+      "ssoBridgeFailed": "Su registro de Idling funcionó, pero no podíamos iniciar una sesión de aplicaciones. Por favor, inténtalo de nuevo."
     }
   },
   "search": {
@@ -390,6 +483,24 @@
       "defaultLabel": "← Volver",
       "titleWithPage": "Volver a la página anterior (page {page})",
       "titleGoBack": "Vuelve"
+    },
+    "linkPreview": {
+      "loadingPreview": "Cargando vista previa...",
+      "clearCacheTitle": "Limpiar todas las herramientas de caché",
+      "visitLink": "Visit Link →",
+      "noPreviewAvailable": "No hay vista previa disponible",
+      "cachedContent": "Contenido grabado",
+      "lastUpdatedPrefix": "Última actualización:",
+      "refresh": "Refresh",
+      "clearCache": "Despejado"
+    },
+    "cacheStatus": {
+      "refreshCacheAria": "Refresh cache para obtener la última versión",
+      "live": "Vivir",
+      "cached": "Caché",
+      "cachedPrefix": "Caché",
+      "clickForCacheDetails": "Haga clic para detalles de caché",
+      "refreshToLatest": "Actualizar la versión más reciente"
     }
   },
   "errors": {
@@ -2285,8 +2396,11 @@
       "saveSong": "Favorite this song",
       "removeSavedSong": "Remove this song from saved songs",
       "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "View saved songs",
-      "savedSongs": "Saved songs"
+      "viewSavedSongs": "Ver tus canciones guardadas",
+      "savedSongs": "Saved songs",
+      "collapsePanel": "Panel de colapso",
+      "searchSavedSongs": "Buscar canciones guardadas por título, estación o género",
+      "clearSavedSongSearch": "Búsqueda de canciones guardadas"
     },
     "equalizer": {
       "title": "Equalizer",
@@ -2306,8 +2420,8 @@
       "slotEmptyTitle": "Ranura {slot} está vacía",
       "presets": {
         "flat": "Piso",
-        "bass-boost": "Bass boost",
-        "treble-boost": "Treble impulso",
+        "bass-boost": "Bass+",
+        "treble-boost": "Treble+",
         "vocal": "Vocal",
         "rock": "Rock",
         "jazz": "Jazz",
@@ -2334,7 +2448,9 @@
       "emptySearchPrefix": "No hay coincidencia de estaciones",
       "checkingStreamAvailability": "Consultando disponibilidad de corriente..",
       "emptySavedSongs": "No saved songs yet. Favorite a song while it is playing.",
-      "savedSongsSignIn": "Sign in to favorite songs and look them up again later."
+      "savedSongsSignIn": "Sign in to favorite songs and look them up again later.",
+      "savedSongsSearchPlaceholder": "Buscar canciones guardadas... (\"No pares\" o #jazz)",
+      "emptySavedSongSearchPrefix": "No hay coincidencia de canciones guardadas"
     },
     "settings": {
       "look": "Mira",
@@ -2473,6 +2589,14 @@
         "graph-steel": "Gráfico de onda",
         "dual-steel-prism": "Canal dual"
       }
+    },
+    "account": {
+      "profile": "Perfil",
+      "controlBar": "Barra de control",
+      "showBpm": "Mostrar BPM",
+      "menu": "Cuenta",
+      "signInHint": "Inicie sesión para sincronizar favoritos y canciones guardadas.",
+      "signInLink": "Iniciar sesión"
     }
   }
 }

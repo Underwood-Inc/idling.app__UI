@@ -1,0 +1,16 @@
+{
+  "name": "@strixun/otp-login",
+  "version": "1.0.0",
+  "description": "Vendored OTP Login React build from strixun-stream-suite-git (not published to npm)",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": {
+    "./dist/react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js",
+      "default": "./dist/react/index.js"
+    },
+    "./dist/react/otp-login.css": "./dist/react/otp-login.css"
+  }
+}

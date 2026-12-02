@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   dismissToast,
   enqueueToast,
+  getToastServerSnapshot,
   getToastSnapshot,
   resetToastStoreForTests,
 } from './toastStore';
@@ -44,5 +45,11 @@ describe('toastStore', () => {
     enqueueToast({ title: 'Second', dedupeKey: 'net' });
     expect(getToastSnapshot()).toHaveLength(1);
     expect(getToastSnapshot()[0]?.title).toBe('Second');
+  });
+
+  test('when the server asks for a toast snapshot, it always gets the same empty array', () => {
+    enqueueToast({ title: 'Client only' });
+    expect(getToastServerSnapshot()).toEqual([]);
+    expect(getToastServerSnapshot()).toBe(getToastServerSnapshot());
   });
 });

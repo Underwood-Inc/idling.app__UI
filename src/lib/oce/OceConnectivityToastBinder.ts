@@ -1,7 +1,8 @@
 /**
  * Maps {@link ConnectivityEngine} snapshots to vendored toasts.
  *
- * Deduped keys; manual dismiss while unavailable; auto dismiss on recovery.
+ * Deduped keys; lost-network toast waits {@link OCE_OUTAGE_TOAST_DEBOUNCE_MS};
+ * manual dismiss while unavailable; auto dismiss on recovery after that toast.
  * Mounted from {@link OceProvider} — do not instantiate per route.
  */
 
@@ -12,9 +13,18 @@ import type { ConnectivitySnapshot } from './connectivity/types';
 const OCE_NETWORK_TOAST_KEY = 'oce-network-unavailable';
 const OCE_RECOVERED_TOAST_KEY = 'oce-network-recovered';
 
+/**
+ * How long `unavailable` must stay true before the lost-network toast.
+ * A shorter blip never reaches the screen, so a flicker does not cry wolf.
+ */
+export const OCE_OUTAGE_TOAST_DEBOUNCE_MS = 3_000;
+
 /** Subscribes to engine snapshot transitions and drives toast UI. */
 export class OceConnectivityToastBinder {
   private previousUnavailable: boolean;
+  private outageToastTimer: ReturnType<typeof setTimeout> | null = null;
+  /** True only after the lost-network toast has actually been shown. */
+  private outageAnnounced = false;
 
   /**
    * @param engine - Same instance as {@link OCE.engine}.
@@ -29,7 +39,11 @@ export class OceConnectivityToastBinder {
    */
   bind(): () => void {
     this.sync();
-    return this.engine.subscribe(() => this.sync());
+    const unsubscribe = this.engine.subscribe(() => this.sync());
+    return () => {
+      this.clearOutageToastTimer();
+      unsubscribe();
+    };
   }
 
   private sync(): void {
@@ -37,6 +51,21 @@ export class OceConnectivityToastBinder {
     const wasUnavailable = this.previousUnavailable;
     this.applySnapshot(snapshot, wasUnavailable);
     this.previousUnavailable = snapshot.unavailable;
+  }
+
+  private clearOutageToastTimer(): void {
+    if (this.outageToastTimer) {
+      clearTimeout(this.outageToastTimer);
+      this.outageToastTimer = null;
+    }
+  }
+
+  private showOutageToast(snapshot: ConnectivitySnapshot): void {
+    toast.warning('Network trouble', {
+      description: this.describeUnavailable(snapshot),
+      dismissMode: 'manual',
+      dedupeKey: OCE_NETWORK_TOAST_KEY,
+    });
   }
 
   private describeUnavailable(snapshot: ConnectivitySnapshot): string {
@@ -51,15 +80,28 @@ export class OceConnectivityToastBinder {
     wasUnavailable: boolean
   ): void {
     if (snapshot.unavailable) {
-      toast.warning('Network trouble', {
-        description: this.describeUnavailable(snapshot),
-        dismissMode: 'manual',
-        dedupeKey: OCE_NETWORK_TOAST_KEY,
-      });
+      if (this.outageAnnounced) {
+        this.showOutageToast(snapshot);
+        return;
+      }
+      if (this.outageToastTimer) {
+        return;
+      }
+      this.outageToastTimer = setTimeout(() => {
+        this.outageToastTimer = null;
+        const current = this.engine.getSnapshot();
+        if (!current.unavailable) {
+          return;
+        }
+        this.outageAnnounced = true;
+        this.showOutageToast(current);
+      }, OCE_OUTAGE_TOAST_DEBOUNCE_MS);
       return;
     }
 
-    if (wasUnavailable) {
+    this.clearOutageToastTimer();
+    if (wasUnavailable && this.outageAnnounced) {
+      this.outageAnnounced = false;
       toast.dismissByKey(OCE_NETWORK_TOAST_KEY);
       toast.success('Back online', {
         description: 'Network responses look healthy again.',
@@ -67,6 +109,8 @@ export class OceConnectivityToastBinder {
         durationMs: 4_000,
         dedupeKey: OCE_RECOVERED_TOAST_KEY,
       });
+      return;
     }
+    this.outageAnnounced = false;
   }
 }

@@ -17,7 +17,11 @@ export function resolveCatalogFromLl<T>(english: T, localized: unknown): T {
 
   if (typeof english === 'string') {
     if (isLocalizedFn(localized)) {
-      return localized() as T;
+      const resolved = localized();
+      if (resolved) {
+        return resolved as T;
+      }
+      return english;
     }
     return english;
   }

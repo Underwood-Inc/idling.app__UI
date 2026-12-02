@@ -44,12 +44,31 @@
   "auth": {
     "signIn": {
       "loginWithProviderPrefix": "이름 *",
-      "signOut": "이름 *"
+      "signOut": "이름 *",
+      "providers": {
+        "google": "구글 +",
+        "twitch": "뚱 베어",
+        "oauth": "오아우트"
+      }
     },
     "signInNav": "이름 *",
     "signInPage": {
       "headline": "Idling 앱에 오신 것을 환영합니다",
-      "subtitle": "당신의 선호한 sign-in 방법을 선택하십시오"
+      "subtitle": "당신의 선호한 sign-in 방법을 선택하십시오",
+      "otpSendCode": "인증 코드",
+      "otpSending": "이름 *.",
+      "otpCodeLabelSuffix": "인증 코드",
+      "otpVerifyLogin": "로그인 및 로그인",
+      "otpVerifying": "인증...",
+      "subtitleSso": "Idling 계정과 로그인 — 저희는 이메일에 한 번 코드를 보냅니다.",
+      "otpTitle": "Idling 앱",
+      "otpSubtitle": "인증 코드 받기",
+      "otpEmailLabel": "이메일 주소",
+      "otpEmailPlaceholder": "이메일: support@email.com",
+      "otpLearnMore": "이 인증 방법에 대해 자세히 알아보기",
+      "otpBack": "이름 *",
+      "otpCodeExpired": "코드가 만료되었습니다. 새로운 것을 요청하십시오.",
+      "ssoBridgeFailed": "Idling sign-in가 일했지만 앱 세션을 시작할 수 없습니다. 다시 시도하십시오."
     },
     "oauthConflict": {
       "option3Button": "연락처",
@@ -57,13 +76,15 @@
       "title": "계정 Already 링크",
       "whatWouldYouLike": "무엇을 할까?",
       "option1Title": "Option 1: 다른 계정으로 로그인",
-      "option1DescriptionSignin": "이 공급자 계정이 연결되지 않는 다른 계정과 로그인하십시오.",
+      "option1DescriptionSignin": "이 {provider} 계정이 연결되지 않는 다른 계정과 로그인하십시오.",
       "option1ButtonSignin": "다른 계정과 로그인",
       "option2Title": "옵션 2: Unlink 및 relink 이 계정",
-      "option2Description": "우리는 당신이 다른 사용자에서이 공급자 계정을 링크하고 현재의 계정에 연결 할 수 있습니다.",
+      "option2Description": "우리는이 {provider} 계정을 다른 사용자로부터 링크하고 현재 계정에 링크 할 수 있습니다.",
       "option2Button": "링크 및 링크 계정",
       "option3Title": "Option 3: 연락처 지원",
-      "option3Description": "이 문제를 해결하는 데 도움이 필요한 경우, 우리의 지원 팀은 당신을 도울 수 있습니다."
+      "option3Description": "이 문제를 해결하는 데 도움이 필요한 경우, 우리의 지원 팀은 당신을 도울 수 있습니다.",
+      "messageAlreadyLinked": " {provider} 계정은 이미 다른 사용자 계정과 연결됩니다.",
+      "messageUsuallyHappens": "이것은 일반적으로 다른 이메일 주소 또는 계정으로 로그인 할 때 발생합니다."
     },
     "callback": {
       "accountAlreadyLinkedTitle": "계정 Already 링크",
@@ -90,13 +111,14 @@
         "emailCreateAccount": "이메일 계정을 만들 수 없습니다.",
         "callback": "콜백 핸들러에 오류가 있었습니다.",
         "emailSignin": "로그인 링크를 위한 이메일 확인."
-      }
+      },
+      "completingSignInWithNamedProvider": " {provider}로 로그인 ..."
     },
     "unlink": {
       "title": "Unlink OAuth 계정",
       "subtitle": "분쟁 해결",
       "howItWorksSteps": {
-        "0": "현재 이 공급자 계정이 연결된 계정을 찾을 수 있습니다",
+        "0": "현재 이 {provider} 계정이 있는 계정을 찾을 수 있습니다",
         "1": "계정으로 로그인",
         "2": "현재 계정에 연결할 수 있습니다",
         "3": "이 과정은 안전하고 삭제되지 않습니다"
@@ -112,7 +134,78 @@
       "needHelp": "도움이 필요하십니까?",
       "aboutTitle": "계정 연결 Conflicts",
       "aboutBody": "OAuth 공급자 (Google 또는 Twitch와 같은)에 로그인하려고하면 이미 다른 계정과 연결되므로이 충돌을 해결해야합니다.",
-      "howItWorksTitle": "이 작품 :"
+      "howItWorksTitle": "이 작품 :",
+      "form": {
+        "openProviderSettings": "오픈 {provider} 계정 설정",
+        "backToPreviousStep": "이전 단계로 이동",
+        "signingOut": "로그인 ...",
+        "signOutAndSignInWithProvider": "로그인 및 로그인 {provider}",
+        "currentSituationTitle": "현재 상황",
+        "signedInAsPrefix": "현재 로그인:",
+        "providerLinkedElsewhere": "링크하려는 {provider} 계정은 현재 다른 사용자 계정에 연결됩니다.",
+        "unlinkSuccess": "계정은 데이터베이스에서 성공적으로 연결되었습니다! {provider} 계정은 다른 사용자로부터 삭제되었습니다.",
+        "nextRevokeProviderAccess": "다음: Revoke 공급자 접근",
+        "step1Title": "단계 1: 우리의 데이터베이스에서 Unlink",
+        "showProviderInstructions": "쇼 {provider} 관련 기사",
+        "needHelpTitle": "도움이 필요하십니까?",
+        "needHelpBody": "다른 계정에 액세스하거나 지원이 필요하지 않으면 지원 팀에 문의하십시오.",
+        "contactSupport": "연락처",
+        "failedRedirectSignIn": "로그인 하려고 실패",
+        "step1Body": "이것은 우리의 데이터베이스에서 다른 사용자의 {provider} 계정을 제거하고 계정에 연결 할 수 있습니다.",
+        "unlinking": "다운로드.",
+        "unlinkProviderAccount": "Unlink {provider} 계정",
+        "step2Title": "단계 2: {provider}의 측에 접근 금지",
+        "step2Body": " {provider}의 측면에 대한 액세스를 완전히 해결해야합니다.",
+        "instructionsIntroAuthenticated": "이 문제를 완전히 해결하려면 {provider}의 측에 액세스 할 필요가 있습니다. 이 단계를 따르십시오:",
+        "instructionsIntroUnauthenticated": "이 OAuth 계정 충돌을 해결하려면 {provider}의 측면에 액세스 할 필요가 있습니다. 이 단계를 따르십시오:",
+        "failedUnlinkAccount": "Unlink 계정에 실패",
+        "unexpectedError": "예상치 못한 오류가 발생했습니다",
+        "unauthenticatedTitle": "자주 묻는 질문",
+        "unauthenticatedBody": "Unlink 프로세스를 완료하기 위해 연결된 {provider} 공급자가있는 계정으로 로그인해야합니다.",
+        "unauthenticatedTryingSignIn": " {provider}로 로그인하려고 하지만 그 계정은 이미 다른 사용자와 연결됩니다.",
+        "unauthenticatedNeedHelpBody": " {provider} 계정에 접속하지 않거나 지원이 필요하면 지원팀에 문의하시기 바랍니다.",
+        "signInWithProvider": "로그인 {provider}",
+        "redirecting": "관련 기사.",
+        "unauthenticatedRevokeFirst": "이를 해결하려면 먼저 {provider}의 측에 액세스할 필요가 있습니다.",
+        "unauthenticatedStep1Title": "단계 1: {provider}의 측에 접근을 취소",
+        "unauthenticatedStep1Body": " {provider} 계정 설정에서 \"Idling App\"에 액세스 할 필요가 있습니다. 이 {provider} 계정으로 로그인 할 수 있습니다.",
+        "unauthenticatedStep2Title": "2 단계 : {provider}로 로그인",
+        "unauthenticatedStep2Body": " {provider}의 측에 접속한 후, {provider} 로 다시 로그인할 수 있습니다."
+      },
+      "revocation": {
+        "google": {
+          "title": "Google 액세스",
+          "steps": {
+            "0": "Google 계정 설정으로 이동",
+            "1": "방문 :https://myaccount.google.com/permissions",
+            "2": "연결된 앱 목록에서 \"Idling App\" 찾기",
+            "3": "클릭하고 \"Remove Access\"를 선택하십시오",
+            "4": "제거 확인"
+          },
+          "link": "₢ 킹"
+        },
+        "twitch": {
+          "title": "Twitch 액세스",
+          "steps": {
+            "0": "Twitch 계정 설정 바로가기",
+            "1": "방문 :https://www.twitch.tv/settings/connections",
+            "2": "연결된 앱 목록에서 \"Idling App\" 찾기",
+            "3": "다음에 \"Disconnect\"를 클릭하십시오",
+            "4": "연결 확인"
+          },
+          "link": "₢ 킹"
+        },
+        "default": {
+          "title": "OAuth 액세스",
+          "steps": {
+            "0": "이 공급자의 계정 설정으로 이동",
+            "1": "연결된 응용 프로그램의 목록 찾기",
+            "2": "\"Idling App\"또는 유사한 것",
+            "3": "이 앱에 대한 액세스 제거 또는 수정",
+            "4": "제거 확인"
+          }
+        }
+      }
     }
   },
   "search": {
@@ -390,6 +483,24 @@
       "defaultLabel": "← 뒤로",
       "titleWithPage": "이전 페이지로 돌아가기 (페이지 {page})",
       "titleGoBack": "바로가기"
+    },
+    "linkPreview": {
+      "loadingPreview": "로딩 ...",
+      "noPreviewAvailable": "사용 가능",
+      "visitLink": "링크 방문 →",
+      "cachedContent": "자주 묻는 질문",
+      "lastUpdatedPrefix": "마지막 업데이트:",
+      "refresh": "지원하다",
+      "clearCache": "이름 *",
+      "clearCacheTitle": "모든 캐시 도구 팁을 취소"
+    },
+    "cacheStatus": {
+      "refreshCacheAria": "최신 버전을 얻기 위해 캐시를 새로 고침",
+      "live": "한국어",
+      "cached": "이름 *",
+      "cachedPrefix": "이름 *",
+      "clickForCacheDetails": "자주 묻는 질문",
+      "refreshToLatest": "최신 버전으로 새로 고침"
     }
   },
   "errors": {
@@ -2282,11 +2393,14 @@
       "findTrackTitle": "찾기 “{query}”",
       "addFavorite": "즐겨찾기에 추가 {stationName} ",
       "removeFavorite": "즐겨찾기에서 {stationName} 제거",
-      "saveSong": "Favorite this song",
-      "removeSavedSong": "Remove this song from saved songs",
-      "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "View saved songs",
-      "savedSongs": "Saved songs"
+      "saveSong": "이 노래를 좋아하는",
+      "removeSavedSong": "저장된 노래에서이 노래를 제거",
+      "signInToFavoriteSongs": "자주 묻는 질문",
+      "viewSavedSongs": "저장된 곡 보기",
+      "savedSongs": "저장된 노래",
+      "collapsePanel": "Collapse 패널",
+      "searchSavedSongs": "제목, 역 또는 장르로 저장된 노래 검색",
+      "clearSavedSongSearch": "Clear 저장된 노래 검색"
     },
     "equalizer": {
       "reset": "지원하다",
@@ -2311,8 +2425,8 @@
       "cancelDeleteAria": " {label}에 대한 삭제 취소",
       "presets": {
         "flat": "뚱 베어",
-        "bass-boost": "베이스 부스트",
-        "treble-boost": "연락처",
+        "bass-boost": "베이스+",
+        "treble-boost": "트레블+",
         "vocal": "보컬",
         "rock": "팟캐스트",
         "jazz": "한국어",
@@ -2333,8 +2447,10 @@
       "emptyFavorites": "좋아하는 역이 필터 일치하지 않습니다.",
       "emptySearchPrefix": "역 일치 없음",
       "checkingStreamAvailability": "스트림 가용성 확인..",
-      "emptySavedSongs": "No saved songs yet. Favorite a song while it is playing.",
-      "savedSongsSignIn": "Sign in to favorite songs and look them up again later."
+      "emptySavedSongs": "아직 저장된 노래 없음. 연주하는 동안 노래를 좋아하는.",
+      "savedSongsSignIn": "좋아하는 노래에 로그인하고 나중에 다시 봐.",
+      "savedSongsSearchPlaceholder": "저장된 곡을 검색 ... (\"Don't Stop\"또는 #jazz)",
+      "emptySavedSongSearchPrefix": "저장된 노래 일치 없음"
     },
     "settings": {
       "none": "이름 *",
@@ -2472,6 +2588,14 @@
         "octave-classic": "Octave 막대기",
         "mirror-rainbow": "미러 무지개"
       }
+    },
+    "account": {
+      "profile": "제품정보",
+      "controlBar": "통제 막대기",
+      "showBpm": "쇼 BPM",
+      "menu": "계좌정보",
+      "signInHint": "즐겨 찾기 및 저장된 노래를 동기화하는 로그인.",
+      "signInLink": "이름 *"
     }
   }
 }

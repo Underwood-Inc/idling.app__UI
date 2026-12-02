@@ -203,7 +203,7 @@
   --z-content: 1;
 
   /* Site chrome layout — shared by toasts, banners, sticky offsets */
-  --header-height: 11rem;
+  --header-height: 7.5rem;
   --message-ticker-height: 4rem;
   --message-ticker-height-mobile: 3.5rem;
   --site-chrome-top-inset: calc(
@@ -539,18 +539,51 @@ main {
   flex-direction: column;
   flex: 1;
   justify-content: flex-start;
-  min-height: calc(100vh - 8.8rem - 77px);
+  min-height: calc(100vh - var(--header-height) - 77px);
+}
+
+/*
+ * Sign-in: site chrome lives inside .spacing-theme-* (not body flex children).
+ * That wrapper must be a flex column so main grows and footer margin-top: auto
+ * sits on the bottom rail. Drop global main min-height calc (it caused scroll).
+ */
+body:has(.signin__layout) {
+  min-height: 100dvh;
+}
+
+.spacing-theme-cozy:has(.signin__layout),
+.spacing-theme-compact:has(.signin__layout) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+main:has(.signin__layout) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 @media (max-width: 769px) {
   main {
     min-height: calc(100vh - 136px - 30px);
   }
+
+  main:has(.signin__layout) {
+    min-height: 0;
+  }
 }
 
 @media (max-width: 480px) {
   main {
     min-height: calc(100vh - 136px - 19px);
+  }
+
+  main:has(.signin__layout) {
+    min-height: 0;
   }
 }
 

@@ -10,7 +10,7 @@
 - **`unavailable: true`** only after **two** consecutive connection failures (default) **and** a failed health check — a single blip does **not** flip the banner.
 - **Recovery is automatic:** when tracked traffic **gets a response back** (even 404 or 500), **`unavailable`** clears — no “go online” API. While already **`unavailable`**, fetch recovery is **debounced** (~800ms on idling) so one lucky packet does not flash toasts; **`reporter.reportResponse()`** recovers immediately when you report success manually.
 - **Timeouts:** **`TimeoutError`** counts as connection failed; user **cancel** (`AbortError`) does not.
-- With **`<OceProvider>`**, idling.app can show **“Network trouble”** / **“Back online”** toasts when that flag changes.
+- With **`<OceProvider>`**, idling.app shows **“Network trouble”** only after **`unavailable`** has stayed true for **3 seconds**, so a flicker stays quiet. **“Back online”** appears only after that toast was actually shown.
 
 **In one sentence:** a **network health signal that fixes itself** when the next request proves the server answered again.
 

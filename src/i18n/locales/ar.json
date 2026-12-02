@@ -44,21 +44,28 @@
   "auth": {
     "signIn": {
       "loginWithProviderPrefix": "(لوجين)",
-      "signOut": "وقع"
+      "signOut": "وقع",
+      "providers": {
+        "google": "Google",
+        "twitch": "Twitch",
+        "oauth": "OAuth"
+      }
     },
     "oauthConflict": {
       "option3Button": "دعم الاتصال",
       "goHome": "الذهاب إلى البيت",
       "option2Title": "الخيار 2: عدم ربط هذا الحساب وإعادة ربطه",
-      "option2Description": "يمكننا أن نساعدك على كشف حساب المزود من المستخدم الآخر وربطه بحسابك الحالي.",
+      "option2Description": "يمكننا أن نساعدك على فك هذا الحساب من المستخدم الآخر وربطه بحسابك الحالي. {provider} ",
       "option2Button": "الحساب غير المرتبط به واعادة ربطه",
       "option3Title": "الخيار 3: دعم الاتصال",
       "option3Description": "إذا كنت بحاجة للمساعدة في حل هذه المسألة، فريق الدعم لدينا يمكن أن تساعدك.",
       "title": "الحساب وصل بالفعل",
       "whatWouldYouLike": "ماذا تريد أن تفعل؟?",
       "option1Title": "الخيار 1: التوقيع على حساب مختلف",
-      "option1DescriptionSignin": "وقّع ووقّع على حساب مختلف ليس له علاقة بحساب المزود.",
-      "option1ButtonSignin": "التوقيع \" في حساب مختلف"
+      "option1DescriptionSignin": "وقّعْ ووقعْ في مَع a حساب مختلف الذي لا عِنْدَهُ هذا الحسابِ مُرتبطُ. {provider} ",
+      "option1ButtonSignin": "التوقيع \" في حساب مختلف",
+      "messageAlreadyLinked": "الحساب الذي تحاولين التوقيع عليه مرتبط بالفعل بحساب مستخدم آخر. {provider} ",
+      "messageUsuallyHappens": "هذا يحدث عادة عندما كنت قد وقعت سابقا في مع عنوان البريد الإلكتروني أو حساب مختلف."
     },
     "callback": {
       "accountAlreadyLinkedTitle": "الحساب وصل بالفعل",
@@ -85,18 +92,33 @@
       "signInDifferentAccount": "وقع في حساب مختلف",
       "authErrorTitle": "الخطأ",
       "completingSignIn": "....",
-      "completingSignInWithProvider": "التوقيع مع"
+      "completingSignInWithProvider": "التوقيع مع",
+      "completingSignInWithNamedProvider": "سيوقعون مع. {provider}"
     },
     "signInNav": "التوقيع",
     "signInPage": {
       "headline": "مرحبا بكم في Idling App",
-      "subtitle": "اختر أسلوبك المفضل للإشارة"
+      "subtitle": "اختر أسلوبك المفضل للإشارة",
+      "otpSendCode": "رمز التحقق",
+      "otpSending": "إرسال...",
+      "otpCodeLabelSuffix": "رمز التحقق",
+      "otpVerifyLogin": "التحقق والتوقيع",
+      "otpVerifying": "التحقق...",
+      "subtitleSso": "وقّعْ في مع حسابِكَ اللغويِ - نُرسلُ رمزاً لمرة واحدة إلى بريدكَ الإلكتروني.",
+      "otpTitle": "Idling App",
+      "otpSubtitle": "أدخلي بريدك الإلكتروني لإستلام رمز التحقق",
+      "otpEmailLabel": "عنوان البريد الإلكتروني",
+      "otpEmailPlaceholder": "@email.com",
+      "otpLearnMore": "تعلم المزيد عن طريقة التوثيق هذه",
+      "otpBack": "العودة",
+      "otpCodeExpired": "انتهت صلاحية القانون أطلب واحدة جديدة.",
+      "ssoBridgeFailed": "لافتة الإشارة الخاصة بك عملت، ولكن لا يمكن أن تبدأ دورة التطبيق. أرجوك حاول مرة أخرى."
     },
     "unlink": {
       "title": "Unlink OAuth account",
       "subtitle": "حساب تسوية النزاعات",
       "howItWorksSteps": {
-        "0": "نحن سَنَجِدُ الحسابَ الذي حالياً عِنْدَهُ هذا حسابِ مزوّدِ مُرتبطُ",
+        "0": "نحن سَنَجِدُ الحسابَ الذي الآن عِنْدَهُ هذا الحسابِ {provider} ",
         "1": "سنفصله عن ذلك الحساب",
         "2": "يمكنك أن تربطها بحسابك الحالي",
         "3": "هذه العملية آمنة ولن تحذف أي بيانات"
@@ -112,7 +134,78 @@
       "needHelp": "تحتاج مساعدة؟?",
       "aboutTitle": "بشأن حساب الصلة بالنزاعات",
       "aboutBody": "عندما تحاولين التوقيع مع مزود أوث (مثل جوجل أو تويتش) الذي يرتبط بالفعل بحساب آخر، نحتاج لحل هذا الصراع.",
-      "howItWorksTitle": "كيف يعمل هذا:"
+      "howItWorksTitle": "كيف يعمل هذا:",
+      "form": {
+        "openProviderSettings": "افتح الباب التركيبات {provider} ",
+        "backToPreviousStep": "العودة إلى الخطوة السابقة",
+        "signingOut": "التوقيع...",
+        "signOutAndSignInWithProvider": "وقّعْ، إشارة في {provider}",
+        "currentSituationTitle": "الحالة الراهنة",
+        "signedInAsPrefix": "أنت موقّع حالياً في:",
+        "providerLinkedElsewhere": "الحساب الذي تريد ربطه حالياً متصل بحساب مستعمل مختلف. {provider} ",
+        "unlinkSuccess": "الحساب غير مرتبط بقاعدة بياناتنا بنجاح تم سحب الحساب من المستخدم الآخر. {provider} ",
+        "nextRevokeProviderAccess": "التالي: Revoke Provider Access",
+        "step1Title": "الخطوة 1: التخلّص من قاعدة بياناتنا",
+        "showProviderInstructions": "اظهر التعليمات {provider} ",
+        "needHelpTitle": "هل تحتاج مساعدة؟?",
+        "needHelpBody": "إذا لم يكن لديك الوصول إلى الحساب الآخر أو بحاجة إلى المساعدة، يرجى الاتصال فريق الدعم لدينا.",
+        "contactSupport": "دعم الاتصال",
+        "failedRedirectSignIn": "فشل في إعادة توجيه للتوقيع",
+        "instructionsIntroAuthenticated": "من أجل حل هذه القضية تماماً، عليك أن تلغي الدخول إلى جانبها أيضاً متابعة هذه الخطوات: {provider}",
+        "instructionsIntroUnauthenticated": "لحل هذا الصراع في حساب OAuth، كنت بحاجة إلى إلغاء الدخول على جانب {provider}. متابعة هذه الخطوات:",
+        "step1Body": "هذا سيزيل الحساب من المستعمل الآخر في قاعدة بياناتنا، وسيتيح للربط بحسابك. {provider} ",
+        "unlinking": "....",
+        "unlinkProviderAccount": "Unlink {provider} ",
+        "step2Title": "الخطوة 2: مراجعة الدخول على جانب {provider}",
+        "step2Body": "عليك أيضاً أن تلغي وصولك إلى جانب (بيه إيه) لحل النزاع تماماً. {provider}",
+        "unauthenticatedNeedHelpBody": "إذا لم يكن لديك الوصول إلى حساب {provider} أو تحتاج مساعدة، يرجى الاتصال فريق الدعم لدينا.",
+        "signInWithProvider": "وقع مع {provider}",
+        "redirecting": "إعادة توجيه...",
+        "failedUnlinkAccount": "فشل في كشف الحساب",
+        "unexpectedError": "حدث خطأ غير متوقع",
+        "unauthenticatedTitle": "التوقيع المطلوب",
+        "unauthenticatedBody": "يجب أن تُوقّع على الحساب الذي يحتوي على مُقدّم مُتصل بإكمال عملية الإفصاح. {provider} ",
+        "unauthenticatedTryingSignIn": "أنت تحاول أن تُوقّعَ في مَع  BAR   BAR   BAR   BAR   BAR  لكن ذلك الحسابِ مُرتبطُ بمستعملِ آخرِ. {provider}",
+        "unauthenticatedRevokeFirst": "من أجل حل هذا، عليك أن تلغي الدخول إلى الجانب الأول. {provider}",
+        "unauthenticatedStep1Title": "الخطوة 1: مراجعة الدخول على جانب {provider}",
+        "unauthenticatedStep1Body": "يجب أن تلغي دخولك لـ \"أدب\" في حساباتك هذا سيسمح لك بالتوقيع على هذا الحساب. {provider} ",
+        "unauthenticatedStep2Title": "الخطوة 2: التوقيع مع {provider}",
+        "unauthenticatedStep2Body": "بعد أن ألغي الدخول من جانب (بي بيه) يمكنك أن توقعي مع (بي بيه 1) مرة أخرى. {provider}"
+      },
+      "revocation": {
+        "google": {
+          "title": "Revoke Google Access",
+          "steps": {
+            "0": "إذهب إلى حساب جوجل الخاص بك",
+            "1": "Visit:https://myaccount.google.com/permissions",
+            "2": "اعثري على \"إتش بي\" في قائمة التطبيقات المرتبطة",
+            "3": "اضغطي عليه واختاري \"إزالة الدخول\"",
+            "4": "تأكيد الترحيل"
+          },
+          "link": "https://myaccount.google.com/permissions"
+        },
+        "twitch": {
+          "steps": {
+            "0": "اذهب إلى حساباتك",
+            "1": "Visit:https://www.twitch.tv/settings/connections",
+            "2": "اعثري على \"إتش بي\" في قائمة التطبيقات المرتبطة",
+            "3": "قم بـ \"الربط\" بجانبه",
+            "4": "تأكدوا من الانفصال"
+          },
+          "link": "https://www.twitch.tv/settings/connections",
+          "title": "Revoke Twitch Access"
+        },
+        "default": {
+          "title": "Revoke OAuth Access",
+          "steps": {
+            "0": "إذهب إلى حسابك",
+            "1": "الحصول على قائمة الطلبات ذات الصلة",
+            "2": "إبحث عن \"إتش بي\" أو ما شابه",
+            "3": "نقل أو إلغاء الوصول إلى هذا التطبيق",
+            "4": "تأكيد الترحيل"
+          }
+        }
+      }
     }
   },
   "search": {
@@ -390,6 +483,24 @@
       "titleWithPage": "العودة إلى الصفحة السابقة (الصفحة            ) {page}",
       "titleGoBack": "عودوا",
       "defaultLabel": "♪"
+    },
+    "linkPreview": {
+      "loadingPreview": "....",
+      "noPreviewAvailable": "No preview available",
+      "cachedContent": "المحتوى المفصل",
+      "lastUpdatedPrefix": "آخر تحديث:",
+      "refresh": "التجديد",
+      "clearCache": "آمن",
+      "clearCacheTitle": "نظفوا جميع الأدوات المخبأة",
+      "visitLink": "زيارة لينك"
+    },
+    "cacheStatus": {
+      "refreshCacheAria": "مخبأ جديد للحصول على آخر نسخة",
+      "live": "الحياة",
+      "cached": "Cached",
+      "cachedPrefix": "Cached",
+      "clickForCacheDetails": "إضغط على التفاصيل",
+      "refreshToLatest": "تنقيح آخر صيغة"
     }
   },
   "errors": {
@@ -2282,11 +2393,14 @@
       "addFavorite": "يضاف {stationName} إلى المفضّلات",
       "removeFavorite": "نقل من المفضّلين {stationName} ",
       "trackTitleTrigger": "الآن اللعب: اضغطي لتظهري العنوان الكامل. {track}",
-      "saveSong": "Favorite this song",
-      "removeSavedSong": "Remove this song from saved songs",
-      "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "View saved songs",
-      "savedSongs": "Saved songs"
+      "saveSong": "تفضل هذه الأغنية",
+      "removeSavedSong": "أبعد هذه الأغنية من الأغاني الموفرة",
+      "signInToFavoriteSongs": "وقع على الأغاني المفضلة",
+      "viewSavedSongs": "شاهد أغانيك المنقذة",
+      "savedSongs": "أغاني منقذة",
+      "collapsePanel": "لوحة تداعيات",
+      "searchSavedSongs": "البحث انقذ الاغاني عن طريق العنوان أو المحطة أو جينر",
+      "clearSavedSongSearch": "البحث عن أغنية"
     },
     "equalizer": {
       "reset": "إعادة التوطين",
@@ -2307,13 +2421,13 @@
       "deleteConfirm": "تُحذفُ مُنقذَ قبل \"{label}؟ هذا لا يمكن أن يزول.",
       "customSlotDefault": "Custom  {slot}",
       "presets": {
-        "treble-boost": "تعزيز تريبل",
+        "treble-boost": "Treble+",
         "vocal": "Vocal",
         "rock": "روك",
         "jazz": "جاز",
         "electronic": "الإلكترونية",
         "flat": "Flat",
-        "bass-boost": "دفعة باس",
+        "bass-boost": "Bass+",
         "podcast": "Podcast"
       },
       "deletePresetAria": "يُحذف ما قبل ذلك {label}",
@@ -2333,8 +2447,10 @@
       "emptyFavorites": "لا توجد محطات مُفضّلة تُطابق هذا المرشح.",
       "emptySearchPrefix": "لا توجد مباريات",
       "checkingStreamAvailability": "التحقق من توافر المجرى..",
-      "emptySavedSongs": "No saved songs yet. Favorite a song while it is playing.",
-      "savedSongsSignIn": "Sign in to favorite songs and look them up again later."
+      "emptySavedSongs": "لم تُنقذ الأغاني بعد تفضّل أغنية بينما هي تلعب.",
+      "savedSongsSignIn": "وقّعْ إلى الأغانيِ المفضّلةِ ويَنْظرُهم فوق ثانيةً لاحقاً.",
+      "emptySavedSongSearchPrefix": "لا توجد تطابق للأغاني الموفرة",
+      "savedSongsSearchPlaceholder": "البحث انقذ الاغنية... (لا تتوقف) أو الجاز)"
     },
     "settings": {
       "none": "لا",
@@ -2472,6 +2588,14 @@
         "graph-steel": "رسوم الموج",
         "dual-steel-prism": "القناة المزدوجة"
       }
+    },
+    "account": {
+      "profile": "Profile",
+      "controlBar": "حانة المراقبة",
+      "showBpm": "Show BPM",
+      "menu": "الحساب",
+      "signInHint": "وقع على مزامنة المفضّلات وأنقذ الأغاني.",
+      "signInLink": "وقع"
     }
   }
 }

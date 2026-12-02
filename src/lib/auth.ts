@@ -1,7 +1,9 @@
+import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
+import { createIdlingSsoCredentialsProvider } from '@lib/idling-sso/idlingSsoCredentialsProvider';
 import { createLogger } from '@lib/logging';
 import NextAuth from 'next-auth';
 import { Pool } from 'pg';
-import { authConfig } from '../auth.config';
+import { authConfig, buildLegacyOAuthProviders } from '../auth.config';
 import CustomPostgresAdapter from './adapter';
 
 const pool = new Pool({
@@ -27,9 +29,14 @@ const logger = createLogger({
   enabled: false
 });
 
+const authProviders = isIdlingSsoAuthEnabled()
+  ? [createIdlingSsoCredentialsProvider({ pool })]
+  : buildLegacyOAuthProviders();
+
 export const nextAuth = NextAuth({
   adapter: CustomPostgresAdapter(pool),
   ...authConfig,
+  providers: authProviders,
   session: {
     strategy: 'jwt',
     maxAge: process.env.NODE_ENV === 'test' ? 30 * 24 * 60 * 60 : 24 * 60 * 60, // 30 days for tests, 1 day for production

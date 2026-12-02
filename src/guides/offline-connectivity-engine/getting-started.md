@@ -18,7 +18,7 @@ Read **`OCE.engine.getSnapshot()`** (or **`useOceSnapshot()`**):
 | **`streak`** | Consecutive connection failures without a `Response` |
 | **`healthContractFailed`** | Optional: health URL answered but failed strict rules |
 | **`lastHealthyAt`** | UTC ms of last confirmed healthy observation (`useOceLastHealthyAt()`) |
-| (implicit) **available** | `unavailable === false` — recovery toasts fire on `true` → `false` |
+| (implicit) **available** | `unavailable === false` — “Back online” fires only if the 3s outage toast was shown |
 
 - **How it learns:** **`OCE.fetch`** or **`reporter`**. Each settlement: **Response**, **connection failed** (including **`TimeoutError`**), or **ignored** ( **`AbortError`** ).
 - **Blip vs outage:** Default threshold **2** — first failure raises **`streak`** only; second failure triggers **one** shared health GET before **`unavailable`** may flip.

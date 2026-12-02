@@ -37,6 +37,20 @@ describe('radioEqualizerMatch', () => {
     ).toBeNull();
   });
 
+  test('when sliders are only one half-step from flat, near warnings stay hidden', () => {
+    const flat = getRadioEqualizerPreset('flat').bandGains;
+    const barelyOff = flat.map((gain, index) => (index === 0 ? gain + 0.5 : gain));
+
+    expect(
+      resolveRadioEqualizerBandGainsMatch({
+        bandGains: barelyOff,
+        customPresets: [],
+        activePresetId: null,
+        activeCustomSlot: null,
+      })
+    ).toBeNull();
+  });
+
   test('when sliders are close but not exact, the matcher warns with the nearest preset', () => {
     const rock = getRadioEqualizerPreset('rock').bandGains;
     const nearRock = rock.map((gain, index) => (index === 0 ? gain + 1 : gain));

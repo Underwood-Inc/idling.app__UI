@@ -44,22 +44,29 @@
   "auth": {
     "signIn": {
       "loginWithProviderPrefix": "Login mit",
-      "signOut": "Abzeichen"
+      "signOut": "Abzeichen",
+      "providers": {
+        "google": "Google",
+        "twitch": "Twitch",
+        "oauth": "OAuth"
+      }
     },
     "signInNav": "Zeichen",
     "oauthConflict": {
       "title": "Konto bereits verknüpft",
       "whatWouldYouLike": "Was würden Sie gerne tun?",
       "option1Title": "Option 1: Melden Sie sich mit einem anderen Konto an",
-      "option1DescriptionSignin": "Melden Sie sich an und melden Sie sich mit einem anderen Konto an, mit dem dieses Anbieterkonto nicht verknüpft ist.",
+      "option1DescriptionSignin": "Melden Sie sich mit einem anderen Konto an, das dieses {provider} -Konto nicht verknüpft hat.",
       "option1ButtonSignin": "Melden Sie sich an & melden Sie sich mit einem anderen Konto an",
       "option2Title": "Option 2: Unlink und Relink dieses Kontos",
-      "option2Description": "Wir können Ihnen helfen, dieses Anbieterkonto vom anderen Benutzer zu trennen und es mit Ihrem aktuellen Konto zu verknüpfen.",
+      "option2Description": "Wir können Ihnen helfen, dieses {provider} -Konto vom anderen Benutzer zu trennen und mit Ihrem aktuellen Konto zu verknüpfen.",
       "option2Button": "Unlink und Relink Account",
       "option3Title": "Option 3: Kontaktunterstützung",
       "option3Description": "Wenn Sie Hilfe bei der Lösung dieses Problems benötigen, kann Ihnen unser Support-Team helfen.",
       "option3Button": "Kontaktunterstützung",
-      "goHome": "Geh nach Hause"
+      "goHome": "Geh nach Hause",
+      "messageAlreadyLinked": "Das {provider} -Konto, mit dem Sie sich anmelden möchten, ist bereits mit einem anderen Benutzerkonto verknüpft.",
+      "messageUsuallyHappens": "Dies geschieht normalerweise, wenn Sie sich zuvor mit einer anderen E-Mail-Adresse oder einem anderen Konto angemeldet haben."
     },
     "callback": {
       "accountAlreadyLinkedTitle": "Konto bereits verknüpft",
@@ -86,7 +93,8 @@
         "emailSignin": "Überprüfen Sie Ihre E-Mail auf den Anmeldelink.",
         "credentialsSignin": "Ungültige Referenzen zur Verfügung gestellt.",
         "sessionRequired": "Bitte melden Sie sich an, um auf diese Seite zuzugreifen."
-      }
+      },
+      "completingSignInWithNamedProvider": "Anmeldung mit {provider}..."
     },
     "unlink": {
       "title": "Unlink OAuth Konto",
@@ -97,7 +105,7 @@
       "needHelp": "Brauchen Sie Hilfe?",
       "howItWorksTitle": "Wie das funktioniert:",
       "howItWorksSteps": {
-        "0": "Wir finden das Konto, das derzeit dieses Anbieterkonto verknüpft hat",
+        "0": "Wir finden das Konto, das derzeit dieses {provider} Konto verknüpft hat",
         "1": "Wir werden es von diesem Konto trennen",
         "2": "Sie können es dann mit Ihrem aktuellen Konto verknüpfen",
         "3": "Dieser Vorgang ist sicher und löscht keine Daten"
@@ -108,11 +116,96 @@
         "1": "Ihre Kontodaten und der Abonnementstatus werden beibehalten",
         "2": "Sie müssen sich mit dem anderen Konto anmelden, um den Prozess abzuschließen",
         "3": "Wenn Sie keinen Zugriff auf das andere Konto haben, wenden Sie sich an den Support"
+      },
+      "form": {
+        "instructionsIntroAuthenticated": "Um dieses Problem vollständig zu beheben, müssen Sie den Zugriff auch auf der Seite von {provider}widerrufen. Befolgen Sie diese Schritte:",
+        "instructionsIntroUnauthenticated": "Um diesen OAuth-Kontokonflikt zu lösen, müssen Sie den Zugriff auf der Seite von {provider}widerrufen. Befolgen Sie diese Schritte:",
+        "openProviderSettings": "Offen {provider} Einstellungen",
+        "backToPreviousStep": "Zurück zum vorherigen Schritt",
+        "signingOut": "Abmelden...",
+        "signOutAndSignInWithProvider": "Abmelden & Anmelden mit {provider}",
+        "currentSituationTitle": "Aktuelle Situation",
+        "signedInAsPrefix": "Sie sind derzeit angemeldet als:",
+        "providerLinkedElsewhere": "Das {provider} -Konto, das Sie verknüpfen möchten, ist derzeit mit einem anderen Benutzerkonto verbunden.",
+        "unlinkSuccess": "Account unlinked aus unserer Datenbank erfolgreich! Das {provider} -Konto wurde vom anderen Benutzer entfernt.",
+        "nextRevokeProviderAccess": "Ein paar: Provider-Zugriff widerrufen",
+        "step1Title": "Schritt 1: Unlink aus unserer Datenbank",
+        "showProviderInstructions": "Schau {provider} Anweisungen",
+        "needHelpTitle": "Brauchen Sie Hilfe?",
+        "needHelpBody": "Wenn Sie keinen Zugriff auf das andere Konto haben oder Hilfe benötigen, wenden Sie sich bitte an unser Support-Team.",
+        "contactSupport": "Kontaktunterstützung",
+        "failedRedirectSignIn": "Nicht umgeleitet, um sich anzumelden",
+        "step1Body": "Dadurch wird das {provider} -Konto von dem anderen Benutzer in unserer Datenbank entfernt und für die Verknüpfung mit Ihrem Konto verfügbar gemacht.",
+        "unlinking": "Unlinking...",
+        "unlinkProviderAccount": "Konto {provider} ",
+        "step2Title": "Schritt 2: Den Zugriff auf der Seite von {provider}widerrufen",
+        "step2Body": "Sie müssen auch den Zugriff auf der Seite von {provider}widerrufen, um den Konflikt vollständig zu lösen.",
+        "failedUnlinkAccount": "Fehler beim Unlink-Konto",
+        "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten",
+        "unauthenticatedTitle": "Anmelden erforderlich",
+        "unauthenticatedBody": "Sie müssen sich mit dem Konto anmelden, mit dem der Anbieter {provider} verknüpft ist, um den Unlink-Prozess abzuschließen.",
+        "unauthenticatedTryingSignIn": "Sie versuchen, sich mit {provider}anzumelden, aber dieses Konto ist bereits mit einem anderen Benutzer verknüpft.",
+        "unauthenticatedRevokeFirst": "Um dies zu beheben, müssen Sie zuerst den Zugriff auf der Seite von {provider}widerrufen.",
+        "unauthenticatedStep1Title": "Schritt 1: Den Zugriff auf der Seite von {provider}widerrufen",
+        "unauthenticatedStep1Body": "Sie müssen den Zugriff auf \"Idling App\" in Ihren {provider} -Kontoeinstellungen widerrufen. Auf diese Weise können Sie sich mit diesem {provider} -Konto anmelden.",
+        "unauthenticatedStep2Title": "Schritt 2: Melden Sie sich mit {provider}an",
+        "unauthenticatedStep2Body": "Nachdem Sie den Zugriff auf der Seite von {provider}widerrufen haben, können Sie sich erneut mit {provider} anmelden.",
+        "unauthenticatedNeedHelpBody": "Wenn Sie keinen Zugriff auf das {provider} -Konto haben oder Hilfe benötigen, wenden Sie sich bitte an unser Support-Team.",
+        "signInWithProvider": "Melden Sie sich mit {provider}an",
+        "redirecting": "Umleitung..."
+      },
+      "revocation": {
+        "google": {
+          "title": "Google Access widerrufen",
+          "steps": {
+            "0": "Gehen Sie zu Ihren Google Account-Einstellungen",
+            "1": "Besuch:https://myaccount.google.com/permissions",
+            "2": "Suchen Sie \"Idling App\" in der Liste der verbundenen Apps",
+            "3": "Klicken Sie darauf und wählen Sie \"Zugriff entfernen\"",
+            "4": "Bestätigen Sie die Entfernung"
+          },
+          "link": "https://myaccount.google.com/permissions"
+        },
+        "twitch": {
+          "title": "Twitch Access widerrufen",
+          "steps": {
+            "0": "Gehen Sie zu Ihren Twitch Account Einstellungen",
+            "1": "Besuch:https://www.twitch.tv/settings/connections",
+            "2": "Suchen Sie \"Idling App\" in der Liste der verbundenen Apps",
+            "3": "Klicken Sie auf \"Disconnect\" daneben",
+            "4": "Die Trennung bestätigen"
+          },
+          "link": "https://www.twitch.tv/settings/connections"
+        },
+        "default": {
+          "steps": {
+            "0": "Gehen Sie zu Ihren Kontoeinstellungen für diesen Anbieter",
+            "1": "Finden Sie die Liste der verbundenen Anwendungen",
+            "2": "Suchen Sie nach \"Idling App\" oder ähnlich",
+            "3": "Entfernen oder widerrufen Sie den Zugriff auf diese App",
+            "4": "Bestätigen Sie die Entfernung"
+          },
+          "title": "OAuth Access widerrufen"
+        }
       }
     },
     "signInPage": {
       "headline": "Willkommen bei Idling App",
-      "subtitle": "Wählen Sie Ihre bevorzugte Anmeldemethode, um fortzufahren"
+      "subtitle": "Wählen Sie Ihre bevorzugte Anmeldemethode, um fortzufahren",
+      "otpSendCode": "Verifizierungscode senden",
+      "otpSending": "Senden...",
+      "otpCodeLabelSuffix": "prüfcode",
+      "otpVerifyLogin": "Verifizieren und Anmelden",
+      "otpVerifying": "Überprüfung ...",
+      "otpLearnMore": "Erfahren Sie mehr über diese Authentifizierungsmethode",
+      "otpBack": "Rücken",
+      "otpCodeExpired": "Code abgelaufen. Fordern Sie eine neue an.",
+      "ssoBridgeFailed": "Ihre Idling-Anmeldung funktionierte, aber wir konnten keine App-Sitzung starten. Bitte versuchen Sie es noch einmal.",
+      "subtitleSso": "Melden Sie sich mit Ihrem Idling-Konto an - wir senden einen einmaligen Code an Ihre E-Mail.",
+      "otpTitle": "Leerlauf-App",
+      "otpSubtitle": "Geben Sie Ihre E-Mail ein, um einen Bestätigungscode zu erhalten",
+      "otpEmailLabel": "E-Mail-Adresse",
+      "otpEmailPlaceholder": "your@email.com"
     }
   },
   "search": {
@@ -390,6 +483,24 @@
       "defaultLabel": "← Zurück",
       "titleWithPage": "Zurück zur vorherigen Seite (Seite {page})",
       "titleGoBack": "Gehen Sie zurück"
+    },
+    "linkPreview": {
+      "loadingPreview": "Ladevorschau...",
+      "noPreviewAvailable": "Keine Vorschau verfügbar",
+      "visitLink": "Besuchen Sie Link",
+      "cachedContent": "Cache-Gehalt",
+      "lastUpdatedPrefix": "Zuletzt aktualisiert:",
+      "refresh": "Erfrischend",
+      "clearCache": "Klar",
+      "clearCacheTitle": "Löschen Sie alle zwischengespeicherten Tooltips"
+    },
+    "cacheStatus": {
+      "refreshCacheAria": "Cache aktualisieren, um die neueste Version zu erhalten",
+      "live": "Lebend",
+      "cached": "Zwischenspeicher",
+      "cachedPrefix": "Zwischenspeicher",
+      "clickForCacheDetails": "Klicken Sie für Cache Details",
+      "refreshToLatest": "Refresh auf die neueste Version"
     }
   },
   "errors": {
@@ -2282,11 +2393,14 @@
       "findTrackTitle": "Suchen Sie ‚{query}‘",
       "addFavorite": "Hinzufügen von {stationName} zu Favoriten",
       "removeFavorite": "Entfernen Sie {stationName} aus Favoriten",
-      "saveSong": "Favorite this song",
-      "removeSavedSong": "Remove this song from saved songs",
-      "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "View saved songs",
-      "savedSongs": "Saved songs"
+      "saveSong": "Favorit dieses Lied",
+      "removeSavedSong": "Entfernen Sie diesen Song aus gespeicherten Songs",
+      "signInToFavoriteSongs": "Melden Sie sich bei Lieblingsliedern an",
+      "viewSavedSongs": "Sehen Sie sich Ihre gespeicherten Songs an",
+      "savedSongs": "Gespeicherte Lieder",
+      "collapsePanel": "Kollapstafel",
+      "searchSavedSongs": "Suchen Sie gespeicherte Songs nach Titel, Station oder Genre",
+      "clearSavedSongSearch": "Klare gespeicherte Songsuche"
     },
     "equalizer": {
       "reset": "Zurücksetzen",
@@ -2311,8 +2425,8 @@
       "cancelDeleteAria": "Löschen für {label}",
       "presets": {
         "flat": "Flach",
-        "bass-boost": "Bass-Boost",
-        "treble-boost": "Treble Boost",
+        "bass-boost": "Bass+",
+        "treble-boost": "Treble+",
         "vocal": "Gesang",
         "rock": "Rock",
         "jazz": "Jazz",
@@ -2333,8 +2447,10 @@
       "emptyFavorites": "Keine Lieblingsstationen passen zu diesem Filter.",
       "emptySearchPrefix": "Keine Stationen passen zusammen",
       "checkingStreamAvailability": "Überprüfung der Stream-Verfügbarkeit..",
-      "emptySavedSongs": "No saved songs yet. Favorite a song while it is playing.",
-      "savedSongsSignIn": "Sign in to favorite songs and look them up again later."
+      "emptySavedSongs": "Noch keine gespeicherten Songs. Favorit ein Lied, während es spielt.",
+      "savedSongsSignIn": "Melden Sie sich bei Lieblingsliedern an und schauen Sie später noch einmal nach.",
+      "emptySavedSongSearchPrefix": "Keine gespeicherten Songs passen zusammen",
+      "savedSongsSearchPlaceholder": "Gespeicherte Songs suchen... (\"Don't Stop\" oder #jazz)"
     },
     "settings": {
       "waveStyle": "Wellenstil",
@@ -2472,6 +2588,14 @@
         "graph-steel": "Wellendiagramm",
         "dual-steel-prism": "Dual Channel"
       }
+    },
+    "account": {
+      "menu": "Konto",
+      "signInHint": "Melden Sie sich an, um Favoriten und gespeicherte Songs zu synchronisieren.",
+      "signInLink": "Zeichen",
+      "profile": "Profil",
+      "controlBar": "Steuerleiste",
+      "showBpm": "Show BPM"
     }
   }
 }

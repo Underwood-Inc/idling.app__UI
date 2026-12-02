@@ -31,6 +31,7 @@ export interface RadioPlayerSavedSongsPanelProps {
   panelHeightPx: number | null;
   onBeginResize: (clientY: number) => void;
   onResetHeight: () => void;
+  onCollapse: () => void;
   signedIn: boolean;
   songs: readonly RadioSongFavorite[];
   onToggleSong: (song: RadioSongFavorite) => void;
@@ -64,6 +65,7 @@ export function RadioPlayerSavedSongsPanel({
   panelHeightPx,
   onBeginResize,
   onResetHeight,
+  onCollapse,
   signedIn,
   songs,
   onToggleSong,
@@ -133,6 +135,7 @@ export function RadioPlayerSavedSongsPanel({
         panelHeightPx={panelHeightPx}
         onBeginResize={onBeginResize}
         onResetHeight={onResetHeight}
+        onCollapse={onCollapse}
       />
       <h2 className={styles.heading}>
         <SiteIcon id="library" sizeRem={0.85} title="" />

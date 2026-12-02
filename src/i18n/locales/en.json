@@ -45,20 +45,41 @@
     "signInNav": "Sign In",
     "signInPage": {
       "headline": "Welcome to Idling App",
-      "subtitle": "Choose your preferred sign-in method to continue"
+      "subtitle": "Choose your preferred sign-in method to continue",
+      "subtitleSso": "Sign in with your Idling account — we send a one-time code to your email.",
+      "otpTitle": "Idling App",
+      "otpSubtitle": "Enter your email to receive a verification code",
+      "otpEmailLabel": "Email Address",
+      "otpEmailPlaceholder": "your@email.com",
+      "otpSendCode": "Send verification code",
+      "otpSending": "Sending...",
+      "otpCodeLabelSuffix": " verification code",
+      "otpVerifyLogin": "Verify and sign in",
+      "otpVerifying": "Verifying...",
+      "otpLearnMore": "Learn more about this authentication method",
+      "otpBack": "Back",
+      "otpCodeExpired": "Code expired. Request a new one.",
+      "ssoBridgeFailed": "Your Idling sign-in worked, but we could not start an app session. Please try again."
     },
     "signIn": {
       "loginWithProviderPrefix": "Login with",
-      "signOut": "Sign Out"
+      "signOut": "Sign Out",
+      "providers": {
+        "google": "Google",
+        "twitch": "Twitch",
+        "oauth": "OAuth"
+      }
     },
     "oauthConflict": {
       "title": "Account Already Linked",
+      "messageAlreadyLinked": "The {provider} account you're trying to sign in with is already linked to another user account.",
+      "messageUsuallyHappens": "This usually happens when you've previously signed in with a different email address or account.",
       "whatWouldYouLike": "What would you like to do?",
       "option1Title": "Option 1: Sign in with a different account",
-      "option1DescriptionSignin": "Sign out and sign in with a different account that doesn't have this provider account linked.",
+      "option1DescriptionSignin": "Sign out and sign in with a different account that doesn't have this {provider} account linked.",
       "option1ButtonSignin": "Sign out & sign in with different account",
       "option2Title": "Option 2: Unlink and relink this account",
-      "option2Description": "We can help you unlink this provider account from the other user and link it to your current account.",
+      "option2Description": "We can help you unlink this {provider} account from the other user and link it to your current account.",
       "option2Button": "Unlink and relink account",
       "option3Title": "Option 3: Contact support",
       "option3Description": "If you need help resolving this issue, our support team can assist you.",
@@ -76,6 +97,7 @@
       "authErrorTitle": "Authentication Error",
       "completingSignIn": "Completing sign-in...",
       "completingSignInWithProvider": "Signing in with",
+      "completingSignInWithNamedProvider": "Signing in with {provider}...",
       "waitMessage": "Please wait while we finish setting up your account.",
       "redirectingShortly": "Redirecting you shortly...",
       "tryAgain": "Try Again",
@@ -99,7 +121,7 @@
       "aboutBody": "When you try to sign in with an OAuth provider (like Google or Twitch) that's already linked to another account, we need to resolve this conflict.",
       "howItWorksTitle": "How this works:",
       "howItWorksSteps": [
-        "We'll find the account that currently has this provider account linked",
+        "We'll find the account that currently has this {provider} account linked",
         "We'll unlink it from that account",
         "You can then link it to your current account",
         "This process is safe and won't delete any data"
@@ -112,7 +134,79 @@
         "If you don't have access to the other account, contact support"
       ],
       "cancel": "Cancel",
-      "needHelp": "Need Help?"
+      "needHelp": "Need Help?",
+      "form": {
+        "instructionsIntroAuthenticated": "To completely resolve this issue, you need to revoke access on {provider}'s side as well. Follow these steps:",
+        "instructionsIntroUnauthenticated": "To resolve this OAuth account conflict, you need to revoke access on {provider}'s side. Follow these steps:",
+        "openProviderSettings": "Open {provider} Settings",
+        "backToPreviousStep": "Back to Previous Step",
+        "signingOut": "Signing out...",
+        "signOutAndSignInWithProvider": "Sign out & sign in with {provider}",
+        "currentSituationTitle": "Current Situation",
+        "signedInAsPrefix": "You're currently signed in as:",
+        "providerLinkedElsewhere": "The {provider} account you want to link is currently connected to a different user account.",
+        "unlinkSuccess": "Account unlinked from our database successfully! The {provider} account has been removed from the other user.",
+        "nextRevokeProviderAccess": "Next: Revoke Provider Access",
+        "step1Title": "Step 1: Unlink from our database",
+        "step1Body": "This will remove the {provider} account from the other user in our database, making it available for linking to your account.",
+        "unlinking": "Unlinking...",
+        "unlinkProviderAccount": "Unlink {provider} account",
+        "step2Title": "Step 2: Revoke access on {provider}'s side",
+        "step2Body": "You'll also need to revoke access on {provider}'s side to completely resolve the conflict.",
+        "showProviderInstructions": "Show {provider} Instructions",
+        "needHelpTitle": "Need help?",
+        "needHelpBody": "If you don't have access to the other account or need assistance, please contact our support team.",
+        "contactSupport": "Contact Support",
+        "failedRedirectSignIn": "Failed to redirect to sign in",
+        "failedUnlinkAccount": "Failed to unlink account",
+        "unexpectedError": "An unexpected error occurred",
+        "unauthenticatedTitle": "Sign in required",
+        "unauthenticatedBody": "You need to sign in with the account that has the {provider} provider linked to complete the unlink process.",
+        "unauthenticatedTryingSignIn": "You're trying to sign in with {provider}, but that account is already linked to another user.",
+        "unauthenticatedRevokeFirst": "To resolve this, you need to revoke access on {provider}'s side first.",
+        "unauthenticatedStep1Title": "Step 1: Revoke access on {provider}'s side",
+        "unauthenticatedStep1Body": "You need to revoke access for \"Idling App\" in your {provider} account settings. This will allow you to sign in with this {provider} account.",
+        "unauthenticatedStep2Title": "Step 2: Sign in with {provider}",
+        "unauthenticatedStep2Body": "After revoking access on {provider}'s side, you can sign in with {provider} again.",
+        "unauthenticatedNeedHelpBody": "If you don't have access to the {provider} account or need assistance, please contact our support team.",
+        "signInWithProvider": "Sign in with {provider}",
+        "redirecting": "Redirecting..."
+      },
+      "revocation": {
+        "google": {
+          "title": "Revoke Google Access",
+          "steps": [
+            "Go to your Google Account settings",
+            "Visit: https://myaccount.google.com/permissions",
+            "Find \"Idling App\" in the list of connected apps",
+            "Click on it and select \"Remove Access\"",
+            "Confirm the removal"
+          ],
+          "link": "https://myaccount.google.com/permissions"
+        },
+        "twitch": {
+          "title": "Revoke Twitch Access",
+          "steps": [
+            "Go to your Twitch Account settings",
+            "Visit: https://www.twitch.tv/settings/connections",
+            "Find \"Idling App\" in the list of connected apps",
+            "Click \"Disconnect\" next to it",
+            "Confirm the disconnection"
+          ],
+          "link": "https://www.twitch.tv/settings/connections"
+        },
+        "default": {
+          "title": "Revoke OAuth Access",
+          "steps": [
+            "Go to your account settings for this provider",
+            "Find the list of connected applications",
+            "Look for \"Idling App\" or similar",
+            "Remove or revoke access for this app",
+            "Confirm the removal"
+          ],
+          "link": null
+        }
+      }
     }
   },
   "search": {
@@ -186,6 +280,24 @@
       "defaultLabel": "← Back",
       "titleWithPage": "Back to previous page (page {page})",
       "titleGoBack": "Go back"
+    },
+    "cacheStatus": {
+      "live": "Live",
+      "cached": "Cached",
+      "cachedPrefix": "Cached",
+      "clickForCacheDetails": "Click for cache details",
+      "refreshToLatest": "Refresh to latest version",
+      "refreshCacheAria": "Refresh cache to get latest version"
+    },
+    "linkPreview": {
+      "loadingPreview": "Loading preview...",
+      "noPreviewAvailable": "No preview available",
+      "cachedContent": "Cached content",
+      "lastUpdatedPrefix": "Last updated:",
+      "refresh": "Refresh",
+      "clearCache": "Clear",
+      "clearCacheTitle": "Clear all cached tooltips",
+      "visitLink": "Visit Link →"
     }
   },
   "errors": {
@@ -2093,7 +2205,6 @@
           "textMaxWidth": "Text Max Width",
           "textStartY": "Text Start Y",
           "textPadding": "Text Padding",
-          "fontSize": "Font Size",
           "lineHeight": "Line Height",
           "borderOpacity": "Border Opacity",
           "borderColor": "Border Color",
@@ -2273,6 +2384,7 @@
       "fullTrackTitle": "Full track title",
       "trackTitleTrigger": "Now playing: {track}. Click to show full title.",
       "dragToResizePanel": "Drag to resize panel. Double-click to reset height.",
+      "collapsePanel": "Collapse panel",
       "recheckStationPrefix": "Re-check",
       "changeStationPrefix": "Change station — now on",
       "nowOnSuffix": "",
@@ -2286,8 +2398,10 @@
       "saveSong": "Favorite this song",
       "removeSavedSong": "Remove this song from saved songs",
       "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "View saved songs",
-      "savedSongs": "Saved songs"
+      "viewSavedSongs": "View your saved songs",
+      "savedSongs": "Saved songs",
+      "searchSavedSongs": "Search saved songs by title, station, or genre",
+      "clearSavedSongSearch": "Clear saved song search"
     },
     "bar": {
       "pressPlayToStart": "Press play to start",
@@ -2300,10 +2414,12 @@
       "recheckAll": "Re-check all",
       "emptyUnreachable": "No unreachable stations match this filter.",
       "emptyFavorites": "No favorite stations match this filter.",
-      "emptySearchPrefix": "No stations match",
-      "checkingStreamAvailability": "Checking stream availability…",
       "emptySavedSongs": "No saved songs yet. Favorite a song while it is playing.",
-      "savedSongsSignIn": "Sign in to favorite songs and look them up again later."
+      "savedSongsSignIn": "Sign in to favorite songs and look them up again later.",
+      "savedSongsSearchPlaceholder": "Search saved songs… (\"Don't Stop\" or #jazz)",
+      "emptySavedSongSearchPrefix": "No saved songs match",
+      "emptySearchPrefix": "No stations match",
+      "checkingStreamAvailability": "Checking stream availability…"
     },
     "settings": {
       "look": "Look",
@@ -2325,8 +2441,7 @@
       "glow": "Glow",
       "colors": "Colors",
       "visualizerHeight": "Visualizer height",
-      "webglUnavailableFallback": "WebGL2 visualizers are not available in this browser.",
-      "language": "Language"
+      "webglUnavailableFallback": "WebGL2 visualizers are not available in this browser."
     },
     "visualizer": {
       "line": "Line",
@@ -2380,14 +2495,22 @@
       "cancelDeleteAria": "Cancel delete for {label}",
       "presets": {
         "flat": "Flat",
-        "bass-boost": "Bass boost",
-        "treble-boost": "Treble boost",
+        "bass-boost": "Bass+",
+        "treble-boost": "Treble+",
         "vocal": "Vocal",
         "rock": "Rock",
         "jazz": "Jazz",
         "electronic": "Electronic",
         "podcast": "Podcast"
       }
+    },
+    "account": {
+      "menu": "Account",
+      "signInHint": "Sign in to sync favorites and saved songs.",
+      "signInLink": "Sign in",
+      "profile": "Profile",
+      "controlBar": "Control bar",
+      "showBpm": "Show BPM"
     },
     "bpm": {
       "label": "BPM",

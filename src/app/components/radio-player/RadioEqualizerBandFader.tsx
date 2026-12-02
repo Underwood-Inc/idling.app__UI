@@ -7,8 +7,10 @@ import styles from './RadioEqualizerBandFader.module.css';
 export interface RadioEqualizerBandFaderProps {
   bandIndex: number;
   label: string;
+  labelLines?: readonly string[];
   gain: number;
   onChange: (bandIndex: number, gain: number) => void;
+  onInteractionChange?: (active: boolean) => void;
 }
 
 interface GainRange {
@@ -30,13 +32,25 @@ function ratioToGain(ratio: number, range: GainRange): number {
   return clampGain(range.min + ratio * (range.max - range.min), range);
 }
 
+function formatEqualizerGainText(gain: number): string {
+  const rounded = Math.round(gain * 10) / 10;
+  const normalized = Object.is(rounded, -0) ? 0 : rounded;
+  if (normalized > 0) {
+    return `+${normalized}`;
+  }
+  return `${normalized}`;
+}
+
 export function RadioEqualizerBandFader({
   bandIndex,
   label,
+  labelLines,
   gain,
   onChange,
+  onInteractionChange,
 }: RadioEqualizerBandFaderProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
   const range: GainRange = {
     min: RADIO_EQUALIZER_GAIN_RANGE.min,
     max: RADIO_EQUALIZER_GAIN_RANGE.max,
@@ -65,6 +79,10 @@ export function RadioEqualizerBandFader({
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
+    if (!draggingRef.current) {
+      draggingRef.current = true;
+      onInteractionChange?.(true);
+    }
     updateFromPointer(event.clientY);
   };
 
@@ -76,10 +94,18 @@ export function RadioEqualizerBandFader({
     updateFromPointer(event.clientY);
   };
 
-  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+  const endBandInteraction = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
+    if (draggingRef.current) {
+      draggingRef.current = false;
+      onInteractionChange?.(false);
+    }
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    endBandInteraction(event);
   };
 
   useEffect(() => {
@@ -169,8 +195,18 @@ export function RadioEqualizerBandFader({
           </div>
         </div>
       </div>
-      <span className={styles.fader__label}>{label}</span>
-      <span className={styles.fader__gain}>{gain > 0 ? `+${gain}` : gain}</span>
+      {labelLines && labelLines.length > 0 ? (
+        <span className={styles.fader__labelStack} aria-hidden="true">
+          {labelLines.map((line) => (
+            <span key={line} className={styles.fader__labelLine}>
+              {line}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className={styles.fader__label}>{label}</span>
+      )}
+      <span className={styles.fader__gain}>{formatEqualizerGainText(gain)}</span>
     </div>
   );
 }

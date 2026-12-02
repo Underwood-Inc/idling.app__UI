@@ -6,17 +6,19 @@ import {
   buildRadioEqualizerMatchMessage,
   formatRadioEqualizerCustomSlotDefault,
   resolveRadioEqualizerPresetLabel,
+  type RadioEqualizerMatchMessage,
 } from '@molecules/i18n/idlingRadioI18n';
 import type { RadioPlayerHandle } from '@widgets/radio-player/radioPlayer.types';
 import type {
+  RadioEqualizerBandGainsMatch,
   RadioEqualizerCustomSlot,
   RadioEqualizerPresetId,
 } from '@widgets/radio-player/radioEqualizer.types';
 import {
-  RADIO_EQUALIZER_BAND_COUNT,
-  RADIO_EQUALIZER_BAND_LABELS,
-  RADIO_EQUALIZER_PRESET_DEFINITIONS,
-} from '@widgets/radio-player/radioEqualizerPresets';
+  applyRadioEqualizerBandGroupGain,
+  listRadioEqualizerBandFaderViews,
+} from '@widgets/radio-player/radioEqualizerBandGroups';
+import { RADIO_EQUALIZER_PRESET_DEFINITIONS } from '@widgets/radio-player/radioEqualizerPresets';
 import {
   isRadioEqualizerCustomPresetSaved,
   normalizeRadioEqualizerCustomPresetLabel,
@@ -28,6 +30,7 @@ import { resolveRadioEqualizerBandGainsMatch } from '@widgets/radio-player/radio
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RadioEqualizerBandFader } from './RadioEqualizerBandFader';
 import styles from './RadioPlayerEqualizerPanel.module.css';
+import { useEqualizerCompactBands } from './useEqualizerCompactBands';
 import { useRadioCopy } from './useRadioCopy';
 
 export interface RadioPlayerEqualizerPanelProps {
@@ -47,6 +50,29 @@ function formatRadioEqTemplate(template: string, values: Record<string, string |
     (text, [key, value]) => text.replace(`{${key}}`, String(value)),
     template
   );
+}
+
+function resolveEqPresetMatchAccentClass(
+  match: RadioEqualizerBandGainsMatch | null,
+  stylesModule: typeof styles,
+  target: { presetId?: RadioEqualizerPresetId; customSlot?: RadioEqualizerCustomSlot }
+): string | undefined {
+  if (!match) {
+    return undefined;
+  }
+
+  const matchesBuiltin =
+    target.presetId !== undefined &&
+    match.presetId === target.presetId &&
+    match.customSlot === null;
+  const matchesCustom =
+    target.customSlot !== undefined && match.customSlot === target.customSlot;
+
+  if (!matchesBuiltin && !matchesCustom) {
+    return undefined;
+  }
+
+  return match.kind === 'exact' ? stylesModule.presetMatchExact : stylesModule.presetMatchNear;
 }
 
 export function RadioPlayerEqualizerPanel({ handle, className }: RadioPlayerEqualizerPanelProps) {
@@ -69,6 +95,16 @@ export function RadioPlayerEqualizerPanel({ handle, className }: RadioPlayerEqua
     buildRadioEqualizerCustomPresetNameDrafts(radioCopy, handle.getEqualizerSettings().customPresets)
   );
   const [pendingDeleteSlot, setPendingDeleteSlot] = useState<RadioEqualizerCustomSlot | null>(null);
+  const [displayedMatch, setDisplayedMatch] = useState<RadioEqualizerBandGainsMatch | null>(null);
+  const [displayedMatchMessage, setDisplayedMatchMessage] = useState<RadioEqualizerMatchMessage | null>(null);
+  const [bandsInteracting, setBandsInteracting] = useState(false);
+  const bandInteractionDepthRef = useRef(0);
+  const compactBands = useEqualizerCompactBands();
+
+  const bandFaderViews = useMemo(
+    () => listRadioEqualizerBandFaderViews(bandGains, compactBands),
+    [bandGains, compactBands]
+  );
 
   const syncFromHandle = useCallback(() => {
     const settings = handle.getEqualizerSettings();
@@ -103,22 +139,55 @@ export function RadioPlayerEqualizerPanel({ handle, className }: RadioPlayerEqua
     [customPresetLabels, lastSelection]
   );
 
-  const matchMessage = useMemo(() => {
-    const match = resolveRadioEqualizerBandGainsMatch({
-      bandGains,
-      customPresets,
-      activePresetId: presetId,
-      activeCustomSlot: customPresetSlot,
-    });
+  const liveMatch = useMemo(
+    () =>
+      resolveRadioEqualizerBandGainsMatch({
+        bandGains,
+        customPresets,
+        activePresetId: presetId,
+        activeCustomSlot: customPresetSlot,
+      }),
+    [bandGains, customPresetSlot, customPresets, presetId]
+  );
 
-    return match ? buildRadioEqualizerMatchMessage(radioCopy, match) : null;
-  }, [bandGains, customPresetSlot, customPresets, presetId, radioCopy]);
+  const liveMatchMessage = useMemo(
+    () => (liveMatch ? buildRadioEqualizerMatchMessage(radioCopy, liveMatch) : null),
+    [liveMatch, radioCopy]
+  );
 
-  const handleBandChange = (bandIndex: number, nextValue: number) => {
-    const nextGains = [...bandGains];
-    nextGains[bandIndex] = nextValue;
+  useEffect(() => {
+    if (!bandsInteracting) {
+      setDisplayedMatch(liveMatch);
+      setDisplayedMatchMessage(liveMatchMessage);
+    }
+  }, [bandsInteracting, liveMatch, liveMatchMessage]);
+
+  const notifyBandInteraction = useCallback((active: boolean) => {
+    bandInteractionDepthRef.current = Math.max(
+      0,
+      bandInteractionDepthRef.current + (active ? 1 : -1)
+    );
+    const interacting = bandInteractionDepthRef.current > 0;
+    setBandsInteracting((current) => (current === interacting ? current : interacting));
+  }, []);
+
+  const handleBandFaderChange = (
+    startBandIndex: number,
+    endBandIndex: number,
+    nextValue: number
+  ) => {
+    const nextGains =
+      startBandIndex === endBandIndex
+        ? (() => {
+            const updated = [...bandGains];
+            updated[startBandIndex] = nextValue;
+            return updated;
+          })()
+        : applyRadioEqualizerBandGroupGain(bandGains, startBandIndex, endBandIndex, nextValue);
     handle.setEqualizerBandGains(nextGains);
-    syncFromHandle();
+    setBandGains(nextGains);
+    setPresetId(null);
+    setCustomPresetSlot(null);
   };
 
   const handlePresetSelect = (nextPresetId: RadioEqualizerPresetId) => {
@@ -150,32 +219,67 @@ export function RadioPlayerEqualizerPanel({ handle, className }: RadioPlayerEqua
         </button>
       </div>
 
-      {matchMessage ? (
-        <p
-          className={
-            matchMessage.kind === 'exact' ? styles.matchExact : styles.matchNear
-          }
-          role={matchMessage.kind === 'exact' ? 'alert' : 'status'}
-          data-testid="radio-equalizer-match-notice"
+      <div className={styles.eqWorkspace}>
+        <div className={styles.eqMainRow}>
+          <div
+          className={styles.bands}
+          data-band-density={compactBands ? 'compact' : 'full'}
+          role="group"
+          aria-label={aria.equalizerBands}
         >
-          {matchMessage.text}
-        </p>
-      ) : null}
+          {bandFaderViews.map((view) => (
+            <RadioEqualizerBandFader
+              key={view.key}
+              bandIndex={view.startBandIndex}
+              label={view.label}
+              labelLines={view.labelLines}
+              gain={view.displayGain}
+              onChange={(_bandIndex, nextValue) => {
+                handleBandFaderChange(view.startBandIndex, view.endBandIndex, nextValue);
+              }}
+              onInteractionChange={notifyBandInteraction}
+            />
+          ))}
+          </div>
 
-      <div className={styles.presets} role="group" aria-label={aria.equalizerPresets}>
-        {RADIO_EQUALIZER_PRESET_DEFINITIONS.map((preset) => (
+          <div className={styles.presetColumn}>
+          {displayedMatchMessage ? (
+            <p
+              className={
+                displayedMatchMessage.kind === 'exact' ? styles.matchExact : styles.matchNear
+              }
+              role={displayedMatchMessage.kind === 'exact' ? 'alert' : 'status'}
+              data-testid="radio-equalizer-match-notice"
+              aria-live={bandsInteracting ? 'off' : 'polite'}
+            >
+              {displayedMatchMessage.text}
+            </p>
+          ) : null}
+
+          <div className={styles.presets} role="group" aria-label={aria.equalizerPresets}>
+        {RADIO_EQUALIZER_PRESET_DEFINITIONS.map((preset) => {
+          const matchAccentClass = resolveEqPresetMatchAccentClass(displayedMatch, styles, {
+            presetId: preset.id,
+          });
+
+          return (
           <button
             key={preset.id}
             type="button"
-            className={`${styles.presetBtn} no-glass`}
+            className={[styles.presetBtn, matchAccentClass, 'no-glass'].filter(Boolean).join(' ')}
             aria-pressed={presetId === preset.id && customPresetSlot === null}
+            data-eq-match={matchAccentClass ? displayedMatch?.kind : undefined}
             onClick={() => {
               handlePresetSelect(preset.id);
             }}
           >
             {resolveRadioEqualizerPresetLabel(radioCopy, preset.id, preset.label)}
           </button>
-        ))}
+          );
+        })}
+          </div>
+          </div>
+        </div>
       </div>
 
       <div className={styles.customPresets} role="group" aria-label={aria.customEqualizerPresets}>
@@ -186,14 +290,20 @@ export function RadioPlayerEqualizerPanel({ handle, className }: RadioPlayerEqua
           const draftLabel = customPresetNameDrafts[slot] ?? formatRadioEqualizerCustomSlotDefault(radioCopy, slot);
           const resolvedLabel = normalizeRadioEqualizerCustomPresetLabel(draftLabel, slot);
           const isDeletePending = pendingDeleteSlot === slot;
+          const customMatchAccentClass = resolveEqPresetMatchAccentClass(displayedMatch, styles, {
+            customSlot: slot,
+          });
 
           return (
             <div key={slot} className={styles.customPresetSlot}>
               <button
                 type="button"
-                className={`${styles.customPresetLoad} no-glass`}
+                className={[styles.customPresetLoad, customMatchAccentClass, 'no-glass']
+                  .filter(Boolean)
+                  .join(' ')}
                 aria-pressed={isActive}
                 disabled={!isSaved}
+                data-eq-match={customMatchAccentClass ? displayedMatch?.kind : undefined}
                 aria-label={
                   isSaved
                     ? formatRadioEqTemplate(equalizer.loadPresetAria, { label: resolvedLabel })
@@ -300,23 +410,6 @@ export function RadioPlayerEqualizerPanel({ handle, className }: RadioPlayerEqua
                 </button>
               )}
             </div>
-          );
-        })}
-      </div>
-
-      <div className={styles.bands} role="group" aria-label={aria.equalizerBands}>
-        {Array.from({ length: RADIO_EQUALIZER_BAND_COUNT }, (_, bandIndex) => {
-          const gain = bandGains[bandIndex] ?? 0;
-          const label = RADIO_EQUALIZER_BAND_LABELS[bandIndex] ?? '';
-
-          return (
-            <RadioEqualizerBandFader
-              key={label}
-              bandIndex={bandIndex}
-              label={label}
-              gain={gain}
-              onChange={handleBandChange}
-            />
           );
         })}
       </div>

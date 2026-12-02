@@ -29,6 +29,9 @@ export const RADIO_EQUALIZER_MATCH_THRESHOLDS: RadioEqualizerMatchThresholds = {
   nearMaxDelta: 1.5,
 };
 
+/** Below this delta, “near preset” hints are usually step noise while dragging. */
+export const RADIO_EQUALIZER_NEAR_MIN_DISPLAY_DELTA = 0.5;
+
 export interface RadioEqualizerMatchCandidate {
   kind: RadioEqualizerMatchKind;
   label: string;
@@ -163,6 +166,7 @@ export function resolveRadioEqualizerBandGainsMatch({
   const near = pickBestCandidate(candidates, 'near');
   if (
     near &&
+    near.maxDelta > RADIO_EQUALIZER_NEAR_MIN_DISPLAY_DELTA &&
     near.maxDelta > RADIO_EQUALIZER_MATCH_THRESHOLDS.exactMaxDelta &&
     !isActiveEqualizerMatch(near, activePresetId, activeCustomSlot)
   ) {

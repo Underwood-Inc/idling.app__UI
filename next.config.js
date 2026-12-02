@@ -40,6 +40,7 @@ const globalSecurityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  transpilePackages: ['@strixun/otp-login'],
   // Enable OpenTelemetry instrumentation for SigNoz + Smart caching
   experimental: {
     staleTimes: {

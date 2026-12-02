@@ -2,6 +2,7 @@
 
 import { OCE } from '@lib/oce';
 import React, { useEffect, useState } from 'react';
+import { useCommonCopy } from '../common/useCommonCopy';
 import { TimestampWithTooltip } from '../ui/TimestampWithTooltip';
 import './CacheStatus.css';
 
@@ -59,6 +60,7 @@ const formatTimeAgo = (timestamp: Date): string => {
 };
 
 const CacheStatus: React.FC = () => {
+  const cacheStatus = useCommonCopy().cacheStatus;
   const [cacheInfo, setCacheInfo] = useState<CacheInfo>({ isCached: false });
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
@@ -288,11 +290,11 @@ const CacheStatus: React.FC = () => {
   }, [cacheInfo.isCached, cacheInfo.cacheTimestamp]);
 
   const getCacheStatusText = () => {
-    if (!cacheInfo.isCached) return 'Live';
+    if (!cacheInfo.isCached) return cacheStatus.live;
 
     // If we have cache storage but no specific page cache timestamp, show general cache status
     if (!cacheInfo.cacheTimestamp) {
-      return 'Cached';
+      return cacheStatus.cached;
     }
 
     // Use the abbreviated timestamp component for compact footer display
@@ -300,7 +302,7 @@ const CacheStatus: React.FC = () => {
       <span
         style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
       >
-        Cached{' '}
+        {cacheStatus.cachedPrefix}{' '}
         <TimestampWithTooltip date={cacheInfo.cacheTimestamp} abbreviated />
       </span>
     );
@@ -312,7 +314,7 @@ const CacheStatus: React.FC = () => {
         <span className="cache-status__indicator cache-status__indicator--live">
           ●
         </span>
-        <span className="cache-status__text">Live</span>
+        <span className="cache-status__text">{cacheStatus.live}</span>
       </div>
     );
   }
@@ -326,7 +328,7 @@ const CacheStatus: React.FC = () => {
         className="cache-status__text"
         onClick={() => setShowDetails(!showDetails)}
         style={{ cursor: 'pointer' }}
-        title="Click for cache details"
+        title={cacheStatus.clickForCacheDetails}
       >
         {getCacheStatusText()}
       </span>
@@ -334,8 +336,8 @@ const CacheStatus: React.FC = () => {
         className="cache-status__refresh"
         onClick={refreshCache}
         disabled={isRefreshing}
-        title="Refresh to latest version"
-        aria-label="Refresh cache to get latest version"
+        title={cacheStatus.refreshToLatest}
+        aria-label={cacheStatus.refreshCacheAria}
       >
         {isRefreshing ? '⟳' : '↻'}
       </button>
