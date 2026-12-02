@@ -87,6 +87,7 @@ sequenceDiagram
 ## Ops checklist
 
 1. Confirm `ALLOWED_ORIGINS` on `otp-auth-service` includes production and `localhost` dev origins.
+2. Confirm `/api/auth-api/` is listed in `PUBLIC_API_ROUTES` (`src/lib/routes.ts`) so the app proxy is not blocked by NextAuth middleware before sign-in.
 2. Plan email-based linking for existing OAuth-only `users` rows (bridge links by email on first SSO sign-in).
 3. Sign-out clears **both** `auth_token` (via `/api/auth-api/auth/logout`) and NextAuth session cookies.
 
