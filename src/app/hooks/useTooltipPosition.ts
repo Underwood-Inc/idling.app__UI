@@ -1,3 +1,4 @@
+import { resolveFloatingViewportBottomInsetPx } from '@molecules/layout/resolveFloatingViewportInsets';
 import { RefObject, useCallback, useState } from 'react';
 
 export const useTooltipPosition = (
@@ -12,7 +13,8 @@ export const useTooltipPosition = (
     const triggerRect = tooltipRef.current.getBoundingClientRect();
     const tooltipRect = tooltipContentRef.current.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+    const dockInset = resolveFloatingViewportBottomInsetPx();
+    const viewportHeight = window.innerHeight - dockInset;
 
     const PADDING = 8;
     

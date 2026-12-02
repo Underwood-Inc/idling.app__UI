@@ -45,6 +45,7 @@ export interface RadioEnAriaCopy {
   fullTrackTitle: string;
   trackTitleTrigger: string;
   dragToResizePanel: string;
+  collapsePanel: string;
   recheckStationPrefix: string;
   changeStationPrefix: string;
   nowOnSuffix: string;
@@ -171,6 +172,15 @@ export interface RadioEnBpmCopy {
   listening: string;
 }
 
+export interface RadioEnAccountCopy {
+  menu: string;
+  signInHint: string;
+  signInLink: string;
+  profile: string;
+  controlBar: string;
+  showBpm: string;
+}
+
 export interface RadioEnCopy {
   aria: RadioEnAriaCopy;
   bar: RadioEnBarCopy;
@@ -179,6 +189,7 @@ export interface RadioEnCopy {
   genres: RadioEnGenreCopy;
   equalizer: RadioEnEqualizerUiCopy;
   bpm: RadioEnBpmCopy;
+  account: RadioEnAccountCopy;
   presetLabels: RadioEnPresetLabelsCopy;
 }
 
@@ -228,6 +239,7 @@ export const RADIO_EN = {
     fullTrackTitle: 'Full track title',
     trackTitleTrigger: 'Now playing: {track}. Click to show full title.',
     dragToResizePanel: 'Drag to resize panel. Double-click to reset height.',
+    collapsePanel: 'Collapse panel',
     recheckStationPrefix: 'Re-check',
     changeStationPrefix: 'Change station — now on',
     nowOnSuffix: '',
@@ -241,7 +253,7 @@ export const RADIO_EN = {
     saveSong: 'Favorite this song',
     removeSavedSong: 'Remove this song from saved songs',
     signInToFavoriteSongs: 'Sign in to favorite songs',
-    viewSavedSongs: 'View saved songs',
+    viewSavedSongs: 'View your saved songs',
     savedSongs: 'Saved songs',
     searchSavedSongs: 'Search saved songs by title, station, or genre',
     clearSavedSongSearch: 'Clear saved song search',
@@ -339,14 +351,22 @@ export const RADIO_EN = {
     cancelDeleteAria: 'Cancel delete for {label}',
     presets: {
       flat: 'Flat',
-      'bass-boost': 'Bass boost',
-      'treble-boost': 'Treble boost',
+      'bass-boost': 'Bass+',
+      'treble-boost': 'Treble+',
       vocal: 'Vocal',
       rock: 'Rock',
       jazz: 'Jazz',
       electronic: 'Electronic',
       podcast: 'Podcast',
     },
+  },
+  account: {
+    menu: 'Account',
+    signInHint: 'Sign in to sync favorites and saved songs.',
+    signInLink: 'Sign in',
+    profile: 'Profile',
+    controlBar: 'Control bar',
+    showBpm: 'Show BPM',
   },
   bpm: {
     label: 'BPM',

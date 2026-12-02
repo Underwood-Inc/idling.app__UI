@@ -1,6 +1,7 @@
 'use client';
 
 import { AUTH_EN } from '$i18n-source/auth.en';
+import { resolveAuthProviderLabel } from '@molecules/i18n/resolveAuthProviderLabel';
 import { resolveCatalogFromLl } from '@molecules/i18n/resolveEnCatalog';
 import { useIdlingLocale } from '../locale/IdlingLocaleProvider';
 import { NAV_PATHS } from '@lib/routes';
@@ -35,7 +36,7 @@ export function ClientSignIn({
       data-testid={AUTH_BUTTON_SELECTORS.SIGN_IN}
     >
       {auth.signIn.loginWithProviderPrefix}{' '}
-      <span className="capitalize">{provider}</span>
+      {resolveAuthProviderLabel(auth.signIn.providers, provider)}
     </button>
   );
 }

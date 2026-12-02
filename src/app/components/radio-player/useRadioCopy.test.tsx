@@ -43,6 +43,8 @@ describe('useRadioCopy locale switching', () => {
     );
     await waitFor(() => {
       expect(result.current.copy.bar.pressPlayToStart).toBe(RADIO_EN.bar.pressPlayToStart);
+      expect(result.current.copy.account.menu).toBe(RADIO_EN.account.menu);
+      expect(result.current.copy.account.signInLink.length).toBeGreaterThan(0);
     });
     const english = result.current.copy.bar.pressPlayToStart;
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { resolveFloatingViewportBottomInsetPx } from '@molecules/layout/resolveFloatingViewportInsets';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './InteractiveTooltip.css';
@@ -116,7 +117,8 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
     tooltipContentRef.current.offsetHeight;
     const tooltipRect = tooltipContentRef.current.getBoundingClientRect();
 
-    const viewportHeight = window.innerHeight;
+    const dockInset = resolveFloatingViewportBottomInsetPx();
+    const viewportHeight = window.innerHeight - dockInset;
     const viewportWidth = window.innerWidth;
 
     // Enhanced padding calculations

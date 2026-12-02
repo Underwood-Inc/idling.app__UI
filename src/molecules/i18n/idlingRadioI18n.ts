@@ -4,6 +4,7 @@ import type {
   RadioEqualizerCustomSlot,
 } from '@widgets/radio-player/radioEqualizer.types';
 import { RADIO_EQUALIZER_CUSTOM_SLOTS } from '@widgets/radio-player/radioEqualizerCustomPresets';
+import { RADIO_EQUALIZER_PRESET_DEFINITIONS } from '@widgets/radio-player/radioEqualizerPresets';
 import type { RadioStationGenreId } from '@widgets/radio-player/radioPlayer.types';
 import type { AudioStreamTempoBpmDisplayView } from '@widgets/radio-player/audioStreamTempo.types';
 
@@ -132,20 +133,46 @@ export function resolveRadioSpectrumPresetLabel(
   return copy.presetLabels.spectrum[presetId] ?? fallback;
 }
 
+export function resolveRadioEqualizerMatchDisplayLabel(
+  copy: RadioEnCopy,
+  match: RadioEqualizerBandGainsMatch
+): string {
+  if (match.presetId) {
+    const catalogFallback =
+      RADIO_EQUALIZER_PRESET_DEFINITIONS.find((preset) => preset.id === match.presetId)?.label ?? '';
+    const fallback = match.label.trim() || catalogFallback;
+    return resolveRadioEqualizerPresetLabel(copy, match.presetId, fallback).trim();
+  }
+
+  if (match.customSlot !== null) {
+    const trimmed = match.label.trim();
+    return trimmed.length > 0
+      ? trimmed
+      : formatRadioEqualizerCustomSlotDefault(copy, match.customSlot);
+  }
+
+  return match.label.trim();
+}
+
 export function buildRadioEqualizerMatchMessage(
   copy: RadioEnCopy,
   match: RadioEqualizerBandGainsMatch
-): RadioEqualizerMatchMessage {
+): RadioEqualizerMatchMessage | null {
+  const label = resolveRadioEqualizerMatchDisplayLabel(copy, match);
+  if (!label) {
+    return null;
+  }
+
   if (match.kind === 'exact') {
     return {
       kind: 'exact',
-      text: replaceRadioTemplate(copy.equalizer.matchExact, { label: match.label }),
+      text: replaceRadioTemplate(copy.equalizer.matchExact, { label }),
     };
   }
 
   return {
     kind: 'near',
-    text: replaceRadioTemplate(copy.equalizer.matchNear, { label: match.label }),
+    text: replaceRadioTemplate(copy.equalizer.matchNear, { label }),
   };
 }
 

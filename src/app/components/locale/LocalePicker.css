@@ -19,6 +19,24 @@
 .locale-picker--radio-panel .locale-picker__select {
   width: 100%;
   min-height: 2.5rem;
+  color: var(--text-primary, #ece8e0);
+  background-color: rgb(0 0 0 / 22%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 6px;
+}
+
+.locale-picker--radio-panel .locale-picker__select:hover:not(:disabled) {
+  background-color: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 20%);
+}
+
+.locale-picker--radio-panel .locale-picker__select:focus,
+.locale-picker--radio-panel .locale-picker__select:focus-visible,
+.locale-picker--radio-panel select.locale-picker__select:focus {
+  outline: none;
+  border-color: rgb(229 193 133 / 45%);
+  box-shadow: 0 0 0 2px rgb(229 193 133 / 22%);
+  background-color: rgb(0 0 0 / 28%);
 }
 
 .locale-picker {

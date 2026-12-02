@@ -1,5 +1,6 @@
 'use client';
 
+import { resolveFloatingViewportBottomInsetPx } from '@molecules/layout/resolveFloatingViewportInsets';
 import React, { useEffect, useRef, useState } from 'react';
 import './LinkTooltip.css';
 
@@ -30,7 +31,8 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
 
     const triggerRect = tooltipRef.current.getBoundingClientRect();
     const tooltipRect = tooltipContentRef.current.getBoundingClientRect();
-    const viewportHeight = window.innerHeight;
+    const dockInset = resolveFloatingViewportBottomInsetPx();
+    const viewportHeight = window.innerHeight - dockInset;
     const viewportWidth = window.innerWidth;
 
     // Calculate available space

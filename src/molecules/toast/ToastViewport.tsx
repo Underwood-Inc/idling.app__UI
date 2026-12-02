@@ -1,7 +1,11 @@
 'use client';
 
 import { ACTIVE_TOAST_VIEWPORTS, type ToastViewportPlacement } from '@lib/toast/placement';
-import { getToastSnapshot, subscribeToasts } from '@lib/toast/toastStore';
+import {
+  getToastServerSnapshot,
+  getToastSnapshot,
+  subscribeToasts,
+} from '@lib/toast/toastStore';
 import { useSyncExternalStore } from 'react';
 import { ToastCard } from './ToastCard';
 import './toast.css';
@@ -11,7 +15,11 @@ function placementClass(placement: ToastViewportPlacement): string {
 }
 
 export function ToastViewport() {
-  const toasts = useSyncExternalStore(subscribeToasts, getToastSnapshot, () => []);
+  const toasts = useSyncExternalStore(
+    subscribeToasts,
+    getToastSnapshot,
+    getToastServerSnapshot
+  );
 
   const populated = ACTIVE_TOAST_VIEWPORTS.filter((placement) =>
     toasts.some((t) => t.placement === placement)

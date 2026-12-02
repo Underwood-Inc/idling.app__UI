@@ -1,0 +1,189 @@
+.accountMenu {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--text-secondary, #a8a096);
+  cursor: var(--mappy-cursor-pointer, pointer);
+  overflow: hidden;
+}
+
+.trigger:hover:not(:disabled) {
+  background: rgb(255 255 255 / 10%);
+  color: var(--text-primary, #ece8e0);
+}
+
+.trigger[aria-expanded='true'] {
+  border-color: rgb(229 193 133 / 42%);
+  background: rgb(229 193 133 / 12%);
+  color: var(--brand-primary, #e5c185);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid rgb(229 193 133 / 55%);
+  outline-offset: 2px;
+}
+
+.panelWrap {
+  position: fixed;
+  z-index: 10005;
+  box-sizing: border-box;
+  margin: 0;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.panelWrap[data-positioned='true'] {
+  opacity: 1;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  box-sizing: border-box;
+  min-width: 12.5rem;
+  max-width: min(18rem, calc(var(--irp-viewport-inline-size, 100vw) - 2rem));
+  padding: 0.55rem 0.65rem;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 10px;
+  background: rgb(12 12 16 / 96%);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 42%);
+}
+
+.hint {
+  margin: 0 0 0.15rem;
+  font-size: var(--font-size-base);
+  line-height: 1.4;
+  color: var(--text-secondary, #a8a096);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  min-height: 2rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary, #ece8e0);
+  cursor: var(--mappy-cursor-pointer, pointer);
+  font: inherit;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.menuItem:hover:not(:disabled) {
+  background: rgb(255 255 255 / 8%);
+}
+
+.sectionLabel {
+  margin: 0.35rem 0 0;
+  padding: 0.2rem 0.5rem 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #a8a096);
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  color: var(--text-primary, #ece8e0);
+  font-weight: 600;
+  cursor: var(--mappy-cursor-pointer, pointer);
+}
+
+.toggleRow:hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+.toggleRow input {
+  accent-color: var(--brand-primary, #e5c185);
+}
+
+.signInBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  width: 100%;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 6%);
+  color: var(--text-primary, #ece8e0);
+  cursor: var(--mappy-cursor-pointer, pointer);
+  font: inherit;
+  font-weight: 600;
+}
+
+.signInBtn:hover:not(:disabled) {
+  background: rgb(229 193 133 / 14%);
+  border-color: rgb(229 193 133 / 28%);
+  color: var(--brand-primary, #e5c185);
+}
+
+.divider {
+  height: 1px;
+  margin: 0.15rem 0;
+  background: rgb(255 255 255 / 10%);
+}
+
+.panel :global(.auth-button) {
+  width: 100%;
+  min-height: 2rem;
+  margin: 0;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 6%);
+  color: var(--text-primary, #ece8e0);
+  font-weight: 600;
+}
+
+.panel :global(.auth-button:hover:not(:disabled)) {
+  background: rgb(229 193 133 / 14%);
+  border-color: rgb(229 193 133 / 28%);
+  color: var(--brand-primary, #e5c185);
+}
+
+.signOutWrap :global(button) {
+  position: static;
+  top: auto;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgb(255 170 170 / 92%);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: var(--mappy-cursor-pointer, pointer);
+}
+
+.signOutWrap :global(button:hover:not(:disabled)) {
+  background: rgb(255 80 80 / 12%);
+}

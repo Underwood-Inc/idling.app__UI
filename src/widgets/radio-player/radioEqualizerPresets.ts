@@ -42,12 +42,12 @@ export const RADIO_EQUALIZER_PRESET_DEFINITIONS: RadioEqualizerPresetDefinition[
   },
   {
     id: 'bass-boost',
-    label: 'Bass boost',
+    label: 'Bass+',
     bandGains: [6, 5, 4, 2, 1, 0, 0, 0, 0, 0, 0, 0],
   },
   {
     id: 'treble-boost',
-    label: 'Treble boost',
+    label: 'Treble+',
     bandGains: [0, 0, 0, 0, 0, 0, 1, 2, 4, 5, 6, 6],
   },
   {

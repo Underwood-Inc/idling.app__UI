@@ -44,22 +44,29 @@
   "auth": {
     "signIn": {
       "loginWithProviderPrefix": "ログイン",
-      "signOut": "サインアップ"
+      "signOut": "サインアップ",
+      "providers": {
+        "google": "サイトマップ",
+        "twitch": "ツイート",
+        "oauth": "OAuthについて"
+      }
     },
     "signInNav": "サインイン",
     "oauthConflict": {
       "title": "既にリンクされているアカウント",
       "whatWouldYouLike": "お問い合わせ?",
       "option1Title": "オプション1:異なるアカウントでサインインする",
-      "option1DescriptionSignin": "このプロバイダーアカウントがリンクされていない別のアカウントでサインインしてサインインします.",
+      "option1DescriptionSignin": "この {provider} のアカウントがリンクされていない別のアカウントでサインインしてサインインします.",
       "option1ButtonSignin": "サインアップ & 異なるアカウントでサインイン",
       "option2Title": "オプション2:このアカウントをアンインストールして再リンクする",
-      "option2Description": "このプロバイダーアカウントを他のユーザーから非リンクし、現在のアカウントにリンクすることができます.",
+      "option2Description": "他のユーザーからこの {provider} を解除し、現在のアカウントにリンクすることができます.",
       "option2Button": "アカウントのリンク解除と再リンク",
       "option3Title": "オプション3: コンタクトサポート",
       "option3Description": "この問題解決のお手伝いが必要な場合は、サポートチームがお手伝いします.",
       "option3Button": "コンタクトサポート",
-      "goHome": "ホーム"
+      "goHome": "ホーム",
+      "messageAlreadyLinked": "サインインしようとしている {provider} のアカウントは、既に別のユーザーアカウントにリンクされています.",
+      "messageUsuallyHappens": "これは、以前に異なるメールアドレスまたはアカウントでサインインしたときに通常起こります."
     },
     "callback": {
       "authErrorTitle": "認証エラー",
@@ -86,14 +93,15 @@
         "option1Description": "他のアカウントを覚えている場合は、その代わりにサインインしてください.",
         "option1Button": "異なるアカウントでサインイン"
       },
-      "signInDifferentAccount": "異なるアカウントでサインイン"
+      "signInDifferentAccount": "異なるアカウントでサインイン",
+      "completingSignInWithNamedProvider": " {provider}で署名する..."
     },
     "unlink": {
       "cancel": "キャンセル",
       "needHelp": "お問い合わせ?",
       "howItWorksTitle": "この作品の使い方:",
       "howItWorksSteps": {
-        "0": "現在、このプロバイダーアカウントがリンクしているアカウントを見つけます",
+        "0": "現在、この {provider} にリンクされているアカウントを見つけます",
         "1": "そのアカウントからリンクを解除します",
         "2": "現在のアカウントにリンクすることができます",
         "3": "このプロセスは安全であり、データを削除しません"
@@ -108,11 +116,97 @@
       "title": "OAuthアカウントをアンインストールする",
       "subtitle": "紛争をリンクするアカウントを解決する",
       "aboutTitle": "紛争をリンクするアカウントについて",
-      "aboutBody": "既に他のアカウントにリンクしている OAuth プロバイダー (Google や Twitch など) でサインインしようとすると、この競合を解決する必要があります."
+      "aboutBody": "既に他のアカウントにリンクしている OAuth プロバイダー (Google や Twitch など) でサインインしようとすると、この競合を解決する必要があります.",
+      "form": {
+        "openProviderSettings": "このページの先頭へ コンテンツ {provider} ",
+        "backToPreviousStep": "前のステップに戻る",
+        "signingOut": "サインアップ.",
+        "signOutAndSignInWithProvider": " {provider}でサインイン&サインイン",
+        "currentSituationTitle": "現在の状況",
+        "signedInAsPrefix": "現在、次のように署名しています",
+        "providerLinkedElsewhere": "リンクしたい {provider} は、現在別のユーザーアカウントに接続されています.",
+        "unlinkSuccess": "データベースから正常にリンクされていないアカウント! 他のユーザから {provider} が削除されました.",
+        "nextRevokeProviderAccess": "次へ: プロバイダのアクセスを回復",
+        "step1Title": "ステップ1:データベースからリンク解除",
+        "showProviderInstructions": "ショー {provider} インフォメーション",
+        "needHelpTitle": "助けが必要ですか?",
+        "needHelpBody": "他のアカウントへのアクセスやサポートが必要な場合は、サポートチームにお問い合わせください.",
+        "contactSupport": "コンタクトサポート",
+        "failedRedirectSignIn": "サインインにリダイレクトできない",
+        "instructionsIntroAuthenticated": "この問題を完全に解決するには、 {provider}'s 側のアクセスを取り消す必要があります。 次の手順に従ってください:",
+        "instructionsIntroUnauthenticated": "この OAuth アカウントの競合を解決するには、 {provider}'s 側のアクセスを取り消す必要があります。 次の手順に従ってください:",
+        "step1Body": "これにより、データベース内の他のユーザーから {provider} のアカウントを削除し、アカウントにリンクできるようにします.",
+        "unlinking": "連絡なし...",
+        "unlinkProviderAccount": "Unlink {provider} アカウント",
+        "step2Title": "ステップ2: {provider}'s側でアクセスを取り消す",
+        "step2Body": "また、コンフリクトを完全に解決するために、 {provider}'s 側でアクセスを取り消す必要があります.",
+        "failedUnlinkAccount": "未リンクアカウントに失敗",
+        "unexpectedError": "予期しないエラーが発生しました",
+        "unauthenticatedTitle": "必須サインアップ",
+        "unauthenticatedBody": " {provider} プロバイダーがリンクしているアカウントで、リンク解除プロセスを完了する必要があります.",
+        "unauthenticatedTryingSignIn": " {provider}でサインインしようとしていますが、そのアカウントは既に他のユーザーとリンクしています.",
+        "unauthenticatedNeedHelpBody": " {provider} のアカウントにアクセスできなかったり、ヘルプが必要な場合は、サポートチームにお問い合わせください.",
+        "signInWithProvider": "サインイン {provider}",
+        "redirecting": "リダイレクト...",
+        "unauthenticatedRevokeFirst": "これを解決するには、まず {provider}の側にアクセスを取り消す必要があります.",
+        "unauthenticatedStep1Title": "ステップ1: {provider}'s側でアクセスを取り消す",
+        "unauthenticatedStep1Body": " {provider} のアカウント設定で「Idling App」へのアクセスを解除する必要があります。 これにより、この {provider} のアカウントにサインインすることができます.",
+        "unauthenticatedStep2Title": "ステップ2: {provider}でサインイン",
+        "unauthenticatedStep2Body": " {provider}の側でアクセスを取り戻した後、再度 {provider} でサインインできます."
+      },
+      "revocation": {
+        "google": {
+          "title": "Google Access を再起動",
+          "steps": {
+            "0": "Googleアカウント設定に移動",
+            "1": "訪問:https://myaccount.google.com/permissions",
+            "2": "接続されたアプリのリストで「アプリのIDリング」を見つける",
+            "3": "クリックして、「アクセスを削除」を選択します",
+            "4": "取り外しを確認して下さい"
+          },
+          "link": "サイトマップ"
+        },
+        "twitch": {
+          "steps": {
+            "0": "Twitchアカウント設定に移動",
+            "1": "訪問:https://www.twitch.tv/settings/connections",
+            "2": "接続されたアプリのリストで「アプリのIDリング」を見つける",
+            "3": "横にある「接続解除」をクリックします",
+            "4": "接続解除の確認"
+          },
+          "link": "サイトマップ",
+          "title": "Revoke Twitch アクセス"
+        },
+        "default": {
+          "title": "OAuth アクセスを解除",
+          "steps": {
+            "0": "このプロバイダのアカウント設定に移動",
+            "1": "接続されたアプリケーションのリストを見つける",
+            "2": "\"Idling App\" や \"Idling App\" などを検索",
+            "3": "このアプリへのアクセスを削除または削除する",
+            "4": "取り外しを確認して下さい"
+          },
+          "link": ""
+        }
+      }
     },
     "signInPage": {
       "headline": "Idlingアプリへようこそ",
-      "subtitle": "好みのサインイン方法を選んでください"
+      "subtitle": "好みのサインイン方法を選んでください",
+      "otpSendCode": "認証コードの送信",
+      "otpSending": "送信...",
+      "otpCodeLabelSuffix": "認証コード",
+      "otpVerifyLogin": "確認し、署名して下さい",
+      "otpVerifying": "検証...",
+      "otpLearnMore": "この認証方法の詳細を見る",
+      "otpBack": "バックナンバー",
+      "otpCodeExpired": "コードの有効期限 新規リクエスト.",
+      "ssoBridgeFailed": "Idlingサインインが機能しましたが、アプリセッションを開始できませんでした。 お問い合わせ.",
+      "subtitleSso": "Idlingアカウントでサインイン — ワンタイムコードをメールに送信します.",
+      "otpTitle": "Idlingアプリ",
+      "otpSubtitle": "確認コードを受け取るためにメールを入力してください",
+      "otpEmailLabel": "メールアドレス",
+      "otpEmailPlaceholder": "お問い合わせ"
     }
   },
   "search": {
@@ -390,6 +484,24 @@
       "defaultLabel": "← 戻る",
       "titleWithPage": "前のページに戻る (page {page})",
       "titleGoBack": "戻る"
+    },
+    "linkPreview": {
+      "cachedContent": "キャッシュされたコンテンツ",
+      "lastUpdatedPrefix": "最近の更新:",
+      "refresh": "リフレッシュ",
+      "clearCache": "クリア",
+      "clearCacheTitle": "すべてのキャッシュされたツールチップをクリア",
+      "loadingPreview": "読み込みプレビュー...",
+      "noPreviewAvailable": "プレビューなし",
+      "visitLink": "訪問リンク →"
+    },
+    "cacheStatus": {
+      "refreshCacheAria": "キャッシュを更新して最新バージョンを入手",
+      "live": "ライブ",
+      "cached": "キャッシュ",
+      "cachedPrefix": "キャッシュ",
+      "clickForCacheDetails": "キャッシュの詳細をクリック",
+      "refreshToLatest": "最新バージョンに更新"
     }
   },
   "errors": {
@@ -1394,7 +1506,8 @@
       "privacyNote": "数値はModrinthと表紙のMinecraftプロジェクトのみです。 ビルドバイ ビット購入とメトリックの更新は公開されません。 当社の他のアプリケーションでダウンロード、アクティビティ、またはユーザーをトラッキングしません。設計、プライバシーにより、これらのプロジェクトに公開メトリックはありません.",
       "modrinthMetricsTitle": "Modrinth メトリック",
       "technologyStackTitle": "技術スタック"
-    }
+    },
+    "totalProjectCount": 38
   },
   "admin": {
     "dashboard": {
@@ -2282,11 +2395,14 @@
       "checkingStreamTitle": "ストリームのチェック",
       "changeStationTitle": "駅変更",
       "playerSettingsTitle": "プレーヤーの設定",
-      "saveSong": "Favorite this song",
-      "removeSavedSong": "Remove this song from saved songs",
-      "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "View saved songs",
-      "savedSongs": "Saved songs"
+      "saveSong": "この曲をお気に入りにする",
+      "removeSavedSong": "保存された曲からこの曲を削除",
+      "signInToFavoriteSongs": "お気に入りの曲にサインイン",
+      "viewSavedSongs": "保存した曲を見る",
+      "savedSongs": "保存された曲",
+      "collapsePanel": "崩壊のパネル",
+      "searchSavedSongs": "タイトル、駅、ジャンル別に保存された曲を検索",
+      "clearSavedSongSearch": "保存された曲の検索をクリア"
     },
     "equalizer": {
       "title": "エクアライザー",
@@ -2311,8 +2427,8 @@
       "cancelDeleteAria": "削除する {label}",
       "presets": {
         "flat": "フラット",
-        "bass-boost": "バスブースト",
-        "treble-boost": "トレブルブースト",
+        "bass-boost": "バス+",
+        "treble-boost": "トレブル+",
         "vocal": "ボーカル",
         "rock": "ログイン",
         "jazz": "ジャズ",
@@ -2333,8 +2449,10 @@
       "emptyFavorites": "お気に入りのステーションがこのフィルターにマッチしません.",
       "emptySearchPrefix": "ステーションマッチなし",
       "checkingStreamAvailability": "ストリームの可用性をチェック..",
-      "emptySavedSongs": "No saved songs yet. Favorite a song while it is playing.",
-      "savedSongsSignIn": "Sign in to favorite songs and look them up again later."
+      "emptySavedSongs": "保存された曲はまだありません。 再生中の曲を好みます.",
+      "savedSongsSignIn": "お気に入りの曲にサインインして、後でもう一度見てください.",
+      "savedSongsSearchPlaceholder": "保存した曲を検索...(停止しない)または#jazz)",
+      "emptySavedSongSearchPrefix": "保存された曲のマッチなし"
     },
     "settings": {
       "barFill": "棒の盛り土",
@@ -2472,6 +2590,14 @@
         "graph-steel": "波グラフ",
         "dual-steel-prism": "デュアルチャネル"
       }
+    },
+    "account": {
+      "signInHint": "お気に入りと保存された曲を同期させるためにサインインします.",
+      "signInLink": "サインイン",
+      "profile": "プロフィール",
+      "controlBar": "コントロールバー",
+      "showBpm": "BPMを表示する",
+      "menu": "パスワード"
     }
   }
 }

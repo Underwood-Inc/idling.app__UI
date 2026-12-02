@@ -58,6 +58,13 @@ export function getToastSnapshot(): readonly ToastRecord[] {
   return toasts;
 }
 
+/** Stable empty snapshot for `useSyncExternalStore` on the server (React 19). */
+const TOAST_SERVER_SNAPSHOT: readonly ToastRecord[] = [];
+
+export function getToastServerSnapshot(): readonly ToastRecord[] {
+  return TOAST_SERVER_SNAPSHOT;
+}
+
 export function enqueueToast(input: ToastEnqueueInput): string {
   const variant = input.variant ?? 'info';
   const dismissMode = input.dismissMode ?? 'auto';

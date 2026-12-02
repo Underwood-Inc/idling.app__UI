@@ -2,7 +2,10 @@
 
 # dependencies
 **/node_modules
-**/vendor
+# Ignore generic vendor trees; committed Idling SSO bundle lives under vendor/@strixun/
+/vendor/*
+!/vendor/@strixun/
+!/vendor/@strixun/**
 /.pnp
 .pnp.js
 .pnpm-store/
@@ -60,6 +63,8 @@ __pycache__/
 build/
 develop-eggs/
 dist/
+!vendor/@strixun/otp-login/dist/
+!vendor/@strixun/otp-login/dist/**
 downloads/
 eggs/
 .eggs/

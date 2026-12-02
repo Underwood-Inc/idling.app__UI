@@ -59,7 +59,8 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  color: #6c757d;
+  color: var(--text-primary, #ece8e0);
+  font-size: var(--font-size-base);
 }
 
 .web-preview-spinner {

@@ -3,6 +3,7 @@
 import { createLogger } from '@lib/logging';
 import { deleteNonPreservedIndexedDatabases } from '@widgets/radio-player/radioPlayerPersistence';
 import React, { useCallback, useEffect, useState } from 'react';
+import { useCommonCopy } from '../common/useCommonCopy';
 import { TimestampWithTooltip } from '../ui/TimestampWithTooltip';
 import './CacheStatus.css';
 
@@ -65,6 +66,7 @@ function formatTimeAgo(timestamp: number): string {
 }
 
 const SmartCacheStatus: React.FC = () => {
+  const { cacheStatus } = useCommonCopy();
   const [cacheInfo, setCacheInfo] = useState<CacheInfo>({ isCached: false });
   const [swCacheInfo, setSwCacheInfo] = useState<ServiceWorkerCacheInfo | null>(
     null
@@ -438,11 +440,11 @@ const SmartCacheStatus: React.FC = () => {
   };
 
   const getCacheStatusText = () => {
-    if (!cacheInfo.isCached) return 'Live';
+    if (!cacheInfo.isCached) return cacheStatus.live;
 
     // If we have cache storage but no specific page cache timestamp, show general cache status
     if (!cacheInfo.cacheTimestamp) {
-      return 'Cached';
+      return cacheStatus.cached;
     }
 
     // Use the abbreviated timestamp component for compact footer display
@@ -450,7 +452,7 @@ const SmartCacheStatus: React.FC = () => {
       <span
         style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
       >
-        Cached{' '}
+        {cacheStatus.cachedPrefix}{' '}
         <TimestampWithTooltip date={cacheInfo.cacheTimestamp} abbreviated />
       </span>
     );
@@ -465,7 +467,7 @@ const SmartCacheStatus: React.FC = () => {
         className="cache-status__text"
         onClick={() => setShowDetails(!showDetails)}
         style={{ cursor: 'pointer' }}
-        title="Click for cache details"
+        title={cacheStatus.clickForCacheDetails}
       >
         {getCacheStatusText()}
       </span>

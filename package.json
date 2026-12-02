@@ -1,6 +1,6 @@
 {
   "name": "idling.app",
-  "version": "0.563.2",
+  "version": "0.567.1",
   "private": true,
   "engines": {
     "node": ">=22.0.0",
@@ -132,6 +132,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/og": "^0.11.1",
     "@vercel/speed-insights": "^2.0.0",
+    "@strixun/otp-login": "file:vendor/@strixun/otp-login",
     "audiomotion-analyzer": "^4.5.4",
     "buffer": "^6.0.3",
     "canvas-prebuilt": "npm:@napi-rs/canvas@^1.0.0",

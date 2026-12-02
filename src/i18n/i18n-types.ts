@@ -175,6 +175,62 @@ type RootTranslation = {
 			 * C​h​o​o​s​e​ ​y​o​u​r​ ​p​r​e​f​e​r​r​e​d​ ​s​i​g​n​-​i​n​ ​m​e​t​h​o​d​ ​t​o​ ​c​o​n​t​i​n​u​e
 			 */
 			subtitle: string
+			/**
+			 * S​i​g​n​ ​i​n​ ​w​i​t​h​ ​y​o​u​r​ ​I​d​l​i​n​g​ ​a​c​c​o​u​n​t​ ​—​ ​w​e​ ​s​e​n​d​ ​a​ ​o​n​e​-​t​i​m​e​ ​c​o​d​e​ ​t​o​ ​y​o​u​r​ ​e​m​a​i​l​.
+			 */
+			subtitleSso: string
+			/**
+			 * I​d​l​i​n​g​ ​A​p​p
+			 */
+			otpTitle: string
+			/**
+			 * E​n​t​e​r​ ​y​o​u​r​ ​e​m​a​i​l​ ​t​o​ ​r​e​c​e​i​v​e​ ​a​ ​v​e​r​i​f​i​c​a​t​i​o​n​ ​c​o​d​e
+			 */
+			otpSubtitle: string
+			/**
+			 * E​m​a​i​l​ ​A​d​d​r​e​s​s
+			 */
+			otpEmailLabel: string
+			/**
+			 * y​o​u​r​@​e​m​a​i​l​.​c​o​m
+			 */
+			otpEmailPlaceholder: string
+			/**
+			 * S​e​n​d​ ​v​e​r​i​f​i​c​a​t​i​o​n​ ​c​o​d​e
+			 */
+			otpSendCode: string
+			/**
+			 * S​e​n​d​i​n​g​.​.​.
+			 */
+			otpSending: string
+			/**
+			 *  ​v​e​r​i​f​i​c​a​t​i​o​n​ ​c​o​d​e
+			 */
+			otpCodeLabelSuffix: string
+			/**
+			 * V​e​r​i​f​y​ ​a​n​d​ ​s​i​g​n​ ​i​n
+			 */
+			otpVerifyLogin: string
+			/**
+			 * V​e​r​i​f​y​i​n​g​.​.​.
+			 */
+			otpVerifying: string
+			/**
+			 * L​e​a​r​n​ ​m​o​r​e​ ​a​b​o​u​t​ ​t​h​i​s​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n​ ​m​e​t​h​o​d
+			 */
+			otpLearnMore: string
+			/**
+			 * B​a​c​k
+			 */
+			otpBack: string
+			/**
+			 * C​o​d​e​ ​e​x​p​i​r​e​d​.​ ​R​e​q​u​e​s​t​ ​a​ ​n​e​w​ ​o​n​e​.
+			 */
+			otpCodeExpired: string
+			/**
+			 * Y​o​u​r​ ​I​d​l​i​n​g​ ​s​i​g​n​-​i​n​ ​w​o​r​k​e​d​,​ ​b​u​t​ ​w​e​ ​c​o​u​l​d​ ​n​o​t​ ​s​t​a​r​t​ ​a​n​ ​a​p​p​ ​s​e​s​s​i​o​n​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
+			 */
+			ssoBridgeFailed: string
 		}
 		signIn: {
 			/**
@@ -185,12 +241,35 @@ type RootTranslation = {
 			 * S​i​g​n​ ​O​u​t
 			 */
 			signOut: string
+			providers: {
+				/**
+				 * G​o​o​g​l​e
+				 */
+				google: string
+				/**
+				 * T​w​i​t​c​h
+				 */
+				twitch: string
+				/**
+				 * O​A​u​t​h
+				 */
+				oauth: string
+			}
 		}
 		oauthConflict: {
 			/**
 			 * A​c​c​o​u​n​t​ ​A​l​r​e​a​d​y​ ​L​i​n​k​e​d
 			 */
 			title: string
+			/**
+			 * T​h​e​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t​ ​y​o​u​'​r​e​ ​t​r​y​i​n​g​ ​t​o​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​i​s​ ​a​l​r​e​a​d​y​ ​l​i​n​k​e​d​ ​t​o​ ​a​n​o​t​h​e​r​ ​u​s​e​r​ ​a​c​c​o​u​n​t​.
+			 * @param {unknown} provider
+			 */
+			messageAlreadyLinked: RequiredParams<'provider'>
+			/**
+			 * T​h​i​s​ ​u​s​u​a​l​l​y​ ​h​a​p​p​e​n​s​ ​w​h​e​n​ ​y​o​u​'​v​e​ ​p​r​e​v​i​o​u​s​l​y​ ​s​i​g​n​e​d​ ​i​n​ ​w​i​t​h​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​ ​o​r​ ​a​c​c​o​u​n​t​.
+			 */
+			messageUsuallyHappens: string
 			/**
 			 * W​h​a​t​ ​w​o​u​l​d​ ​y​o​u​ ​l​i​k​e​ ​t​o​ ​d​o​?
 			 */
@@ -200,9 +279,10 @@ type RootTranslation = {
 			 */
 			option1Title: string
 			/**
-			 * S​i​g​n​ ​o​u​t​ ​a​n​d​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​a​c​c​o​u​n​t​ ​t​h​a​t​ ​d​o​e​s​n​'​t​ ​h​a​v​e​ ​t​h​i​s​ ​p​r​o​v​i​d​e​r​ ​a​c​c​o​u​n​t​ ​l​i​n​k​e​d​.
+			 * S​i​g​n​ ​o​u​t​ ​a​n​d​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​a​c​c​o​u​n​t​ ​t​h​a​t​ ​d​o​e​s​n​'​t​ ​h​a​v​e​ ​t​h​i​s​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t​ ​l​i​n​k​e​d​.
+			 * @param {unknown} provider
 			 */
-			option1DescriptionSignin: string
+			option1DescriptionSignin: RequiredParams<'provider'>
 			/**
 			 * S​i​g​n​ ​o​u​t​ ​&​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​d​i​f​f​e​r​e​n​t​ ​a​c​c​o​u​n​t
 			 */
@@ -212,9 +292,10 @@ type RootTranslation = {
 			 */
 			option2Title: string
 			/**
-			 * W​e​ ​c​a​n​ ​h​e​l​p​ ​y​o​u​ ​u​n​l​i​n​k​ ​t​h​i​s​ ​p​r​o​v​i​d​e​r​ ​a​c​c​o​u​n​t​ ​f​r​o​m​ ​t​h​e​ ​o​t​h​e​r​ ​u​s​e​r​ ​a​n​d​ ​l​i​n​k​ ​i​t​ ​t​o​ ​y​o​u​r​ ​c​u​r​r​e​n​t​ ​a​c​c​o​u​n​t​.
+			 * W​e​ ​c​a​n​ ​h​e​l​p​ ​y​o​u​ ​u​n​l​i​n​k​ ​t​h​i​s​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t​ ​f​r​o​m​ ​t​h​e​ ​o​t​h​e​r​ ​u​s​e​r​ ​a​n​d​ ​l​i​n​k​ ​i​t​ ​t​o​ ​y​o​u​r​ ​c​u​r​r​e​n​t​ ​a​c​c​o​u​n​t​.
+			 * @param {unknown} provider
 			 */
-			option2Description: string
+			option2Description: RequiredParams<'provider'>
 			/**
 			 * U​n​l​i​n​k​ ​a​n​d​ ​r​e​l​i​n​k​ ​a​c​c​o​u​n​t
 			 */
@@ -271,6 +352,11 @@ type RootTranslation = {
 			 * S​i​g​n​i​n​g​ ​i​n​ ​w​i​t​h
 			 */
 			completingSignInWithProvider: string
+			/**
+			 * S​i​g​n​i​n​g​ ​i​n​ ​w​i​t​h​ ​{​p​r​o​v​i​d​e​r​}​.​.​.
+			 * @param {unknown} provider
+			 */
+			completingSignInWithNamedProvider: RequiredParams<'provider'>
 			/**
 			 * P​l​e​a​s​e​ ​w​a​i​t​ ​w​h​i​l​e​ ​w​e​ ​f​i​n​i​s​h​ ​s​e​t​t​i​n​g​ ​u​p​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.
 			 */
@@ -349,9 +435,10 @@ type RootTranslation = {
 			howItWorksTitle: string
 			howItWorksSteps: {
 				/**
-				 * W​e​'​l​l​ ​f​i​n​d​ ​t​h​e​ ​a​c​c​o​u​n​t​ ​t​h​a​t​ ​c​u​r​r​e​n​t​l​y​ ​h​a​s​ ​t​h​i​s​ ​p​r​o​v​i​d​e​r​ ​a​c​c​o​u​n​t​ ​l​i​n​k​e​d
+				 * W​e​'​l​l​ ​f​i​n​d​ ​t​h​e​ ​a​c​c​o​u​n​t​ ​t​h​a​t​ ​c​u​r​r​e​n​t​l​y​ ​h​a​s​ ​t​h​i​s​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t​ ​l​i​n​k​e​d
+				 * @param {unknown} provider
 				 */
-				'0': string
+				'0': RequiredParams<'provider'>
 				/**
 				 * W​e​'​l​l​ ​u​n​l​i​n​k​ ​i​t​ ​f​r​o​m​ ​t​h​a​t​ ​a​c​c​o​u​n​t
 				 */
@@ -395,6 +482,263 @@ type RootTranslation = {
 			 * N​e​e​d​ ​H​e​l​p​?
 			 */
 			needHelp: string
+			form: {
+				/**
+				 * T​o​ ​c​o​m​p​l​e​t​e​l​y​ ​r​e​s​o​l​v​e​ ​t​h​i​s​ ​i​s​s​u​e​,​ ​y​o​u​ ​n​e​e​d​ ​t​o​ ​r​e​v​o​k​e​ ​a​c​c​e​s​s​ ​o​n​ ​{​p​r​o​v​i​d​e​r​}​'​s​ ​s​i​d​e​ ​a​s​ ​w​e​l​l​.​ ​F​o​l​l​o​w​ ​t​h​e​s​e​ ​s​t​e​p​s​:
+				 * @param {unknown} provider
+				 */
+				instructionsIntroAuthenticated: RequiredParams<'provider'>
+				/**
+				 * T​o​ ​r​e​s​o​l​v​e​ ​t​h​i​s​ ​O​A​u​t​h​ ​a​c​c​o​u​n​t​ ​c​o​n​f​l​i​c​t​,​ ​y​o​u​ ​n​e​e​d​ ​t​o​ ​r​e​v​o​k​e​ ​a​c​c​e​s​s​ ​o​n​ ​{​p​r​o​v​i​d​e​r​}​'​s​ ​s​i​d​e​.​ ​F​o​l​l​o​w​ ​t​h​e​s​e​ ​s​t​e​p​s​:
+				 * @param {unknown} provider
+				 */
+				instructionsIntroUnauthenticated: RequiredParams<'provider'>
+				/**
+				 * O​p​e​n​ ​{​p​r​o​v​i​d​e​r​}​ ​S​e​t​t​i​n​g​s
+				 * @param {unknown} provider
+				 */
+				openProviderSettings: RequiredParams<'provider'>
+				/**
+				 * B​a​c​k​ ​t​o​ ​P​r​e​v​i​o​u​s​ ​S​t​e​p
+				 */
+				backToPreviousStep: string
+				/**
+				 * S​i​g​n​i​n​g​ ​o​u​t​.​.​.
+				 */
+				signingOut: string
+				/**
+				 * S​i​g​n​ ​o​u​t​ ​&​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​{​p​r​o​v​i​d​e​r​}
+				 * @param {unknown} provider
+				 */
+				signOutAndSignInWithProvider: RequiredParams<'provider'>
+				/**
+				 * C​u​r​r​e​n​t​ ​S​i​t​u​a​t​i​o​n
+				 */
+				currentSituationTitle: string
+				/**
+				 * Y​o​u​'​r​e​ ​c​u​r​r​e​n​t​l​y​ ​s​i​g​n​e​d​ ​i​n​ ​a​s​:
+				 */
+				signedInAsPrefix: string
+				/**
+				 * T​h​e​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​l​i​n​k​ ​i​s​ ​c​u​r​r​e​n​t​l​y​ ​c​o​n​n​e​c​t​e​d​ ​t​o​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​u​s​e​r​ ​a​c​c​o​u​n​t​.
+				 * @param {unknown} provider
+				 */
+				providerLinkedElsewhere: RequiredParams<'provider'>
+				/**
+				 * A​c​c​o​u​n​t​ ​u​n​l​i​n​k​e​d​ ​f​r​o​m​ ​o​u​r​ ​d​a​t​a​b​a​s​e​ ​s​u​c​c​e​s​s​f​u​l​l​y​!​ ​T​h​e​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t​ ​h​a​s​ ​b​e​e​n​ ​r​e​m​o​v​e​d​ ​f​r​o​m​ ​t​h​e​ ​o​t​h​e​r​ ​u​s​e​r​.
+				 * @param {unknown} provider
+				 */
+				unlinkSuccess: RequiredParams<'provider'>
+				/**
+				 * N​e​x​t​:​ ​R​e​v​o​k​e​ ​P​r​o​v​i​d​e​r​ ​A​c​c​e​s​s
+				 */
+				nextRevokeProviderAccess: string
+				/**
+				 * S​t​e​p​ ​1​:​ ​U​n​l​i​n​k​ ​f​r​o​m​ ​o​u​r​ ​d​a​t​a​b​a​s​e
+				 */
+				step1Title: string
+				/**
+				 * T​h​i​s​ ​w​i​l​l​ ​r​e​m​o​v​e​ ​t​h​e​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t​ ​f​r​o​m​ ​t​h​e​ ​o​t​h​e​r​ ​u​s​e​r​ ​i​n​ ​o​u​r​ ​d​a​t​a​b​a​s​e​,​ ​m​a​k​i​n​g​ ​i​t​ ​a​v​a​i​l​a​b​l​e​ ​f​o​r​ ​l​i​n​k​i​n​g​ ​t​o​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.
+				 * @param {unknown} provider
+				 */
+				step1Body: RequiredParams<'provider'>
+				/**
+				 * U​n​l​i​n​k​i​n​g​.​.​.
+				 */
+				unlinking: string
+				/**
+				 * U​n​l​i​n​k​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t
+				 * @param {unknown} provider
+				 */
+				unlinkProviderAccount: RequiredParams<'provider'>
+				/**
+				 * S​t​e​p​ ​2​:​ ​R​e​v​o​k​e​ ​a​c​c​e​s​s​ ​o​n​ ​{​p​r​o​v​i​d​e​r​}​'​s​ ​s​i​d​e
+				 * @param {unknown} provider
+				 */
+				step2Title: RequiredParams<'provider'>
+				/**
+				 * Y​o​u​'​l​l​ ​a​l​s​o​ ​n​e​e​d​ ​t​o​ ​r​e​v​o​k​e​ ​a​c​c​e​s​s​ ​o​n​ ​{​p​r​o​v​i​d​e​r​}​'​s​ ​s​i​d​e​ ​t​o​ ​c​o​m​p​l​e​t​e​l​y​ ​r​e​s​o​l​v​e​ ​t​h​e​ ​c​o​n​f​l​i​c​t​.
+				 * @param {unknown} provider
+				 */
+				step2Body: RequiredParams<'provider'>
+				/**
+				 * S​h​o​w​ ​{​p​r​o​v​i​d​e​r​}​ ​I​n​s​t​r​u​c​t​i​o​n​s
+				 * @param {unknown} provider
+				 */
+				showProviderInstructions: RequiredParams<'provider'>
+				/**
+				 * N​e​e​d​ ​h​e​l​p​?
+				 */
+				needHelpTitle: string
+				/**
+				 * I​f​ ​y​o​u​ ​d​o​n​'​t​ ​h​a​v​e​ ​a​c​c​e​s​s​ ​t​o​ ​t​h​e​ ​o​t​h​e​r​ ​a​c​c​o​u​n​t​ ​o​r​ ​n​e​e​d​ ​a​s​s​i​s​t​a​n​c​e​,​ ​p​l​e​a​s​e​ ​c​o​n​t​a​c​t​ ​o​u​r​ ​s​u​p​p​o​r​t​ ​t​e​a​m​.
+				 */
+				needHelpBody: string
+				/**
+				 * C​o​n​t​a​c​t​ ​S​u​p​p​o​r​t
+				 */
+				contactSupport: string
+				/**
+				 * F​a​i​l​e​d​ ​t​o​ ​r​e​d​i​r​e​c​t​ ​t​o​ ​s​i​g​n​ ​i​n
+				 */
+				failedRedirectSignIn: string
+				/**
+				 * F​a​i​l​e​d​ ​t​o​ ​u​n​l​i​n​k​ ​a​c​c​o​u​n​t
+				 */
+				failedUnlinkAccount: string
+				/**
+				 * A​n​ ​u​n​e​x​p​e​c​t​e​d​ ​e​r​r​o​r​ ​o​c​c​u​r​r​e​d
+				 */
+				unexpectedError: string
+				/**
+				 * S​i​g​n​ ​i​n​ ​r​e​q​u​i​r​e​d
+				 */
+				unauthenticatedTitle: string
+				/**
+				 * Y​o​u​ ​n​e​e​d​ ​t​o​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​t​h​e​ ​a​c​c​o​u​n​t​ ​t​h​a​t​ ​h​a​s​ ​t​h​e​ ​{​p​r​o​v​i​d​e​r​}​ ​p​r​o​v​i​d​e​r​ ​l​i​n​k​e​d​ ​t​o​ ​c​o​m​p​l​e​t​e​ ​t​h​e​ ​u​n​l​i​n​k​ ​p​r​o​c​e​s​s​.
+				 * @param {unknown} provider
+				 */
+				unauthenticatedBody: RequiredParams<'provider'>
+				/**
+				 * Y​o​u​'​r​e​ ​t​r​y​i​n​g​ ​t​o​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​{​p​r​o​v​i​d​e​r​}​,​ ​b​u​t​ ​t​h​a​t​ ​a​c​c​o​u​n​t​ ​i​s​ ​a​l​r​e​a​d​y​ ​l​i​n​k​e​d​ ​t​o​ ​a​n​o​t​h​e​r​ ​u​s​e​r​.
+				 * @param {unknown} provider
+				 */
+				unauthenticatedTryingSignIn: RequiredParams<'provider'>
+				/**
+				 * T​o​ ​r​e​s​o​l​v​e​ ​t​h​i​s​,​ ​y​o​u​ ​n​e​e​d​ ​t​o​ ​r​e​v​o​k​e​ ​a​c​c​e​s​s​ ​o​n​ ​{​p​r​o​v​i​d​e​r​}​'​s​ ​s​i​d​e​ ​f​i​r​s​t​.
+				 * @param {unknown} provider
+				 */
+				unauthenticatedRevokeFirst: RequiredParams<'provider'>
+				/**
+				 * S​t​e​p​ ​1​:​ ​R​e​v​o​k​e​ ​a​c​c​e​s​s​ ​o​n​ ​{​p​r​o​v​i​d​e​r​}​'​s​ ​s​i​d​e
+				 * @param {unknown} provider
+				 */
+				unauthenticatedStep1Title: RequiredParams<'provider'>
+				/**
+				 * Y​o​u​ ​n​e​e​d​ ​t​o​ ​r​e​v​o​k​e​ ​a​c​c​e​s​s​ ​f​o​r​ ​"​I​d​l​i​n​g​ ​A​p​p​"​ ​i​n​ ​y​o​u​r​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t​ ​s​e​t​t​i​n​g​s​.​ ​T​h​i​s​ ​w​i​l​l​ ​a​l​l​o​w​ ​y​o​u​ ​t​o​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​t​h​i​s​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t​.
+				 * @param {unknown} provider
+				 */
+				unauthenticatedStep1Body: RequiredParams<'provider' | 'provider'>
+				/**
+				 * S​t​e​p​ ​2​:​ ​S​i​g​n​ ​i​n​ ​w​i​t​h​ ​{​p​r​o​v​i​d​e​r​}
+				 * @param {unknown} provider
+				 */
+				unauthenticatedStep2Title: RequiredParams<'provider'>
+				/**
+				 * A​f​t​e​r​ ​r​e​v​o​k​i​n​g​ ​a​c​c​e​s​s​ ​o​n​ ​{​p​r​o​v​i​d​e​r​}​'​s​ ​s​i​d​e​,​ ​y​o​u​ ​c​a​n​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​{​p​r​o​v​i​d​e​r​}​ ​a​g​a​i​n​.
+				 * @param {unknown} provider
+				 */
+				unauthenticatedStep2Body: RequiredParams<'provider' | 'provider'>
+				/**
+				 * I​f​ ​y​o​u​ ​d​o​n​'​t​ ​h​a​v​e​ ​a​c​c​e​s​s​ ​t​o​ ​t​h​e​ ​{​p​r​o​v​i​d​e​r​}​ ​a​c​c​o​u​n​t​ ​o​r​ ​n​e​e​d​ ​a​s​s​i​s​t​a​n​c​e​,​ ​p​l​e​a​s​e​ ​c​o​n​t​a​c​t​ ​o​u​r​ ​s​u​p​p​o​r​t​ ​t​e​a​m​.
+				 * @param {unknown} provider
+				 */
+				unauthenticatedNeedHelpBody: RequiredParams<'provider'>
+				/**
+				 * S​i​g​n​ ​i​n​ ​w​i​t​h​ ​{​p​r​o​v​i​d​e​r​}
+				 * @param {unknown} provider
+				 */
+				signInWithProvider: RequiredParams<'provider'>
+				/**
+				 * R​e​d​i​r​e​c​t​i​n​g​.​.​.
+				 */
+				redirecting: string
+			}
+			revocation: {
+				google: {
+					/**
+					 * R​e​v​o​k​e​ ​G​o​o​g​l​e​ ​A​c​c​e​s​s
+					 */
+					title: string
+					steps: {
+						/**
+						 * G​o​ ​t​o​ ​y​o​u​r​ ​G​o​o​g​l​e​ ​A​c​c​o​u​n​t​ ​s​e​t​t​i​n​g​s
+						 */
+						'0': string
+						/**
+						 * V​i​s​i​t​:​ ​h​t​t​p​s​:​/​/​m​y​a​c​c​o​u​n​t​.​g​o​o​g​l​e​.​c​o​m​/​p​e​r​m​i​s​s​i​o​n​s
+						 */
+						'1': string
+						/**
+						 * F​i​n​d​ ​"​I​d​l​i​n​g​ ​A​p​p​"​ ​i​n​ ​t​h​e​ ​l​i​s​t​ ​o​f​ ​c​o​n​n​e​c​t​e​d​ ​a​p​p​s
+						 */
+						'2': string
+						/**
+						 * C​l​i​c​k​ ​o​n​ ​i​t​ ​a​n​d​ ​s​e​l​e​c​t​ ​"​R​e​m​o​v​e​ ​A​c​c​e​s​s​"
+						 */
+						'3': string
+						/**
+						 * C​o​n​f​i​r​m​ ​t​h​e​ ​r​e​m​o​v​a​l
+						 */
+						'4': string
+					}
+					/**
+					 * h​t​t​p​s​:​/​/​m​y​a​c​c​o​u​n​t​.​g​o​o​g​l​e​.​c​o​m​/​p​e​r​m​i​s​s​i​o​n​s
+					 */
+					link: string
+				}
+				twitch: {
+					/**
+					 * R​e​v​o​k​e​ ​T​w​i​t​c​h​ ​A​c​c​e​s​s
+					 */
+					title: string
+					steps: {
+						/**
+						 * G​o​ ​t​o​ ​y​o​u​r​ ​T​w​i​t​c​h​ ​A​c​c​o​u​n​t​ ​s​e​t​t​i​n​g​s
+						 */
+						'0': string
+						/**
+						 * V​i​s​i​t​:​ ​h​t​t​p​s​:​/​/​w​w​w​.​t​w​i​t​c​h​.​t​v​/​s​e​t​t​i​n​g​s​/​c​o​n​n​e​c​t​i​o​n​s
+						 */
+						'1': string
+						/**
+						 * F​i​n​d​ ​"​I​d​l​i​n​g​ ​A​p​p​"​ ​i​n​ ​t​h​e​ ​l​i​s​t​ ​o​f​ ​c​o​n​n​e​c​t​e​d​ ​a​p​p​s
+						 */
+						'2': string
+						/**
+						 * C​l​i​c​k​ ​"​D​i​s​c​o​n​n​e​c​t​"​ ​n​e​x​t​ ​t​o​ ​i​t
+						 */
+						'3': string
+						/**
+						 * C​o​n​f​i​r​m​ ​t​h​e​ ​d​i​s​c​o​n​n​e​c​t​i​o​n
+						 */
+						'4': string
+					}
+					/**
+					 * h​t​t​p​s​:​/​/​w​w​w​.​t​w​i​t​c​h​.​t​v​/​s​e​t​t​i​n​g​s​/​c​o​n​n​e​c​t​i​o​n​s
+					 */
+					link: string
+				}
+				'default': {
+					/**
+					 * R​e​v​o​k​e​ ​O​A​u​t​h​ ​A​c​c​e​s​s
+					 */
+					title: string
+					steps: {
+						/**
+						 * G​o​ ​t​o​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​s​e​t​t​i​n​g​s​ ​f​o​r​ ​t​h​i​s​ ​p​r​o​v​i​d​e​r
+						 */
+						'0': string
+						/**
+						 * F​i​n​d​ ​t​h​e​ ​l​i​s​t​ ​o​f​ ​c​o​n​n​e​c​t​e​d​ ​a​p​p​l​i​c​a​t​i​o​n​s
+						 */
+						'1': string
+						/**
+						 * L​o​o​k​ ​f​o​r​ ​"​I​d​l​i​n​g​ ​A​p​p​"​ ​o​r​ ​s​i​m​i​l​a​r
+						 */
+						'2': string
+						/**
+						 * R​e​m​o​v​e​ ​o​r​ ​r​e​v​o​k​e​ ​a​c​c​e​s​s​ ​f​o​r​ ​t​h​i​s​ ​a​p​p
+						 */
+						'3': string
+						/**
+						 * C​o​n​f​i​r​m​ ​t​h​e​ ​r​e​m​o​v​a​l
+						 */
+						'4': string
+					}
+					link: string
+				}
+			}
 		}
 	}
 	search: {
@@ -628,6 +972,66 @@ type RootTranslation = {
 			 * G​o​ ​b​a​c​k
 			 */
 			titleGoBack: string
+		}
+		cacheStatus: {
+			/**
+			 * L​i​v​e
+			 */
+			live: string
+			/**
+			 * C​a​c​h​e​d
+			 */
+			cached: string
+			/**
+			 * C​a​c​h​e​d
+			 */
+			cachedPrefix: string
+			/**
+			 * C​l​i​c​k​ ​f​o​r​ ​c​a​c​h​e​ ​d​e​t​a​i​l​s
+			 */
+			clickForCacheDetails: string
+			/**
+			 * R​e​f​r​e​s​h​ ​t​o​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n
+			 */
+			refreshToLatest: string
+			/**
+			 * R​e​f​r​e​s​h​ ​c​a​c​h​e​ ​t​o​ ​g​e​t​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n
+			 */
+			refreshCacheAria: string
+		}
+		linkPreview: {
+			/**
+			 * L​o​a​d​i​n​g​ ​p​r​e​v​i​e​w​.​.​.
+			 */
+			loadingPreview: string
+			/**
+			 * N​o​ ​p​r​e​v​i​e​w​ ​a​v​a​i​l​a​b​l​e
+			 */
+			noPreviewAvailable: string
+			/**
+			 * C​a​c​h​e​d​ ​c​o​n​t​e​n​t
+			 */
+			cachedContent: string
+			/**
+			 * L​a​s​t​ ​u​p​d​a​t​e​d​:
+			 */
+			lastUpdatedPrefix: string
+			/**
+			 * R​e​f​r​e​s​h
+			 */
+			refresh: string
+			/**
+			 * C​l​e​a​r
+			 */
+			clearCache: string
+			/**
+			 * C​l​e​a​r​ ​a​l​l​ ​c​a​c​h​e​d​ ​t​o​o​l​t​i​p​s
+			 */
+			clearCacheTitle: string
+			/**
+			 * V​i​s​i​t​ ​L​i​n​k​ ​→
+			 */
+			visitLink: string
 		}
 	}
 	errors: {
@@ -5908,10 +6312,6 @@ type RootTranslation = {
 					 */
 					textPadding: string
 					/**
-					 * F​o​n​t​ ​S​i​z​e
-					 */
-					fontSize: string
-					/**
 					 * L​i​n​e​ ​H​e​i​g​h​t
 					 */
 					lineHeight: string
@@ -6533,6 +6933,10 @@ type RootTranslation = {
 			 */
 			dragToResizePanel: string
 			/**
+			 * C​o​l​l​a​p​s​e​ ​p​a​n​e​l
+			 */
+			collapsePanel: string
+			/**
 			 * R​e​-​c​h​e​c​k
 			 */
 			recheckStationPrefix: string
@@ -6586,13 +6990,21 @@ type RootTranslation = {
 			 */
 			signInToFavoriteSongs: string
 			/**
-			 * V​i​e​w​ ​s​a​v​e​d​ ​s​o​n​g​s
+			 * V​i​e​w​ ​y​o​u​r​ ​s​a​v​e​d​ ​s​o​n​g​s
 			 */
 			viewSavedSongs: string
 			/**
 			 * S​a​v​e​d​ ​s​o​n​g​s
 			 */
 			savedSongs: string
+			/**
+			 * S​e​a​r​c​h​ ​s​a​v​e​d​ ​s​o​n​g​s​ ​b​y​ ​t​i​t​l​e​,​ ​s​t​a​t​i​o​n​,​ ​o​r​ ​g​e​n​r​e
+			 */
+			searchSavedSongs: string
+			/**
+			 * C​l​e​a​r​ ​s​a​v​e​d​ ​s​o​n​g​ ​s​e​a​r​c​h
+			 */
+			clearSavedSongSearch: string
 		}
 		bar: {
 			/**
@@ -6637,14 +7049,6 @@ type RootTranslation = {
 			 */
 			emptyFavorites: string
 			/**
-			 * N​o​ ​s​t​a​t​i​o​n​s​ ​m​a​t​c​h
-			 */
-			emptySearchPrefix: string
-			/**
-			 * C​h​e​c​k​i​n​g​ ​s​t​r​e​a​m​ ​a​v​a​i​l​a​b​i​l​i​t​y​…
-			 */
-			checkingStreamAvailability: string
-			/**
 			 * N​o​ ​s​a​v​e​d​ ​s​o​n​g​s​ ​y​e​t​.​ ​F​a​v​o​r​i​t​e​ ​a​ ​s​o​n​g​ ​w​h​i​l​e​ ​i​t​ ​i​s​ ​p​l​a​y​i​n​g​.
 			 */
 			emptySavedSongs: string
@@ -6652,6 +7056,22 @@ type RootTranslation = {
 			 * S​i​g​n​ ​i​n​ ​t​o​ ​f​a​v​o​r​i​t​e​ ​s​o​n​g​s​ ​a​n​d​ ​l​o​o​k​ ​t​h​e​m​ ​u​p​ ​a​g​a​i​n​ ​l​a​t​e​r​.
 			 */
 			savedSongsSignIn: string
+			/**
+			 * S​e​a​r​c​h​ ​s​a​v​e​d​ ​s​o​n​g​s​…​ ​(​"​D​o​n​'​t​ ​S​t​o​p​"​ ​o​r​ ​#​j​a​z​z​)
+			 */
+			savedSongsSearchPlaceholder: string
+			/**
+			 * N​o​ ​s​a​v​e​d​ ​s​o​n​g​s​ ​m​a​t​c​h
+			 */
+			emptySavedSongSearchPrefix: string
+			/**
+			 * N​o​ ​s​t​a​t​i​o​n​s​ ​m​a​t​c​h
+			 */
+			emptySearchPrefix: string
+			/**
+			 * C​h​e​c​k​i​n​g​ ​s​t​r​e​a​m​ ​a​v​a​i​l​a​b​i​l​i​t​y​…
+			 */
+			checkingStreamAvailability: string
 		}
 		settings: {
 			/**
@@ -6734,10 +7154,6 @@ type RootTranslation = {
 			 * W​e​b​G​L​2​ ​v​i​s​u​a​l​i​z​e​r​s​ ​a​r​e​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e​ ​i​n​ ​t​h​i​s​ ​b​r​o​w​s​e​r​.
 			 */
 			webglUnavailableFallback: string
-			/**
-			 * L​a​n​g​u​a​g​e
-			 */
-			language: string
 		}
 		visualizer: {
 			/**
@@ -6942,11 +7358,11 @@ type RootTranslation = {
 				 */
 				flat: string
 				/**
-				 * B​a​s​s​ ​b​o​o​s​t
+				 * B​a​s​s​+
 				 */
 				'bass-boost': string
 				/**
-				 * T​r​e​b​l​e​ ​b​o​o​s​t
+				 * T​r​e​b​l​e​+
 				 */
 				'treble-boost': string
 				/**
@@ -6970,6 +7386,32 @@ type RootTranslation = {
 				 */
 				podcast: string
 			}
+		}
+		account: {
+			/**
+			 * A​c​c​o​u​n​t
+			 */
+			menu: string
+			/**
+			 * S​i​g​n​ ​i​n​ ​t​o​ ​s​y​n​c​ ​f​a​v​o​r​i​t​e​s​ ​a​n​d​ ​s​a​v​e​d​ ​s​o​n​g​s​.
+			 */
+			signInHint: string
+			/**
+			 * S​i​g​n​ ​i​n
+			 */
+			signInLink: string
+			/**
+			 * P​r​o​f​i​l​e
+			 */
+			profile: string
+			/**
+			 * C​o​n​t​r​o​l​ ​b​a​r
+			 */
+			controlBar: string
+			/**
+			 * S​h​o​w​ ​B​P​M
+			 */
+			showBpm: string
 		}
 		bpm: {
 			/**
@@ -7347,6 +7789,62 @@ export type TranslationFunctions = {
 			 * Choose your preferred sign-in method to continue
 			 */
 			subtitle: () => LocalizedString
+			/**
+			 * Sign in with your Idling account — we send a one-time code to your email.
+			 */
+			subtitleSso: () => LocalizedString
+			/**
+			 * Idling App
+			 */
+			otpTitle: () => LocalizedString
+			/**
+			 * Enter your email to receive a verification code
+			 */
+			otpSubtitle: () => LocalizedString
+			/**
+			 * Email Address
+			 */
+			otpEmailLabel: () => LocalizedString
+			/**
+			 * your@email.com
+			 */
+			otpEmailPlaceholder: () => LocalizedString
+			/**
+			 * Send verification code
+			 */
+			otpSendCode: () => LocalizedString
+			/**
+			 * Sending...
+			 */
+			otpSending: () => LocalizedString
+			/**
+			 *  verification code
+			 */
+			otpCodeLabelSuffix: () => LocalizedString
+			/**
+			 * Verify and sign in
+			 */
+			otpVerifyLogin: () => LocalizedString
+			/**
+			 * Verifying...
+			 */
+			otpVerifying: () => LocalizedString
+			/**
+			 * Learn more about this authentication method
+			 */
+			otpLearnMore: () => LocalizedString
+			/**
+			 * Back
+			 */
+			otpBack: () => LocalizedString
+			/**
+			 * Code expired. Request a new one.
+			 */
+			otpCodeExpired: () => LocalizedString
+			/**
+			 * Your Idling sign-in worked, but we could not start an app session. Please try again.
+			 */
+			ssoBridgeFailed: () => LocalizedString
 		}
 		signIn: {
 			/**
@@ -7357,12 +7855,34 @@ export type TranslationFunctions = {
 			 * Sign Out
 			 */
 			signOut: () => LocalizedString
+			providers: {
+				/**
+				 * Google
+				 */
+				google: () => LocalizedString
+				/**
+				 * Twitch
+				 */
+				twitch: () => LocalizedString
+				/**
+				 * OAuth
+				 */
+				oauth: () => LocalizedString
+			}
 		}
 		oauthConflict: {
 			/**
 			 * Account Already Linked
 			 */
 			title: () => LocalizedString
+			/**
+			 * The {provider} account you're trying to sign in with is already linked to another user account.
+			 */
+			messageAlreadyLinked: (arg: { provider: unknown }) => LocalizedString
+			/**
+			 * This usually happens when you've previously signed in with a different email address or account.
+			 */
+			messageUsuallyHappens: () => LocalizedString
 			/**
 			 * What would you like to do?
 			 */
@@ -7372,9 +7892,9 @@ export type TranslationFunctions = {
 			 */
 			option1Title: () => LocalizedString
 			/**
-			 * Sign out and sign in with a different account that doesn't have this provider account linked.
+			 * Sign out and sign in with a different account that doesn't have this {provider} account linked.
 			 */
-			option1DescriptionSignin: () => LocalizedString
+			option1DescriptionSignin: (arg: { provider: unknown }) => LocalizedString
 			/**
 			 * Sign out & sign in with different account
 			 */
@@ -7384,9 +7904,9 @@ export type TranslationFunctions = {
 			 */
 			option2Title: () => LocalizedString
 			/**
-			 * We can help you unlink this provider account from the other user and link it to your current account.
+			 * We can help you unlink this {provider} account from the other user and link it to your current account.
 			 */
-			option2Description: () => LocalizedString
+			option2Description: (arg: { provider: unknown }) => LocalizedString
 			/**
 			 * Unlink and relink account
 			 */
@@ -7443,6 +7963,10 @@ export type TranslationFunctions = {
 			 * Signing in with
 			 */
 			completingSignInWithProvider: () => LocalizedString
+			/**
+			 * Signing in with {provider}...
+			 */
+			completingSignInWithNamedProvider: (arg: { provider: unknown }) => LocalizedString
 			/**
 			 * Please wait while we finish setting up your account.
 			 */
@@ -7521,9 +8045,9 @@ export type TranslationFunctions = {
 			howItWorksTitle: () => LocalizedString
 			howItWorksSteps: {
 				/**
-				 * We'll find the account that currently has this provider account linked
+				 * We'll find the account that currently has this {provider} account linked
 				 */
-				'0': () => LocalizedString
+				'0': (arg: { provider: unknown }) => LocalizedString
 				/**
 				 * We'll unlink it from that account
 				 */
@@ -7567,6 +8091,243 @@ export type TranslationFunctions = {
 			 * Need Help?
 			 */
 			needHelp: () => LocalizedString
+			form: {
+				/**
+				 * To completely resolve this issue, you need to revoke access on {provider}'s side as well. Follow these steps:
+				 */
+				instructionsIntroAuthenticated: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * To resolve this OAuth account conflict, you need to revoke access on {provider}'s side. Follow these steps:
+				 */
+				instructionsIntroUnauthenticated: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Open {provider} Settings
+				 */
+				openProviderSettings: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Back to Previous Step
+				 */
+				backToPreviousStep: () => LocalizedString
+				/**
+				 * Signing out...
+				 */
+				signingOut: () => LocalizedString
+				/**
+				 * Sign out & sign in with {provider}
+				 */
+				signOutAndSignInWithProvider: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Current Situation
+				 */
+				currentSituationTitle: () => LocalizedString
+				/**
+				 * You're currently signed in as:
+				 */
+				signedInAsPrefix: () => LocalizedString
+				/**
+				 * The {provider} account you want to link is currently connected to a different user account.
+				 */
+				providerLinkedElsewhere: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Account unlinked from our database successfully! The {provider} account has been removed from the other user.
+				 */
+				unlinkSuccess: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Next: Revoke Provider Access
+				 */
+				nextRevokeProviderAccess: () => LocalizedString
+				/**
+				 * Step 1: Unlink from our database
+				 */
+				step1Title: () => LocalizedString
+				/**
+				 * This will remove the {provider} account from the other user in our database, making it available for linking to your account.
+				 */
+				step1Body: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Unlinking...
+				 */
+				unlinking: () => LocalizedString
+				/**
+				 * Unlink {provider} account
+				 */
+				unlinkProviderAccount: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Step 2: Revoke access on {provider}'s side
+				 */
+				step2Title: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * You'll also need to revoke access on {provider}'s side to completely resolve the conflict.
+				 */
+				step2Body: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Show {provider} Instructions
+				 */
+				showProviderInstructions: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Need help?
+				 */
+				needHelpTitle: () => LocalizedString
+				/**
+				 * If you don't have access to the other account or need assistance, please contact our support team.
+				 */
+				needHelpBody: () => LocalizedString
+				/**
+				 * Contact Support
+				 */
+				contactSupport: () => LocalizedString
+				/**
+				 * Failed to redirect to sign in
+				 */
+				failedRedirectSignIn: () => LocalizedString
+				/**
+				 * Failed to unlink account
+				 */
+				failedUnlinkAccount: () => LocalizedString
+				/**
+				 * An unexpected error occurred
+				 */
+				unexpectedError: () => LocalizedString
+				/**
+				 * Sign in required
+				 */
+				unauthenticatedTitle: () => LocalizedString
+				/**
+				 * You need to sign in with the account that has the {provider} provider linked to complete the unlink process.
+				 */
+				unauthenticatedBody: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * You're trying to sign in with {provider}, but that account is already linked to another user.
+				 */
+				unauthenticatedTryingSignIn: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * To resolve this, you need to revoke access on {provider}'s side first.
+				 */
+				unauthenticatedRevokeFirst: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Step 1: Revoke access on {provider}'s side
+				 */
+				unauthenticatedStep1Title: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * You need to revoke access for "Idling App" in your {provider} account settings. This will allow you to sign in with this {provider} account.
+				 */
+				unauthenticatedStep1Body: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Step 2: Sign in with {provider}
+				 */
+				unauthenticatedStep2Title: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * After revoking access on {provider}'s side, you can sign in with {provider} again.
+				 */
+				unauthenticatedStep2Body: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * If you don't have access to the {provider} account or need assistance, please contact our support team.
+				 */
+				unauthenticatedNeedHelpBody: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Sign in with {provider}
+				 */
+				signInWithProvider: (arg: { provider: unknown }) => LocalizedString
+				/**
+				 * Redirecting...
+				 */
+				redirecting: () => LocalizedString
+			}
+			revocation: {
+				google: {
+					/**
+					 * Revoke Google Access
+					 */
+					title: () => LocalizedString
+					steps: {
+						/**
+						 * Go to your Google Account settings
+						 */
+						'0': () => LocalizedString
+						/**
+						 * Visit: https://myaccount.google.com/permissions
+						 */
+						'1': () => LocalizedString
+						/**
+						 * Find "Idling App" in the list of connected apps
+						 */
+						'2': () => LocalizedString
+						/**
+						 * Click on it and select "Remove Access"
+						 */
+						'3': () => LocalizedString
+						/**
+						 * Confirm the removal
+						 */
+						'4': () => LocalizedString
+					}
+					/**
+					 * https://myaccount.google.com/permissions
+					 */
+					link: () => LocalizedString
+				}
+				twitch: {
+					/**
+					 * Revoke Twitch Access
+					 */
+					title: () => LocalizedString
+					steps: {
+						/**
+						 * Go to your Twitch Account settings
+						 */
+						'0': () => LocalizedString
+						/**
+						 * Visit: https://www.twitch.tv/settings/connections
+						 */
+						'1': () => LocalizedString
+						/**
+						 * Find "Idling App" in the list of connected apps
+						 */
+						'2': () => LocalizedString
+						/**
+						 * Click "Disconnect" next to it
+						 */
+						'3': () => LocalizedString
+						/**
+						 * Confirm the disconnection
+						 */
+						'4': () => LocalizedString
+					}
+					/**
+					 * https://www.twitch.tv/settings/connections
+					 */
+					link: () => LocalizedString
+				}
+				'default': {
+					/**
+					 * Revoke OAuth Access
+					 */
+					title: () => LocalizedString
+					steps: {
+						/**
+						 * Go to your account settings for this provider
+						 */
+						'0': () => LocalizedString
+						/**
+						 * Find the list of connected applications
+						 */
+						'1': () => LocalizedString
+						/**
+						 * Look for "Idling App" or similar
+						 */
+						'2': () => LocalizedString
+						/**
+						 * Remove or revoke access for this app
+						 */
+						'3': () => LocalizedString
+						/**
+						 * Confirm the removal
+						 */
+						'4': () => LocalizedString
+					}
+					link: () => LocalizedString
+				}
+			}
 		}
 	}
 	search: {
@@ -7799,6 +8560,66 @@ export type TranslationFunctions = {
 			 * Go back
 			 */
 			titleGoBack: () => LocalizedString
+		}
+		cacheStatus: {
+			/**
+			 * Live
+			 */
+			live: () => LocalizedString
+			/**
+			 * Cached
+			 */
+			cached: () => LocalizedString
+			/**
+			 * Cached
+			 */
+			cachedPrefix: () => LocalizedString
+			/**
+			 * Click for cache details
+			 */
+			clickForCacheDetails: () => LocalizedString
+			/**
+			 * Refresh to latest version
+			 */
+			refreshToLatest: () => LocalizedString
+			/**
+			 * Refresh cache to get latest version
+			 */
+			refreshCacheAria: () => LocalizedString
+		}
+		linkPreview: {
+			/**
+			 * Loading preview...
+			 */
+			loadingPreview: () => LocalizedString
+			/**
+			 * No preview available
+			 */
+			noPreviewAvailable: () => LocalizedString
+			/**
+			 * Cached content
+			 */
+			cachedContent: () => LocalizedString
+			/**
+			 * Last updated:
+			 */
+			lastUpdatedPrefix: () => LocalizedString
+			/**
+			 * Refresh
+			 */
+			refresh: () => LocalizedString
+			/**
+			 * Clear
+			 */
+			clearCache: () => LocalizedString
+			/**
+			 * Clear all cached tooltips
+			 */
+			clearCacheTitle: () => LocalizedString
+			/**
+			 * Visit Link →
+			 */
+			visitLink: () => LocalizedString
 		}
 	}
 	errors: {
@@ -13077,10 +13898,6 @@ export type TranslationFunctions = {
 					 */
 					textPadding: () => LocalizedString
 					/**
-					 * Font Size
-					 */
-					fontSize: () => LocalizedString
-					/**
 					 * Line Height
 					 */
 					lineHeight: () => LocalizedString
@@ -13701,6 +14518,10 @@ export type TranslationFunctions = {
 			 */
 			dragToResizePanel: () => LocalizedString
 			/**
+			 * Collapse panel
+			 */
+			collapsePanel: () => LocalizedString
+			/**
 			 * Re-check
 			 */
 			recheckStationPrefix: () => LocalizedString
@@ -13750,13 +14571,21 @@ export type TranslationFunctions = {
 			 */
 			signInToFavoriteSongs: () => LocalizedString
 			/**
-			 * View saved songs
+			 * View your saved songs
 			 */
 			viewSavedSongs: () => LocalizedString
 			/**
 			 * Saved songs
 			 */
 			savedSongs: () => LocalizedString
+			/**
+			 * Search saved songs by title, station, or genre
+			 */
+			searchSavedSongs: () => LocalizedString
+			/**
+			 * Clear saved song search
+			 */
+			clearSavedSongSearch: () => LocalizedString
 		}
 		bar: {
 			/**
@@ -13800,14 +14629,6 @@ export type TranslationFunctions = {
 			 */
 			emptyFavorites: () => LocalizedString
 			/**
-			 * No stations match
-			 */
-			emptySearchPrefix: () => LocalizedString
-			/**
-			 * Checking stream availability…
-			 */
-			checkingStreamAvailability: () => LocalizedString
-			/**
 			 * No saved songs yet. Favorite a song while it is playing.
 			 */
 			emptySavedSongs: () => LocalizedString
@@ -13815,6 +14636,22 @@ export type TranslationFunctions = {
 			 * Sign in to favorite songs and look them up again later.
 			 */
 			savedSongsSignIn: () => LocalizedString
+			/**
+			 * Search saved songs… ("Don't Stop" or #jazz)
+			 */
+			savedSongsSearchPlaceholder: () => LocalizedString
+			/**
+			 * No saved songs match
+			 */
+			emptySavedSongSearchPrefix: () => LocalizedString
+			/**
+			 * No stations match
+			 */
+			emptySearchPrefix: () => LocalizedString
+			/**
+			 * Checking stream availability…
+			 */
+			checkingStreamAvailability: () => LocalizedString
 		}
 		settings: {
 			/**
@@ -13897,10 +14734,6 @@ export type TranslationFunctions = {
 			 * WebGL2 visualizers are not available in this browser.
 			 */
 			webglUnavailableFallback: () => LocalizedString
-			/**
-			 * Language
-			 */
-			language: () => LocalizedString
 		}
 		visualizer: {
 			/**
@@ -14093,11 +14926,11 @@ export type TranslationFunctions = {
 				 */
 				flat: () => LocalizedString
 				/**
-				 * Bass boost
+				 * Bass+
 				 */
 				'bass-boost': () => LocalizedString
 				/**
-				 * Treble boost
+				 * Treble+
 				 */
 				'treble-boost': () => LocalizedString
 				/**
@@ -14121,6 +14954,32 @@ export type TranslationFunctions = {
 				 */
 				podcast: () => LocalizedString
 			}
+		}
+		account: {
+			/**
+			 * Account
+			 */
+			menu: () => LocalizedString
+			/**
+			 * Sign in to sync favorites and saved songs.
+			 */
+			signInHint: () => LocalizedString
+			/**
+			 * Sign in
+			 */
+			signInLink: () => LocalizedString
+			/**
+			 * Profile
+			 */
+			profile: () => LocalizedString
+			/**
+			 * Control bar
+			 */
+			controlBar: () => LocalizedString
+			/**
+			 * Show BPM
+			 */
+			showBpm: () => LocalizedString
 		}
 		bpm: {
 			/**

@@ -44,22 +44,29 @@
   "auth": {
     "signIn": {
       "loginWithProviderPrefix": "Connexion avec",
-      "signOut": "Déconnexion"
+      "signOut": "Déconnexion",
+      "providers": {
+        "twitch": "Couper",
+        "oauth": "Auth",
+        "google": "Google"
+      }
     },
     "signInNav": "Connectez-vous",
     "oauthConflict": {
       "title": "Compte déjà lié",
       "whatWouldYouLike": "Que voulez-vous faire ?",
       "option1Title": "Option 1: Connectez-vous avec un compte différent",
-      "option1DescriptionSignin": "Connectez-vous avec un compte différent qui n'a pas de lien avec ce compte fournisseur.",
+      "option1DescriptionSignin": "Connectez-vous avec un compte différent qui n'a pas ce compte {provider} lié.",
       "option1ButtonSignin": "Déconnexion & connexion avec un compte différent",
       "option2Title": "Option 2: Déconnecter et reconnecter ce compte",
-      "option2Description": "Nous pouvons vous aider à déconnecter ce compte fournisseur de l'autre utilisateur et à le relier à votre compte courant.",
+      "option2Description": "Nous pouvons vous aider à déconnecter ce compte {provider} de l'autre utilisateur et à le lier à votre compte courant.",
       "option2Button": "Déconnecter et reconnecter le compte",
       "option3Title": "Option 3 : Appui aux contacts",
       "option3Description": "Si vous avez besoin d'aide pour résoudre ce problème, notre équipe de soutien peut vous aider.",
       "option3Button": "Contacter le support",
-      "goHome": "Rentre chez toi"
+      "goHome": "Rentre chez toi",
+      "messageAlreadyLinked": "Le compte {provider} avec lequel vous essayez de vous connecter est déjà lié à un autre compte utilisateur.",
+      "messageUsuallyHappens": "Cela se produit habituellement lorsque vous avez déjà signé avec une adresse e-mail ou un compte différent."
     },
     "callback": {
       "accountAlreadyLinkedTitle": "Compte déjà lié",
@@ -86,7 +93,8 @@
         "credentialsSignin": "Pouvoirs non valides fournis.",
         "sessionRequired": "Veuillez vous connecter pour accéder à cette page.",
         "unexpected": "Une erreur d'authentification inattendue s'est produite."
-      }
+      },
+      "completingSignInWithNamedProvider": "Connexion avec {provider}..."
     },
     "unlink": {
       "title": "Déconnecter le compte OAuth",
@@ -95,7 +103,7 @@
       "aboutBody": "Lorsque vous essayez de vous connecter avec un fournisseur OAuth (comme Google ou Twitch) qui est déjà lié à un autre compte, nous devons résoudre ce conflit.",
       "howItWorksTitle": "Comment cela fonctionne:",
       "howItWorksSteps": {
-        "0": "Nous trouverons le compte qui a actuellement ce compte fournisseur lié",
+        "0": "Nous trouverons le compte qui possède actuellement ce compte {provider} lié",
         "1": "Nous allons le déconnecter de ce compte",
         "2": "Vous pouvez ensuite le lier à votre compte courant",
         "3": "Ce processus est sûr et ne supprimera aucune donnée"
@@ -108,11 +116,97 @@
         "1": "Les données de votre compte et l'état d'abonnement seront préservés",
         "2": "Vous devrez vous connecter avec l'autre compte pour compléter le processus",
         "3": "Si vous n'avez pas accès à l'autre compte, contactez le support"
+      },
+      "form": {
+        "openProviderSettings": "Ouvrir {provider} Paramètres",
+        "backToPreviousStep": "Retour à l'étape précédente",
+        "signingOut": "Signer...",
+        "signOutAndSignInWithProvider": "Déconnexion & connexion avec {provider}",
+        "currentSituationTitle": "Situation actuelle",
+        "instructionsIntroAuthenticated": "Pour résoudre complètement ce problème, vous devez également révoquer l'accès sur le côté {provider}. Suivez ces étapes :",
+        "instructionsIntroUnauthenticated": "Pour résoudre ce conflit de compte OAuth, vous devez révoquer l'accès du côté {provider}. Suivez ces étapes :",
+        "step1Body": "Cela supprimera le compte {provider} de l'autre utilisateur de notre base de données, le rendant disponible pour la connexion à votre compte.",
+        "unlinking": "Déconnecter...",
+        "unlinkProviderAccount": "Déconnecter {provider} compte",
+        "step2Title": "Étape 2 : Renverser l'accès sur le côté   PH      {provider}",
+        "step2Body": "Vous devrez également révoquer l'accès sur le côté {provider}pour résoudre complètement le conflit.",
+        "signedInAsPrefix": "Vous êtes actuellement connecté comme:",
+        "providerLinkedElsewhere": "Le compte {provider} que vous voulez lier est actuellement connecté à un autre compte utilisateur.",
+        "unlinkSuccess": "Compte déconnecté de notre base de données avec succès! Le compte {provider} a été supprimé de l'autre utilisateur.",
+        "nextRevokeProviderAccess": "Suivant: Renverser l'accès du fournisseur",
+        "step1Title": "Étape 1: Déconnecter de notre base de données",
+        "failedUnlinkAccount": "Impossible de déconnecter le compte",
+        "unexpectedError": "Une erreur inattendue s'est produite",
+        "unauthenticatedTitle": "Connexion requise",
+        "unauthenticatedBody": "Vous devez vous connecter avec le compte qui a le fournisseur {provider} lié pour compléter le processus de déconnexion.",
+        "unauthenticatedTryingSignIn": "Vous essayez de vous connecter avec {provider}, mais ce compte est déjà lié à un autre utilisateur.",
+        "showProviderInstructions": "Afficher {provider} Instructions",
+        "needHelpTitle": "Besoin d'aide ?",
+        "needHelpBody": "Si vous n'avez pas accès à l'autre compte ou avez besoin d'aide, veuillez contacter notre équipe de support.",
+        "contactSupport": "Contacter le support",
+        "failedRedirectSignIn": "Échec de la redirection vers la connexion",
+        "unauthenticatedNeedHelpBody": "Si vous n'avez pas accès au compte {provider} ou si vous avez besoin d'aide, veuillez contacter notre équipe de support.",
+        "signInWithProvider": "Connexion avec {provider}",
+        "redirecting": "Réorienter...",
+        "unauthenticatedRevokeFirst": "Pour résoudre cela, vous devez révoquer l'accès sur le côté {provider}.",
+        "unauthenticatedStep1Title": "Étape 1 : Renverser l'accès sur le côté {provider}",
+        "unauthenticatedStep1Body": "Vous devez révoquer l'accès pour \"Idling App\" dans vos paramètres de compte {provider} . Cela vous permettra de vous connecter avec ce compte {provider} .",
+        "unauthenticatedStep2Title": "Étape 2: Connectez-vous avec {provider}",
+        "unauthenticatedStep2Body": "Après avoir révoqué l'accès sur le côté {provider}, vous pouvez vous connecter avec {provider} à nouveau."
+      },
+      "revocation": {
+        "google": {
+          "title": "Renverser l'accès Google",
+          "steps": {
+            "0": "Accédez aux paramètres de votre compte Google",
+            "1": "Visite :https://myaccount.google.com/permissions",
+            "2": "Trouvez \"Idling App\" dans la liste des applications connectées",
+            "3": "Cliquez dessus et sélectionnez \"Supprimer l'accès\"",
+            "4": "Confirmer l'enlèvement"
+          },
+          "link": "https://myaccount.google.com/permissions"
+        },
+        "twitch": {
+          "steps": {
+            "0": "Allez dans les paramètres de votre compte Twitch",
+            "1": "Visite :https://www.twitch.tv/settings/connections",
+            "2": "Trouvez \"Idling App\" dans la liste des applications connectées",
+            "3": "Cliquez sur \"Déconnecter\" à côté",
+            "4": "Confirmer la déconnexion"
+          },
+          "link": "https://www.twitch.tv/settings/connections",
+          "title": "Renverser l'accès au commutateur"
+        },
+        "default": {
+          "title": "Renverser l'accès OAuth",
+          "steps": {
+            "0": "Allez dans les paramètres de votre compte pour ce fournisseur",
+            "1": "Trouvez la liste des applications connectées",
+            "2": "Recherchez \"Idling App\" ou similaire",
+            "3": "Supprimer ou révoquer l'accès à cette application",
+            "4": "Confirmer l'enlèvement"
+          },
+          "link": ""
+        }
       }
     },
     "signInPage": {
       "headline": "Bienvenue sur Idling App",
-      "subtitle": "Choisissez votre méthode de connexion préférée pour continuer"
+      "subtitle": "Choisissez votre méthode de connexion préférée pour continuer",
+      "otpSendCode": "Envoyer le code de vérification",
+      "otpSending": "Envoyer...",
+      "otpCodeLabelSuffix": "code de vérification",
+      "otpVerifyLogin": "Vérifier et signer",
+      "otpVerifying": "Vérification...",
+      "subtitleSso": "Connectez-vous avec votre compte Idling — nous envoyons un code unique à votre e-mail.",
+      "otpTitle": "Appli d'arrêt",
+      "otpSubtitle": "Entrez votre email pour recevoir un code de vérification",
+      "otpEmailLabel": "Adresse électronique",
+      "otpEmailPlaceholder": "votre@email.com",
+      "otpLearnMore": "En savoir plus sur cette méthode d'authentification",
+      "otpBack": "Précédent",
+      "otpCodeExpired": "Code expiré. Demande un nouveau.",
+      "ssoBridgeFailed": "Votre signature d'Idling a marché, mais nous n'avons pas pu commencer une session d'application. Veuillez réessayer."
     }
   },
   "search": {
@@ -390,6 +484,24 @@
       "defaultLabel": "← Retour",
       "titleWithPage": "Retour à la page précédente (page {page})",
       "titleGoBack": "Retourne"
+    },
+    "linkPreview": {
+      "loadingPreview": "Chargement de l'aperçu...",
+      "noPreviewAvailable": "Aucun aperçu disponible",
+      "cachedContent": "Contenu en cache",
+      "lastUpdatedPrefix": "Dernière mise à jour",
+      "refresh": "Actualiser",
+      "clearCache": "Effacer",
+      "clearCacheTitle": "Effacer tous les tooltips en cache",
+      "visitLink": "Visiter le lien →"
+    },
+    "cacheStatus": {
+      "live": "Vivre",
+      "cached": "Cuché",
+      "cachedPrefix": "Cuché",
+      "clickForCacheDetails": "Cliquez pour les détails du cache",
+      "refreshToLatest": "Actualiser la dernière version",
+      "refreshCacheAria": "Actualiser le cache pour obtenir la dernière version"
     }
   },
   "errors": {
@@ -1394,7 +1506,8 @@
       },
       "modrinthMetricsTitle": "Modrinth Metrics",
       "technologyStackTitle": "Stack technologique"
-    }
+    },
+    "totalProjectCount": 38
   },
   "admin": {
     "dashboard": {
@@ -2285,8 +2398,11 @@
       "saveSong": "Favorite this song",
       "removeSavedSong": "Remove this song from saved songs",
       "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "View saved songs",
-      "savedSongs": "Saved songs"
+      "viewSavedSongs": "Visualisez vos chansons enregistrées",
+      "savedSongs": "Saved songs",
+      "collapsePanel": "Panneau d'effondrement",
+      "searchSavedSongs": "Recherche de chansons enregistrées par titre, station ou genre",
+      "clearSavedSongSearch": "Effacer la recherche de chanson enregistrée"
     },
     "equalizer": {
       "reset": "Réinitialiser",
@@ -2311,8 +2427,8 @@
       "cancelDeleteAria": "Annuler la suppression pour {label}",
       "presets": {
         "flat": "Plat",
-        "bass-boost": "Basse boost",
-        "treble-boost": "Coup de pouce",
+        "bass-boost": "Basse+",
+        "treble-boost": "Treble+",
         "vocal": "Vocal",
         "rock": "Roche",
         "jazz": "Jazz",
@@ -2334,7 +2450,9 @@
       "emptyFavorites": "Aucune station préférée ne correspond à ce filtre.",
       "emptySearchPrefix": "Aucune station ne correspond",
       "emptySavedSongs": "No saved songs yet. Favorite a song while it is playing.",
-      "savedSongsSignIn": "Sign in to favorite songs and look them up again later."
+      "savedSongsSignIn": "Sign in to favorite songs and look them up again later.",
+      "savedSongsSearchPlaceholder": "Recherche de chansons sauvegardées... (\"N'arrêtez pas\" ou #jazz)",
+      "emptySavedSongSearchPrefix": "Aucune chanson enregistrée ne correspond"
     },
     "settings": {
       "look": "Regarde",
@@ -2472,6 +2590,14 @@
         "dual-steel-prism": "Double canal",
         "radial-prism": "Prisme radial"
       }
+    },
+    "account": {
+      "menu": "Compte",
+      "signInHint": "Connectez-vous pour synchroniser les favoris et enregistrer les chansons.",
+      "signInLink": "Connexion",
+      "profile": "Profil",
+      "controlBar": "Barre de commande",
+      "showBpm": "Afficher BPM"
     }
   }
 }

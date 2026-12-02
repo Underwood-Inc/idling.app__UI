@@ -44,7 +44,12 @@
   "auth": {
     "signIn": {
       "loginWithProviderPrefix": "Войти с",
-      "signOut": "Подписаться"
+      "signOut": "Подписаться",
+      "providers": {
+        "google": "Google",
+        "twitch": "Твиттер",
+        "oauth": "Оавт"
+      }
     },
     "callback": {
       "oauthConflict": {
@@ -71,32 +76,49 @@
         "credentialsSignin": "Недействительные данные предоставлены.",
         "sessionRequired": "Пожалуйста, войдите, чтобы получить доступ к этой странице.",
         "unexpected": "Неожиданная ошибка аутентификации произошла."
-      }
+      },
+      "completingSignInWithNamedProvider": "Подписаться на {provider}."
     },
     "signInNav": "Войти",
     "signInPage": {
       "headline": "Добро пожаловать в Idling App",
-      "subtitle": "Выберите предпочтительный метод входа, чтобы продолжить"
+      "subtitle": "Выберите предпочтительный метод входа, чтобы продолжить",
+      "otpCodeExpired": "Код истек. Запросить новый.",
+      "ssoBridgeFailed": "Ваш вход в систему Idling сработал, но мы не смогли начать сеанс приложения. Пожалуйста, попробуйте еще раз.",
+      "otpCodeLabelSuffix": "код проверки",
+      "otpVerifyLogin": "Проверять и подписывать",
+      "otpVerifying": "Проверка...",
+      "otpLearnMore": "Узнайте больше об этом методе аутентификации",
+      "otpBack": "Назад",
+      "otpSubtitle": "Введите свою электронную почту, чтобы получить код проверки",
+      "otpEmailLabel": "Адрес электронной почты",
+      "otpEmailPlaceholder": "your@email.com",
+      "otpSendCode": "Отправить код проверки",
+      "otpSending": "Отправить...",
+      "subtitleSso": "Войдите в свою учетную запись Idling - мы отправляем одноразовый код на вашу электронную почту.",
+      "otpTitle": "Идлинг приложение"
     },
     "oauthConflict": {
       "title": "Аккаунт уже связан",
       "whatWouldYouLike": "Что бы ты хотел сделать?",
       "option1Title": "Вариант 1: Зарегистрируйтесь с другим аккаунтом",
-      "option1DescriptionSignin": "Войдите и войдите с другой учетной записью, которая не связана с этой учетной записью поставщика.",
+      "option1DescriptionSignin": "Зарегистрируйтесь и войдите с другой учетной записью, у которой нет этой учетной записи {provider} .",
       "option1ButtonSignin": "Зарегистрируйтесь и войдите в другой аккаунт",
       "option2Title": "Вариант 2: Отсоедините и перенаправьте эту учетную запись",
-      "option2Description": "Мы можем помочь вам удалить эту учетную запись провайдера от другого пользователя и связать ее с вашей текущей учетной записью.",
+      "option2Description": "Мы можем помочь вам удалить эту учетную запись {provider} от другого пользователя и связать ее с вашей текущей учетной записью.",
       "option2Button": "Учетная запись Unlink and Relink",
       "option3Title": "Вариант 3: Контактная поддержка",
       "option3Description": "Если вам нужна помощь в решении этой проблемы, наша служба поддержки может помочь вам.",
       "option3Button": "Контактная поддержка",
-      "goHome": "Иди домой"
+      "goHome": "Иди домой",
+      "messageAlreadyLinked": "Учетная запись {provider} , с которой вы пытаетесь войти, уже связана с другой учетной записью пользователя.",
+      "messageUsuallyHappens": "Обычно это происходит, когда вы ранее вошли с другим адресом электронной почты или учетной записью."
     },
     "unlink": {
       "title": "Учетная запись OAuth",
       "subtitle": "Устранение учётных записей, связывающих конфликты",
       "howItWorksSteps": {
-        "0": "Мы найдем учетную запись, которая в настоящее время имеет эту учетную запись поставщика",
+        "0": "Мы найдем учетную запись, которая в настоящее время имеет эту учетную запись {provider} ",
         "1": "Мы отсоединим его от этого аккаунта",
         "2": "Затем вы можете связать его с вашим текущим счетом",
         "3": "Этот процесс безопасен и не удаляет никаких данных"
@@ -112,7 +134,79 @@
       "aboutBody": "Когда вы пытаетесь войти в систему с поставщиком OAuth (например, Google или Twitch), который уже связан с другой учетной записью, нам нужно решить этот конфликт.",
       "howItWorksTitle": "Как это работает:",
       "cancel": "Отменить",
-      "needHelp": "Нужна помощь?"
+      "needHelp": "Нужна помощь?",
+      "form": {
+        "instructionsIntroAuthenticated": "Чтобы полностью решить эту проблему, вам также нужно отозвать доступ на стороне {provider}. Следуйте этим шагам:",
+        "instructionsIntroUnauthenticated": "Чтобы разрешить этот конфликт с учетной записью OAuth, вам необходимо отозвать доступ на стороне {provider}. Следуйте этим шагам:",
+        "openProviderSettings": "Открыть {provider} Настройки",
+        "backToPreviousStep": "Вернуться к предыдущему шагу",
+        "signingOut": "Подписаться...",
+        "signOutAndSignInWithProvider": "Зарегистрируйтесь и войдите с {provider}",
+        "currentSituationTitle": "Нынешняя ситуация",
+        "signedInAsPrefix": "В настоящее время вы подписаны как:",
+        "providerLinkedElsewhere": "Учетная запись {provider} , которую вы хотите связать, в настоящее время подключена к другой учетной записи пользователя.",
+        "unlinkProviderAccount": "Unlink {provider} ",
+        "step2Title": "Шаг 2: Отменить доступ на стороне {provider}",
+        "step2Body": "Вам также необходимо отозвать доступ на стороне {provider}, чтобы полностью разрешить конфликт.",
+        "showProviderInstructions": "Показать {provider} Инструкции",
+        "needHelpTitle": "Нужна помощь?",
+        "needHelpBody": "Если у вас нет доступа к другой учетной записи или вам нужна помощь, пожалуйста, свяжитесь с нашей службой поддержки.",
+        "contactSupport": "Контактная поддержка",
+        "failedRedirectSignIn": "Не удалось перенаправить на вход",
+        "failedUnlinkAccount": "Не удалось удалить аккаунт",
+        "unexpectedError": "Неожиданная ошибка произошла",
+        "unlinkSuccess": "Учетная запись, не связанная с нашей базой данных, успешно! Учетная запись {provider} была удалена от другого пользователя.",
+        "nextRevokeProviderAccess": "Оригинальное название: Revoke Provider Access",
+        "step1Title": "Шаг 1: Отключить ссылку из нашей базы данных",
+        "step1Body": "Это удалит учетную запись {provider} от другого пользователя в нашей базе данных, что сделает ее доступной для ссылки на вашу учетную запись.",
+        "unlinking": "Несвязанный...",
+        "redirecting": "Перенаправление...",
+        "unauthenticatedStep1Body": "Вам необходимо отозвать доступ к «Приложению Идлинг» в настройках учетной записи {provider} . Это позволит вам войти в учетную запись {provider} .",
+        "unauthenticatedStep2Title": "Шаг 2: Зарегистрируйтесь с {provider}",
+        "unauthenticatedStep2Body": "После отмены доступа на стороне {provider}вы можете снова войти в систему с {provider} .",
+        "unauthenticatedNeedHelpBody": "Если у вас нет доступа к учетной записи {provider} или вам нужна помощь, пожалуйста, свяжитесь с нашей службой поддержки.",
+        "signInWithProvider": "Зарегистрируйтесь с {provider}",
+        "unauthenticatedTitle": "Требуемый знак",
+        "unauthenticatedBody": "Вы должны войти в учетную запись, которая имеет поставщика {provider} , связанного с завершением процесса удаления ссылок.",
+        "unauthenticatedTryingSignIn": "Вы пытаетесь войти в систему с {provider}, но эта учетная запись уже связана с другим пользователем.",
+        "unauthenticatedRevokeFirst": "Чтобы решить эту проблему, сначала нужно отозвать доступ на стороне {provider}.",
+        "unauthenticatedStep1Title": "Шаг 1: Отменить доступ на стороне {provider}"
+      },
+      "revocation": {
+        "google": {
+          "title": "Отменить Google Access",
+          "steps": {
+            "0": "Перейдите к настройкам учетной записи Google",
+            "1": "Посещение:https://myaccount.google.com/permissions",
+            "2": "Найти «Idling App» в списке подключенных приложений",
+            "3": "Нажмите на него и выберите «Удалить доступ»",
+            "4": "Подтвердите удаление"
+          },
+          "link": "https://myaccount.google.com/permissions"
+        },
+        "twitch": {
+          "title": "Отменить Twitch Access",
+          "steps": {
+            "0": "Перейдите к настройкам учетной записи Twitch",
+            "1": "Посещение:https://www.twitch.tv/settings/connections",
+            "2": "Найти «Idling App» в списке подключенных приложений",
+            "3": "Нажмите «Отключить» рядом с ним",
+            "4": "Подтвердите отключение"
+          },
+          "link": "https://www.twitch.tv/settings/connections"
+        },
+        "default": {
+          "title": "Отменить OAuth Access",
+          "steps": {
+            "0": "Перейдите к настройкам своей учетной записи для этого провайдера",
+            "1": "Найдите список подключенных приложений",
+            "2": "Ищите «Idling App» или похожий",
+            "3": "Удалить или отозвать доступ к этому приложению",
+            "4": "Подтвердите удаление"
+          },
+          "link": ""
+        }
+      }
     }
   },
   "search": {
@@ -390,6 +484,24 @@
       "defaultLabel": "← Назад",
       "titleWithPage": "Назад к предыдущей странице (страница {page})",
       "titleGoBack": "Вернуться назад"
+    },
+    "linkPreview": {
+      "loadingPreview": "Загрузка предварительного просмотра...",
+      "noPreviewAvailable": "Предварительный просмотр не доступен",
+      "cachedContent": "Кэшированный контент",
+      "lastUpdatedPrefix": "Последнее обновление:",
+      "refresh": "Освежить",
+      "clearCache": "Чисто",
+      "clearCacheTitle": "Очистить все кэшированные подсказки",
+      "visitLink": "Посетить Link"
+    },
+    "cacheStatus": {
+      "refreshCacheAria": "Обновить кэш, чтобы получить последнюю версию",
+      "live": "Жить",
+      "cached": "Кэшированный",
+      "cachedPrefix": "Кэшированный",
+      "clickForCacheDetails": "Нажмите для кэша детали",
+      "refreshToLatest": "Обновить до последней версии"
     }
   },
   "errors": {
@@ -1394,7 +1506,8 @@
         "dataflow": "Поток данных: посетители, игроки, стримеры и картографы достигают поверхности своего приложения. Веб и мод используют API; Mappy остается в автономном режиме с локальным IndexedDB — учетная запись не требуется.",
         "packages": "Экосистема пакетов: 23 пакета NPM — основной фреймворк, пользовательский интерфейс, утилиты, крючки и помощники по тестированию — совместно используются на поверхностях React, Svelte и Cloudflare."
       }
-    }
+    },
+    "totalProjectCount": 38
   },
   "admin": {
     "dashboard": {
@@ -2282,11 +2395,14 @@
       "findTrackTitle": "Найти «{query}»",
       "addFavorite": "Добавить {stationName} в избранное",
       "removeFavorite": "Удалить {stationName} из избранных",
-      "saveSong": "Favorite this song",
-      "removeSavedSong": "Remove this song from saved songs",
-      "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "View saved songs",
-      "savedSongs": "Saved songs"
+      "saveSong": "Любимая песня",
+      "removeSavedSong": "Удалить эту песню из сохраненных песен",
+      "signInToFavoriteSongs": "Войдите в любимые песни",
+      "viewSavedSongs": "Посмотреть сохраненные песни",
+      "savedSongs": "Спасенные песни",
+      "collapsePanel": "Коллапсная панель",
+      "searchSavedSongs": "Поиск сохраненных песен по названию, станции или жанру",
+      "clearSavedSongSearch": "Поиск сохраненных песен"
     },
     "equalizer": {
       "reset": "Сброс",
@@ -2311,9 +2427,9 @@
       "cancelDeleteAria": "Отменить удаление для {label}",
       "presets": {
         "flat": "Плоский",
-        "bass-boost": "Усиление баса",
+        "bass-boost": "Басс+",
         "podcast": "Подкаст",
-        "treble-boost": "Тревожный импульс",
+        "treble-boost": "Треск +",
         "vocal": "Вокальный",
         "rock": "Рок",
         "jazz": "Джаз",
@@ -2333,8 +2449,10 @@
       "emptyFavorites": "Любимые станции не соответствуют этому фильтру.",
       "emptySearchPrefix": "Станции не совпадают",
       "checkingStreamAvailability": "Проверка доступности потока..",
-      "emptySavedSongs": "No saved songs yet. Favorite a song while it is playing.",
-      "savedSongsSignIn": "Sign in to favorite songs and look them up again later."
+      "emptySavedSongs": "Сохраненных песен пока нет. Любимая песня во время игры.",
+      "savedSongsSignIn": "Подпишитесь на любимые песни и посмотрите их позже.",
+      "savedSongsSearchPlaceholder": "Поиск сохраненных песен... («Не останавливайся» или #джаз)",
+      "emptySavedSongSearchPrefix": "Нет спасенных песен"
     },
     "settings": {
       "look": "Смотри",
@@ -2472,6 +2590,14 @@
         "graph-steel": "Волновой график",
         "dual-steel-prism": "Двойной канал"
       }
+    },
+    "account": {
+      "signInHint": "Войдите, чтобы синхронизировать любимые и сохраненные песни.",
+      "signInLink": "Войти",
+      "profile": "Профиль",
+      "controlBar": "Контрольная панель",
+      "showBpm": "Показать BPM",
+      "menu": "Счет"
     }
   }
 }

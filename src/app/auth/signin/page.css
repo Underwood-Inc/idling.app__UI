@@ -1,17 +1,37 @@
+/* Fill main, center the auth block; width cap on the form column only */
+.signin__layout {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  padding: 2rem 1.25rem;
+  box-sizing: border-box;
+}
+
+.signin__layout > .page__container {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: min(100%, 50rem);
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  align-items: stretch;
+  justify-content: center;
+}
+
 .signin__container {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  min-height: 60vh;
-  padding: 2rem;
-  max-width: 500px;
-  margin: 0 auto;
+  width: 100%;
+  margin-inline: auto;
 }
 
 .signin__header {
   text-align: center;
-  margin-bottom: 3rem;
+  width: 100%;
+  margin-bottom: 2rem;
 }
 
 .signin__title {
@@ -25,9 +45,11 @@
 }
 
 .signin__subtitle {
-  color: var(--light-bg__text-color--secondary, #cccccc);
-  line-height: 1.5;
+  color: var(--text-secondary, #c9c2b8);
+  font-size: var(--font-size-base);
+  line-height: 1.55;
   margin-bottom: 0;
+  text-align: center;
 }
 
 .signin__providers {
@@ -35,7 +57,83 @@
   flex-direction: column;
   gap: 1rem;
   width: 100%;
-  max-width: 300px;
+  max-width: min(100%, 50rem);
+  margin-inline: auto;
+}
+
+/* Vendor otp-login.css sets min-height: 100vh on .otp-login */
+.signin__providers .idling-sso-signin--page .otp-login {
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: unset;
+  height: auto;
+  max-height: none;
+  padding: 0;
+  width: 100%;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-container {
+  width: 100%;
+  max-width: none;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-header {
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-title:empty {
+  display: none;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-subtitle {
+  color: var(--text-secondary, #c9c2b8);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-label,
+.signin__providers .idling-sso-signin--page .otp-login-hint,
+.signin__providers .idling-sso-signin--page .otp-login-countdown,
+.signin__providers .idling-sso-signin--page .otp-login-learn-more,
+.signin__providers .idling-sso-signin--page .otp-login-learn-more__link {
+  font-size: var(--font-size-base);
+  line-height: 1.45;
+}
+
+.signin__providers .idling-sso-signin--page .idling-sso-signin {
+  width: 100%;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-button--primary {
+  min-height: 3rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  line-height: 1.35;
+  overflow: hidden;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-label {
+  color: var(--text-primary, #ece8e0);
+  font-weight: 600;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-input {
+  font-size: var(--font-size-base);
+  padding: 0.85rem 1rem;
+  line-height: 1.45;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-button--primary,
+.signin__providers .idling-sso-signin--page .otp-login-button--secondary {
+  font-size: var(--font-size-base);
+}
+
+.signin__providers .idling-sso-signin--page .idling-sso-signin__error {
+  color: rgb(255 150 150 / 95%);
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
 }
 
 .signin__container .auth-button {
@@ -72,19 +170,22 @@
 
 /* Responsive design */
 @media (max-width: 768px) {
-  .signin__container {
-    padding: 1rem;
-    min-height: 50vh;
+  .signin__layout {
+    padding: 1rem 0;
+  }
+
+  .signin__layout > .page__container {
+    padding-inline: 1.25rem;
+  }
+
+  .signin__header {
+    margin-bottom: 1.5rem;
   }
 
   .signin__title {
   }
 
   .signin__subtitle {
-  }
-
-  .signin__header {
-    margin-bottom: 2rem;
   }
 }
 
@@ -220,26 +321,26 @@
   .signin__error--account-conflict {
     padding: 1rem;
   }
-  
+
   .signin__error-title {
   }
-  
+
   .signin__error-solutions h2 {
   }
-  
+
   .signin__error-solution-options {
     gap: 1rem;
   }
-  
+
   .signin__error-solution-option {
     padding: 1rem;
   }
-  
+
   .signin__error-actions {
     flex-direction: column;
     align-items: center;
   }
-  
+
   .signin__error-button {
     width: 100%;
     max-width: 300px;
@@ -251,49 +352,49 @@
   .signin__error-title {
     color: var(--dark-bg__text-color--primary);
   }
-  
+
   .signin__error-message p {
     color: var(--dark-bg__text-color--secondary);
   }
-  
+
   .signin__error-solutions h2 {
     color: var(--dark-bg__text-color--primary);
   }
-  
+
   .signin__error-solution-option {
     background: var(--dark-background--secondary);
     border-color: var(--dark-brand-tertiary--dark);
   }
-  
+
   .signin__error-solution-option:hover {
     border-color: var(--brand-primary);
   }
-  
+
   .signin__error-solution-option h3 {
     color: var(--dark-bg__text-color--primary);
   }
-  
+
   .signin__error-solution-option p {
     color: var(--dark-bg__text-color--secondary);
   }
-  
+
   .signin__error-button--secondary {
     background: var(--dark-background--tertiary);
     color: var(--dark-bg__text-color--primary);
     border-color: var(--dark-brand-tertiary--dark);
   }
-  
+
   .signin__error-button--secondary:hover {
     background: var(--dark-brand-tertiary--dark);
     color: var(--dark-bg__text-color--primary);
   }
-  
+
   .signin__error-button--tertiary {
     background: var(--dark-background--quaternary);
     color: var(--dark-bg__text-color--primary);
     border-color: var(--dark-brand-tertiary--dark);
   }
-  
+
   .signin__error-button--tertiary:hover {
     background: var(--dark-brand-tertiary--dark);
     color: var(--dark-bg__text-color--primary);

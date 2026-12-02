@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { useCommonCopy } from '../common/useCommonCopy';
 import { InstantLink } from '../ui/InstantLink';
 import { TimestampWithTooltip } from '../ui/TimestampWithTooltip';
 import './TooltipContent.css';
@@ -43,11 +46,14 @@ export const TooltipContent: React.FC<TooltipContentProps> = ({
   cacheStats,
   onClearCache
 }) => {
+  const common = useCommonCopy();
+  const preview = common.linkPreview;
+
   if (loading) {
     return (
       <div className="tooltip-loading">
         <div className="tooltip-spinner" />
-        Loading preview...
+        {preview.loadingPreview}
       </div>
     );
   }
@@ -57,15 +63,15 @@ export const TooltipContent: React.FC<TooltipContentProps> = ({
   }
 
   if (!tooltipData) {
-    return <div className="tooltip-error">No preview available</div>;
+    return <div className="tooltip-error">{preview.noPreviewAvailable}</div>;
   }
 
   const renderCacheInfo = () => (
     <div className="tooltip-cache-info">
-      <span>Cached content</span>
+      <span>{preview.cachedContent}</span>
       {lastUpdated && (
         <span className="tooltip-cache-time">
-          Last updated:&nbsp;
+          {preview.lastUpdatedPrefix}&nbsp;
           <TimestampWithTooltip date={lastUpdated} abbreviated />
         </span>
       )}
@@ -76,7 +82,7 @@ export const TooltipContent: React.FC<TooltipContentProps> = ({
           onRefresh();
         }}
       >
-        Refresh
+        {preview.refresh}
       </button>
       {cacheStats && (
         <div className="tooltip-cache-stats">
@@ -91,9 +97,9 @@ export const TooltipContent: React.FC<TooltipContentProps> = ({
                 e.stopPropagation();
                 onClearCache();
               }}
-              title="Clear all cached tooltips"
+              title={preview.clearCacheTitle}
             >
-              Clear
+              {preview.clearCache}
             </button>
           )}
         </div>
@@ -113,7 +119,7 @@ export const TooltipContent: React.FC<TooltipContentProps> = ({
           className="tooltip-mobile-link-button"
           onClick={(e) => e.stopPropagation()}
         >
-          Visit Link →
+          {preview.visitLink}
         </InstantLink>
       </div>
     );

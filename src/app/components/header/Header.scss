@@ -12,7 +12,8 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  min-height: var(--header-height);
+  min-height: 0;
+  padding: 0.35rem 0;
 }
 
 /* Mobile header improvements */
@@ -44,9 +45,11 @@
 }
 
 .header__nav {
-  min-height: 8.8rem;
-  max-height: 10rem;
+  display: flex;
+  align-items: center;
+  min-height: 0;
   min-width: 23rem;
   width: 100%;
-  padding: 0.5rem 2rem 0;
+  padding: 0.35rem 2rem;
+  box-sizing: border-box;
 }

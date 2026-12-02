@@ -1,0 +1,103 @@
+---
+title: Idling SSO bridge (NextAuth)
+description: How idling.app uses auth.idling.app OTP with NextAuth Credentials and Postgres RBAC — vendored @strixun/otp-login dist.
+---
+
+# Idling SSO bridge (NextAuth)
+
+**What this page is about:** Org SSO (email OTP at `auth.idling.app`) with NextAuth sessions, Postgres RBAC, and **committed** `@strixun/otp-login` React dist (not on npm).
+
+## What we are doing
+
+Sign-in uses **Idling OTP** (same desk as Flags Admin and Mods Hub). The app **keeps NextAuth** for `useSession`, middleware, and Postgres `users.id` + `PermissionsService`. Legacy **Google/Twitch** OAuth is available only when SSO is explicitly turned off.
+
+## Vendoring and Git
+
+`vendor/@strixun/otp-login` holds the **built** output from `strixun-stream-suite-git/packages/otp-login` (`pnpm build:react`). Root `package.json` depends on `file:vendor/@strixun/otp-login`. **Commit** `vendor/@strixun` so deploy does not need the sibling monorepo.
+
+Refresh after OTP UI changes:
+
+1. `pnpm build:react` in source `packages/otp-login`
+2. Copy `dist/otp-login/react/*` into `vendor/@strixun/otp-login/dist/react/`
+3. Note source commit in `vendor/@strixun/otp-login/README.md`
+4. `git add vendor/@strixun`
+
+## Progress
+
+| Step | Status |
+|------|--------|
+| Same-origin `/api/auth-api` proxy | **Done** |
+| `@strixun/otp-login` vendored dist | **Done** — `vendor/@strixun/otp-login` |
+| OTP UI on sign-in + radio account menu | **Done** — `ClientIdlingSsoSignIn` |
+| NextAuth Credentials `idling-sso` bridge | **Done** — cookie `/auth/me` + Postgres link by email |
+| Logout clears auth-api + NextAuth | **Done** — `logoutIdlingAuthSession` + `signOut` |
+| Legacy Google/Twitch providers | Gated — `AUTH_USE_IDLING_SSO=false` |
+
+## Environment
+
+| Variable | Purpose |
+|----------|---------|
+| `AUTH_API_URL` | Upstream worker (default `https://auth.idling.app`) |
+| `AUTH_USE_IDLING_SSO` | Server: Idling SSO **on** unless `false` |
+| `NEXT_PUBLIC_AUTH_USE_IDLING_SSO` | Client: mirror server unless `false` |
+| `NEXT_PUBLIC_AUTH_API_PROXY_PATH` | Optional override for browser OTP base (default `/api/auth-api`) |
+| `NEXTAUTH_*`, `POSTGRES_*` | Unchanged |
+
+Client OTP must call **`/api/auth-api`** (browser), not `auth.idling.app` directly, so `auth_token` cookies are same-origin.
+
+## Consuming `@strixun/otp-login`
+
+Follow the package **README** / **CDN_USAGE**: import **dist** only, not React source or SCSS.
+
+```tsx
+import { OtpLogin } from '@strixun/otp-login/dist/react';
+import type { LoginSuccessData } from '@strixun/otp-login/dist/react';
+import '@strixun/otp-login/dist/react/otp-login.css';
+```
+
+Wired in `ClientIdlingSsoSignIn.tsx` with `apiUrl` from `resolveAuthApiPublicBaseUrl()` (default `/api/auth-api`). **Do not** hand-roll OTP forms.
+
+## Local setup
+
+1. `pnpm install` in `idling.app__UI` (resolves vendored `file:` package).
+2. Set `AUTH_API_URL`, `NEXTAUTH_*`, Postgres in `.env.local`.
+3. Ensure `ALLOWED_ORIGINS` on `otp-auth-service` includes your dev origin.
+4. Legacy OAuth: `AUTH_USE_IDLING_SSO=false` and `NEXT_PUBLIC_AUTH_USE_IDLING_SSO=false`.
+
+## Flow
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant UI as idling.app
+  participant P as /api/auth-api
+  participant A as auth.idling.app
+  participant NA as NextAuth
+  participant DB as Postgres users
+
+  U->>UI: Email + OTP (OtpLogin)
+  UI->>P: POST verify-otp
+  P->>A: forward Set-Cookie
+  UI->>NA: signIn(idling-sso, email, customerId)
+  NA->>A: GET /auth/me (server forwards Cookie)
+  NA->>DB: upsert/link by email + customerId
+  NA->>UI: next-auth session JWT
+```
+
+## Ops checklist
+
+1. Confirm `ALLOWED_ORIGINS` on `otp-auth-service` includes production and `localhost` dev origins.
+2. Plan email-based linking for existing OAuth-only `users` rows (bridge links by email on first SSO sign-in).
+3. Sign-out clears **both** `auth_token` (via `/api/auth-api/auth/logout`) and NextAuth session cookies.
+
+## Code map
+
+| Area | Location |
+|------|----------|
+| OTP + NextAuth bridge UI | `src/app/components/auth-buttons/ClientIdlingSsoSignIn.tsx` |
+| Sign-in page | `src/app/auth/signin/` |
+| Radio account (SSO link) | `RadioPlayerAccountMenu.tsx` |
+| Credentials provider | `src/lib/idling-sso/idlingSsoCredentialsProvider.ts` |
+| Postgres link | `src/lib/idling-sso/linkIdlingSsoPostgresUser.ts` |
+| Proxy | `src/app/api/auth-api/[[...path]]/route.ts` |
+| Auth wiring | `src/lib/auth.ts`, `src/auth.config.ts` |

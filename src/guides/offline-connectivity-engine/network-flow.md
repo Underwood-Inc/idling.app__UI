@@ -142,10 +142,10 @@ sequenceDiagram
   OCE->>Server: GET /api/version
   Server--xOCE: connection error or probe timeout
   Note over OCE: unavailable=true
-  Note over App: Toast "Network trouble" (idling)
+  Note over App: Wait 3s of continuous outage, then toast "Network trouble"
 ```
 
-While the probe is in flight after the second failure, **`unavailable`** may still be **`false`** briefly — the confirm step is what **commits** “we look offline.”
+While the probe is in flight after the second failure, **`unavailable`** may still be **`false`** briefly — the confirm step is what **commits** “we look offline.” The idling toast waits another **3 seconds**. If the link returns before that, neither “Network trouble” nor “Back online” is shown.
 
 ---
 
