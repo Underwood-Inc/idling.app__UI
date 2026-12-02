@@ -14,6 +14,7 @@ interface InstantLinkProps {
   scroll?: boolean;
   'aria-disabled'?: boolean;
   'data-testid'?: string;
+  role?: React.AriaRole;
   target?: string;
   title?: string;
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -27,6 +28,7 @@ export function InstantLink({
   scroll = true,
   'aria-disabled': ariaDisabled,
   'data-testid': dataTestId,
+  role,
   target,
   title,
   onClick
@@ -97,6 +99,7 @@ export function InstantLink({
       prefetch={prefetch}
       aria-disabled={ariaDisabled}
       data-testid={dataTestId}
+      role={role}
       target={target}
       title={title}
       onClick={handleClick}
