@@ -190,6 +190,7 @@ export const PUBLIC_INFRA_PATHS = [
 
 /** API prefixes reachable without a session (health, OG, etc.). Radio APIs require a signed-in app user. */
 export const PUBLIC_API_ROUTES = [
+  '/api/auth-api/',
   '/api/health',
   '/api/status',
   '/api/version',
