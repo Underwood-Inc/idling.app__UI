@@ -15,6 +15,12 @@ describe('public route infrastructure', () => {
     }
   });
 
+  test('when the path is the Idling SSO auth-api proxy, guests may request OTP', () => {
+    expect(isPublicApiPath('/api/auth-api/auth/request-otp')).toBe(true);
+    expect(isPublicApiPath('/api/auth-api/auth/verify-otp')).toBe(true);
+    expect(isPublicApiPath('/api/auth-api/auth/logout')).toBe(true);
+  });
+
   test('when the path is a radio API route, session auth is required at the proxy', () => {
     expect(PUBLIC_API_ROUTES).not.toContain('/api/radio/');
     expect(isPublicApiPath('/api/radio/now-playing')).toBe(false);
