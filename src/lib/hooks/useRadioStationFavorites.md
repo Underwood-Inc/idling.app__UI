@@ -19,7 +19,7 @@ Client hook backing favorite stars in the radio player.
 
 ## Lifecycle
 
-When signed in, loads from `/api/radio/favorites/stations` and refreshes IndexedDB cache. Guests still use IndexedDB only. `toggleFavorite` optimistically updates local state then writes through the cloud API (or IndexedDB for guests).
+Waits until NextAuth session resolution finishes before loading or toggling (avoids treating signed-in users as guests while `status === 'loading'`). When signed in, loads from `/api/radio/favorites/stations` and refreshes IndexedDB cache. Guests still use IndexedDB only. `toggleFavorite` uses the same epoch guard as song favorites so a late cloud list fetch cannot undo an in-flight star toggle.
 
 ---
 

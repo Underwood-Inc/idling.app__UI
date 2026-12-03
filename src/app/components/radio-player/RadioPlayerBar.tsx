@@ -241,9 +241,11 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   const {
     favoriteStationNames,
     favoriteStationNameSet,
+    favoritesLoaded,
     isFavorite,
     toggleFavorite,
-  } = useRadioStationFavorites(signedInUserId);
+  } = useRadioStationFavorites(sessionStatus, signedInUserId);
+  const stationFavoritesReady = favoritesLoaded && sessionStatus !== 'loading';
   const { savedSongs, isSongSaved, toggleSavedSong } = useRadioSongFavorites(signedInUserId);
 
   const applyStationGenreFilter = useCallback((genreId: RadioStationGenreId | null) => {
@@ -970,6 +972,8 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
                     type="button"
                     className={`${styles.stationRow__favorite} no-glass`}
                     aria-pressed={isFavoriteStation}
+                    aria-busy={stationFavoritesReady ? undefined : true}
+                    disabled={!stationFavoritesReady}
                     aria-label={formatRadioFavoriteAria(
                       radioCopy,
                       station.name,
@@ -1790,6 +1794,8 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
                   type="button"
                   className={`${styles.metaStationFavorite} no-glass`}
                   aria-pressed={isCurrentStationFavorite}
+                  aria-busy={stationFavoritesReady ? undefined : true}
+                  disabled={!stationFavoritesReady}
                   aria-label={formatRadioFavoriteAria(
                     radioCopy,
                     playback.stationName,
