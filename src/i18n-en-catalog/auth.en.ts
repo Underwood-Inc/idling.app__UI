@@ -27,6 +27,7 @@ export interface AuthEnSignInPageCopy {
   otpBack: string;
   otpCodeExpired: string;
   ssoBridgeFailed: string;
+  closeModalAria: string;
 }
 
 export interface AuthEnOAuthConflictCopy {
@@ -172,6 +173,7 @@ export const AUTH_EN = {
     otpCodeExpired: 'Code expired. Request a new one.',
     ssoBridgeFailed:
       'Your Idling sign-in worked, but we could not start an app session. Please try again.',
+    closeModalAria: 'Close sign-in dialog',
   },
   signIn: {
     loginWithProviderPrefix: 'Login with',

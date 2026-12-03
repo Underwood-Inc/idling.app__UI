@@ -36,10 +36,11 @@ export default function RootLayout({
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1546133996920392"
+          data-overlays="bottom"
           crossOrigin="anonymous"
         />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <RadioPwaContextBootstrap />
         <SiteChromeProviders>
           <SiteChromeShell>{children}</SiteChromeShell>

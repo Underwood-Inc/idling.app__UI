@@ -253,7 +253,7 @@ export const RADIO_EN = {
     saveSong: 'Favorite this song',
     removeSavedSong: 'Remove this song from saved songs',
     signInToFavoriteSongs: 'Sign in to favorite songs',
-    viewSavedSongs: 'View your saved songs',
+    viewSavedSongs: 'Saved Songs',
     savedSongs: 'Saved songs',
     searchSavedSongs: 'Search saved songs by title, station, or genre',
     clearSavedSongSearch: 'Clear saved song search',
@@ -362,7 +362,7 @@ export const RADIO_EN = {
   },
   account: {
     menu: 'Account',
-    signInHint: 'Sign in to sync favorites and saved songs.',
+    signInHint: 'Sign in to save songs.',
     signInLink: 'Sign in',
     profile: 'Profile',
     controlBar: 'Control bar',

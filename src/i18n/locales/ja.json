@@ -206,7 +206,8 @@
       "otpTitle": "Idlingアプリ",
       "otpSubtitle": "確認コードを受け取るためにメールを入力してください",
       "otpEmailLabel": "メールアドレス",
-      "otpEmailPlaceholder": "お問い合わせ"
+      "otpEmailPlaceholder": "お問い合わせ",
+      "closeModalAria": "サインインダイアログを閉じる"
     }
   },
   "search": {
@@ -2398,7 +2399,7 @@
       "saveSong": "この曲をお気に入りにする",
       "removeSavedSong": "保存された曲からこの曲を削除",
       "signInToFavoriteSongs": "お気に入りの曲にサインイン",
-      "viewSavedSongs": "保存した曲を見る",
+      "viewSavedSongs": "保存された歌",
       "savedSongs": "保存された曲",
       "collapsePanel": "崩壊のパネル",
       "searchSavedSongs": "タイトル、駅、ジャンル別に保存された曲を検索",
@@ -2592,7 +2593,7 @@
       }
     },
     "account": {
-      "signInHint": "お気に入りと保存された曲を同期させるためにサインインします.",
+      "signInHint": "曲を保存するためにサインインします.",
       "signInLink": "サインイン",
       "profile": "プロフィール",
       "controlBar": "コントロールバー",

@@ -1,8 +1,8 @@
 'use client';
 
 import { ClientSignOut } from '../auth-buttons/ClientAuthButtons';
-import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { AuthAvatar } from '../auth-avatar/AuthAvatar';
+import { useSignInModal } from '../auth/useSignInModal';
 import { InstantLink } from '../ui/InstantLink';
 import { NAV_PATHS } from '@lib/routes';
 import { SiteIcon } from '@molecules/lucide/SiteIcon';
@@ -16,8 +16,6 @@ import {
 } from './radioPlayerAccountMenuPosition';
 import { resolveRadioPlayerAccountMenuPortalRoot } from './radioPlayerAccountMenuPortal';
 import styles from './RadioPlayerAccountMenu.module.css';
-import { useAuthCopy } from '../auth/useAuthCopy';
-import { resolveAuthProviderLabel } from '@molecules/i18n/resolveAuthProviderLabel';
 import { useRadioCopy } from './useRadioCopy';
 
 export interface RadioPlayerAccountMenuProps {
@@ -35,7 +33,7 @@ export function RadioPlayerAccountMenu({
   onOpenSettings,
 }: RadioPlayerAccountMenuProps) {
   const { account, aria } = useRadioCopy();
-  const auth = useAuthCopy();
+  const openSignInModal = useSignInModal();
   const { data: session, status } = useSession();
   const [open, setOpen] = useState(false);
   const [portalReady, setPortalReady] = useState(false);
@@ -174,37 +172,19 @@ export function RadioPlayerAccountMenu({
         {signedIn ? null : (
           <>
             <p className={styles.hint}>{account.signInHint}</p>
-            {isIdlingSsoClientEnabled() ? (
-              <InstantLink
-                href={NAV_PATHS.SIGNIN}
-                className={styles.menuItem}
-                role="menuitem"
-                onClick={close}
-                data-testid="radio-account-sign-in"
-              >
-                <SiteIcon id="user" sizeRem={0.85} title="" />
-                {account.signInLink}
-              </InstantLink>
-            ) : (
-              <>
-                <InstantLink
-                  href={`${NAV_PATHS.SIGNIN}?provider=google`}
-                  className={styles.menuItem}
-                  role="menuitem"
-                  onClick={close}
-                >
-                  {resolveAuthProviderLabel(auth.signIn.providers, 'google')}
-                </InstantLink>
-                <InstantLink
-                  href={`${NAV_PATHS.SIGNIN}?provider=twitch`}
-                  className={styles.menuItem}
-                  role="menuitem"
-                  onClick={close}
-                >
-                  {resolveAuthProviderLabel(auth.signIn.providers, 'twitch')}
-                </InstantLink>
-              </>
-            )}
+            <button
+              type="button"
+              className={`${styles.menuItem} no-glass`}
+              role="menuitem"
+              data-testid="radio-account-sign-in"
+              onClick={() => {
+                close();
+                openSignInModal();
+              }}
+            >
+              <SiteIcon id="user" sizeRem={0.85} title="" />
+              {account.signInLink}
+            </button>
             <div className={styles.divider} />
           </>
         )}

@@ -68,7 +68,8 @@
       "otpLearnMore": "Ulteriori informazioni su questo metodo di autenticazione",
       "otpBack": "Indietro",
       "otpCodeExpired": "Codice scaduto. Richiedo una nuova.",
-      "ssoBridgeFailed": "Il tuo Idling ha funzionato, ma non abbiamo potuto avviare una sessione di app. Per favore riprovate."
+      "ssoBridgeFailed": "Il tuo Idling ha funzionato, ma non abbiamo potuto avviare una sessione di app. Per favore riprovate.",
+      "closeModalAria": "Chiudi finestra di dialogo sign-in"
     },
     "callback": {
       "oauthConflict": {
@@ -2398,7 +2399,7 @@
       "saveSong": "Preferisci questa canzone",
       "removeSavedSong": "Rimuovi questa canzone da canzoni salvate",
       "signInToFavoriteSongs": "Iscriviti a canzoni preferite",
-      "viewSavedSongs": "Visualizza le canzoni salvate",
+      "viewSavedSongs": "Canzoni salvate",
       "savedSongs": "Canzoni salvate",
       "collapsePanel": "Pannello di chiusura",
       "searchSavedSongs": "Cerca le canzoni salvate per titolo, stazione o genere",
@@ -2593,7 +2594,7 @@
     },
     "account": {
       "menu": "Account",
-      "signInHint": "Accedi per sincronizzare i preferiti e salvare le canzoni.",
+      "signInHint": "Accedi per salvare le canzoni.",
       "signInLink": "Firma",
       "profile": "Profilo",
       "controlBar": "Barra di controllo",

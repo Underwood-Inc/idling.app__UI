@@ -1,0 +1,1 @@
+export const SIGN_IN_MODAL_OVERLAY_ID = 'sign-in-modal';

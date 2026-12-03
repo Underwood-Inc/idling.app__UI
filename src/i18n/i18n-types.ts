@@ -231,6 +231,10 @@ type RootTranslation = {
 			 * Y​o​u​r​ ​I​d​l​i​n​g​ ​s​i​g​n​-​i​n​ ​w​o​r​k​e​d​,​ ​b​u​t​ ​w​e​ ​c​o​u​l​d​ ​n​o​t​ ​s​t​a​r​t​ ​a​n​ ​a​p​p​ ​s​e​s​s​i​o​n​.​ ​P​l​e​a​s​e​ ​t​r​y​ ​a​g​a​i​n​.
 			 */
 			ssoBridgeFailed: string
+			/**
+			 * C​l​o​s​e​ ​s​i​g​n​-​i​n​ ​d​i​a​l​o​g
+			 */
+			closeModalAria: string
 		}
 		signIn: {
 			/**
@@ -6990,7 +6994,7 @@ type RootTranslation = {
 			 */
 			signInToFavoriteSongs: string
 			/**
-			 * V​i​e​w​ ​y​o​u​r​ ​s​a​v​e​d​ ​s​o​n​g​s
+			 * S​a​v​e​d​ ​S​o​n​g​s
 			 */
 			viewSavedSongs: string
 			/**
@@ -7393,7 +7397,7 @@ type RootTranslation = {
 			 */
 			menu: string
 			/**
-			 * S​i​g​n​ ​i​n​ ​t​o​ ​s​y​n​c​ ​f​a​v​o​r​i​t​e​s​ ​a​n​d​ ​s​a​v​e​d​ ​s​o​n​g​s​.
+			 * S​i​g​n​ ​i​n​ ​t​o​ ​s​a​v​e​ ​s​o​n​g​s​.
 			 */
 			signInHint: string
 			/**
@@ -7845,6 +7849,10 @@ export type TranslationFunctions = {
 			 * Your Idling sign-in worked, but we could not start an app session. Please try again.
 			 */
 			ssoBridgeFailed: () => LocalizedString
+			/**
+			 * Close sign-in dialog
+			 */
+			closeModalAria: () => LocalizedString
 		}
 		signIn: {
 			/**
@@ -14571,7 +14579,7 @@ export type TranslationFunctions = {
 			 */
 			signInToFavoriteSongs: () => LocalizedString
 			/**
-			 * View your saved songs
+			 * Saved Songs
 			 */
 			viewSavedSongs: () => LocalizedString
 			/**
@@ -14961,7 +14969,7 @@ export type TranslationFunctions = {
 			 */
 			menu: () => LocalizedString
 			/**
-			 * Sign in to sync favorites and saved songs.
+			 * Sign in to save songs.
 			 */
 			signInHint: () => LocalizedString
 			/**

@@ -1,0 +1,63 @@
+---
+title: AdSense Auto ads and the Idling Radio PWA
+description: How Auto ads interact with our installed radio PWA and what we do in code versus AdSense console settings.
+tags: [monetization, adsense, pwa, radio]
+---
+
+## What this page is about
+
+This page explains how **Google AdSense Auto ads** work on **idling.app**, including when the site runs as an **installed PWA**, without CSS hacks on Google-controlled ad markup.
+
+## PWA route and policy (verified against Google help)
+
+- Our radio manifest uses **`start_url: /`** (`/idling-radio.webmanifest`). The installed app is still a **web page rendered by the browser engine**, not a native binary with the AdMob SDK.
+- Google's **AdSense Program policies** allow implementing AdSense on **web-based pages** and approved WebView shells. A PWA in `display-mode: standalone` is treated like a web page in browser documentation and publisher guidance; we do **not** wrap the radio UI in a native WebView with a separate mobile SDK.
+- **Auto ads overlay formats** (anchor, vignette, side rail) are described by Google as overlays **that do not affect page layout**. Anchor ads are **user-dismissible** and stick to screen edges ([About anchor ads](https://support.google.com/adsense/answer/15484692), [Auto ads settings](https://support.google.com/adsense/answer/9305577)).
+
+We do **not** use CSS to override `ins.adsbygoogle`, `google-auto-placed`, or other Google-served overlay nodes. That class of override violates Google's guidance on manipulating ad presentation ([Modifications of AdSense ad code](https://support.google.com/adsense/answer/1354736)).
+
+## Approved script change for bottom anchors
+
+To reduce overlap with top-of-screen UX (and align with overlay behavior above the radio dock), the root layout script includes Google's documented attribute:
+
+```html
+<script
+  async
+  src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-…"
+  data-overlays="bottom"
+  crossorigin="anonymous"
+></script>
+```
+
+This is an **official** publisher modification ([Anchor ad code overlays](https://support.google.com/adsense/answer/7478225)), not a stylesheet hack.
+
+## Console controls (not guessed in CSS)
+
+Use **AdSense → Ads → Auto ads → Overlay formats** to tune:
+
+- Anchor position (top / bottom / both)
+- Side rails on wide screens
+- Vignettes
+- **Excluded pages** or **excluded areas** if a specific URL should never receive in-page formats
+
+Our manual `AdUnit` placements (footer, portfolio) remain standard slot pushes; they are separate from Auto overlay formats.
+
+## Radio fullscreen visualizer vs ads
+
+The **radio visualizer** is a **fixed viewport layer** (`VisualizerModeOverlayShell`) sized with `--irp-fullscreen-viz-height` from live dock geometry and **visual viewport** events. It is **not in document flow**, so in-page Auto placements and footer growth must not reflow it. Users **exit** fullscreen visualizer from the **dock** control (same toggle as enter).
+
+AdSense **overlay** formats remain Google's dismissible overlays and are expected to sit above page content; we do not reposition them in CSS.
+
+## When things still overlap on device
+
+1. Confirm **Anchor position** in Auto ads is **Bottom only** if top anchors conflict with UX.
+2. Use **Excluded areas** in the AdSense preview tool for persistent overlaps on a template.
+3. Verify the issue is not a **manual** `AdUnit` in the footer on a **non-visualizer** page (in-flow footer slot).
+
+## Sources (last checked in repo task Dec 2025)
+
+- [Modifications of AdSense ad code](https://support.google.com/adsense/answer/1354736)
+- [Auto ads settings](https://support.google.com/adsense/answer/9305577)
+- [About anchor ads](https://support.google.com/adsense/answer/15484692)
+- [Modify anchor ads with `data-overlays`](https://support.google.com/adsense/answer/7478225)
+- [AdSense Program policies](https://support.google.com/adsense/answer/48182)

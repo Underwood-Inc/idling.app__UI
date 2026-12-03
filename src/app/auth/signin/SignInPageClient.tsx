@@ -33,7 +33,11 @@ export function SignInPageClient({ providers, redirectTo }: SignInPageClientProp
       </div>
       <div className="signin__providers">
         {useIdlingSso ? (
-          <ClientIdlingSsoSignIn redirectTo={redirectTo} embeddedInSignInPage />
+          <ClientIdlingSsoSignIn
+            redirectTo={redirectTo}
+            embeddedInSignInPage
+            navigationMode="page"
+          />
         ) : (
           providers.map((provider) => (
             <ClientSignIn key={provider} provider={provider} redirectTo={redirectTo} />

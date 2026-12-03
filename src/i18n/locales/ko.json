@@ -68,7 +68,8 @@
       "otpLearnMore": "이 인증 방법에 대해 자세히 알아보기",
       "otpBack": "이름 *",
       "otpCodeExpired": "코드가 만료되었습니다. 새로운 것을 요청하십시오.",
-      "ssoBridgeFailed": "Idling sign-in가 일했지만 앱 세션을 시작할 수 없습니다. 다시 시도하십시오."
+      "ssoBridgeFailed": "Idling sign-in가 일했지만 앱 세션을 시작할 수 없습니다. 다시 시도하십시오.",
+      "closeModalAria": "로그인 닫기"
     },
     "oauthConflict": {
       "option3Button": "연락처",
@@ -2398,7 +2399,7 @@
       "saveSong": "이 노래를 좋아하는",
       "removeSavedSong": "저장된 노래에서이 노래를 제거",
       "signInToFavoriteSongs": "자주 묻는 질문",
-      "viewSavedSongs": "저장된 곡 보기",
+      "viewSavedSongs": "서비스 약관",
       "savedSongs": "저장된 노래",
       "collapsePanel": "Collapse 패널",
       "searchSavedSongs": "제목, 역 또는 장르로 저장된 노래 검색",
@@ -2596,7 +2597,7 @@
       "controlBar": "통제 막대기",
       "showBpm": "쇼 BPM",
       "menu": "계좌정보",
-      "signInHint": "즐겨 찾기 및 저장된 노래를 동기화하는 로그인.",
+      "signInHint": "노래를 저장하려면 로그인.",
       "signInLink": "이름 *"
     }
   }

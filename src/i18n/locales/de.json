@@ -206,7 +206,8 @@
       "otpTitle": "Leerlauf-App",
       "otpSubtitle": "Geben Sie Ihre E-Mail ein, um einen Bestätigungscode zu erhalten",
       "otpEmailLabel": "E-Mail-Adresse",
-      "otpEmailPlaceholder": "your@email.com"
+      "otpEmailPlaceholder": "your@email.com",
+      "closeModalAria": "Schließen Sie den Anmeldedialog"
     }
   },
   "search": {
@@ -2398,7 +2399,7 @@
       "saveSong": "Favorit dieses Lied",
       "removeSavedSong": "Entfernen Sie diesen Song aus gespeicherten Songs",
       "signInToFavoriteSongs": "Melden Sie sich bei Lieblingsliedern an",
-      "viewSavedSongs": "Sehen Sie sich Ihre gespeicherten Songs an",
+      "viewSavedSongs": "Gespeicherte Lieder",
       "savedSongs": "Gespeicherte Lieder",
       "collapsePanel": "Kollapstafel",
       "searchSavedSongs": "Suchen Sie gespeicherte Songs nach Titel, Station oder Genre",
@@ -2593,7 +2594,7 @@
     },
     "account": {
       "menu": "Konto",
-      "signInHint": "Melden Sie sich an, um Favoriten und gespeicherte Songs zu synchronisieren.",
+      "signInHint": "Melden Sie sich an, um Songs zu speichern.",
       "signInLink": "Zeichen",
       "profile": "Profil",
       "controlBar": "Steuerleiste",

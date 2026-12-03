@@ -8,6 +8,10 @@ import '@strixun/otp-login/dist/react/otp-login.css';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { buildIdlingOtpLoginUiCopy } from '@lib/idling-sso/buildIdlingOtpLoginUiCopy';
+import {
+  resolveSignInAuthNavigation,
+  type SignInAuthNavigationMode,
+} from '@lib/auth/resolveSignInAuthNavigation';
 import { useCallback, useMemo, useState } from 'react';
 import { useAuthCopy } from '../auth/useAuthCopy';
 import { useIdlingLocale } from '../locale/IdlingLocaleProvider';
@@ -17,12 +21,16 @@ export interface ClientIdlingSsoSignInProps {
   redirectTo?: string;
   compact?: boolean;
   embeddedInSignInPage?: boolean;
+  navigationMode?: SignInAuthNavigationMode;
+  onAuthenticated?: () => void;
 }
 
 export function ClientIdlingSsoSignIn({
   redirectTo,
   compact = false,
   embeddedInSignInPage = false,
+  navigationMode = 'page',
+  onAuthenticated,
 }: ClientIdlingSsoSignInProps) {
   const router = useRouter();
   const { localeId } = useIdlingLocale();
@@ -50,14 +58,28 @@ export function ClientIdlingSsoSignIn({
           return;
         }
 
-        const target = redirectTo || NAV_PATHS.ROOT;
-        router.push(target);
-        router.refresh();
+        const navigation = resolveSignInAuthNavigation({
+          mode: navigationMode,
+          redirectTo,
+        });
+        if (navigation.shouldNavigate && navigation.targetPath) {
+          router.push(navigation.targetPath);
+        }
+        if (navigation.shouldRefreshSession) {
+          router.refresh();
+        }
+        onAuthenticated?.();
       } catch {
         setBridgeError(auth.signInPage.ssoBridgeFailed);
       }
     },
-    [auth.signInPage.ssoBridgeFailed, redirectTo, router]
+    [
+      auth.signInPage.ssoBridgeFailed,
+      navigationMode,
+      onAuthenticated,
+      redirectTo,
+      router,
+    ]
   );
 
   const handleLoginError = useCallback((error: string) => {

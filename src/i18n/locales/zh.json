@@ -206,7 +206,8 @@
       "otpTitle": "Idling 应用程序",
       "otpSubtitle": "输入您的电子邮件以接收验证码",
       "otpEmailLabel": "电子邮件地址",
-      "otpEmailPlaceholder": "请检查date=中的日期值 (帮助) your@email.com"
+      "otpEmailPlaceholder": "请检查date=中的日期值 (帮助) your@email.com",
+      "closeModalAria": "关闭登录对话框"
     }
   },
   "search": {
@@ -2398,7 +2399,7 @@
       "saveSong": "Favorite this song",
       "removeSavedSong": "Remove this song from saved songs",
       "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "查看您保存的歌曲",
+      "viewSavedSongs": "保存的歌声",
       "savedSongs": "Saved songs",
       "collapsePanel": "折叠面板",
       "searchSavedSongs": "按标题、站点或流派搜索保存的歌曲",
@@ -2598,7 +2599,7 @@
       "controlBar": "控制栏",
       "showBpm": "显示 BPM",
       "menu": "账户",
-      "signInHint": "签名以同步最爱并保存歌曲."
+      "signInHint": "签名保存歌曲."
     }
   }
 }

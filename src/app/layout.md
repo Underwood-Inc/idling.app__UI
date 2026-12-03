@@ -34,7 +34,7 @@ Imports `globals.css` and `../css/mappy-cursors/cursors.css` at module scope.
 
 ## Edge cases
 
-`suppressHydrationWarning` on `<html>` avoids theme/locale hydration mismatch noise from client providers.
+`suppressHydrationWarning` on `<html>` avoids theme/locale hydration mismatch noise from client providers; the same on `<body>` ignores attributes injected by browser extensions (e.g. Grammarly `data-gr-*`) before hydration.
 
 ---
 

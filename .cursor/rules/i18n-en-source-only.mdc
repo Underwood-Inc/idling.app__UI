@@ -1,0 +1,32 @@
+---
+description: UI localization — edit English source only; never hand-edit non-EN locale JSON
+alwaysApply: true
+---
+
+# i18n — English source only (agents)
+
+Site UI strings flow from **English source catalogs** through bootstrap, machine translation, and code generation. See [`docs/i18n.md`](../../docs/i18n.md).
+
+## Allowed edits (agents)
+
+- [`src/i18n-en-catalog/*.en.ts`](../../src/i18n-en-catalog/) — canonical English UI copy
+- Bootstrap inputs documented in `docs/i18n.md` when a string is seeded from data (showcase, etc.)
+- After catalog changes: run **`pnpm i18n:bootstrap-site`**, then **`pnpm l10n:refresh`** (LibreTranslate on Docker `:5000`) or **`pnpm i18n:translate`** for UI-only increments
+
+## Forbidden without explicit user override
+
+- **Do not** edit `src/i18n/locales/*.json` except **`en.json`** when the workflow explicitly requires it (prefer catalog + `i18n:bootstrap-site` so `en.json` is generated, not hand-edited).
+- **Do not** edit `src/i18n/locales/{ar,de,es,fr,it,ja,ko,pt,ru,zh}.json` or other non-English locale files manually.
+- **Do not** ask the human to run locale sync “by hand” when Docker MT is available — agents run the scripts.
+
+## After EN changes (agent sequence)
+
+1. `pnpm i18n:bootstrap-site`
+2. `pnpm l10n:refresh` (full) or `pnpm i18n:translate` (UI chrome only)
+3. If MT is down: `pnpm l10n:refresh:sync-en` (mirror EN; document that translations are stale until MT returns)
+
+`pnpm i18n:sync` and `pnpm i18n:generate` are included in the refresh scripts; do not skip the refresh step after changing user-visible copy.
+
+## Runtime note
+
+Client locale loading rules live in [`.cursor/rules/i18n-ssr-metadata.mdc`](./i18n-ssr-metadata.mdc) — do not async-load locales in server metadata.
