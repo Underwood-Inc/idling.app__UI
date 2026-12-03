@@ -52,18 +52,6 @@ const DEFAULT_AD_SLOT = '3334459243';
  * This component renders a Google AdSense ad unit with configurable options.
  * The AdSense script is already loaded in the root layout, so this component
  * only needs to render the ad container and push to adsbygoogle.
- *
- * @example
- * // Basic usage with defaults
- * <AdUnit />
- *
- * @example
- * // Custom slot with horizontal format
- * <AdUnit slot="1234567890" format="horizontal" />
- *
- * @example
- * // In-feed ad between posts
- * <AdUnit layout="in-feed-horizontal" className="feed-ad" />
  */
 export function AdUnit({
   slot = DEFAULT_AD_SLOT,
@@ -71,7 +59,7 @@ export function AdUnit({
   fullWidthResponsive = true,
   className = '',
   testId = 'ad-unit',
-  layout
+  layout,
 }: AdUnitProps): React.JSX.Element {
   const adRef = useRef<HTMLModElement>(null);
   const isInitialized = useRef(false);
@@ -90,9 +78,7 @@ export function AdUnit({
         return false;
       }
       try {
-        ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push(
-          {}
-        );
+        ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
         isInitialized.current = true;
       } catch (error) {
         console.debug('AdUnit: Failed to push ad', error);
@@ -114,15 +100,13 @@ export function AdUnit({
     return () => observer.disconnect();
   }, []);
 
-  // Build the data attributes based on layout
   const dataAttributes: Record<string, string> = {
     'data-ad-client': AD_CLIENT,
     'data-ad-slot': slot,
     'data-ad-format': format,
-    'data-full-width-responsive': fullWidthResponsive.toString()
+    'data-full-width-responsive': fullWidthResponsive.toString(),
   };
 
-  // Add layout-specific attributes
   if (layout === 'in-article') {
     dataAttributes['data-ad-layout'] = 'in-article';
     dataAttributes['data-ad-format'] = 'fluid';

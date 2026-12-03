@@ -108,6 +108,7 @@ import { RadioPlayerTrackSearchButton } from './RadioPlayerTrackSearchButton';
 import { RadioPlayerSongSaveButton } from './RadioPlayerSongSaveButton';
 import { RadioPlayerSavedSongsPanel } from './RadioPlayerSavedSongsPanel';
 import { RadioPlayerAccountMenu } from './RadioPlayerAccountMenu';
+import { useSignInModal } from '../auth/useSignInModal';
 
 export interface RadioPlayerBarPlaybackState {
   isPlaying: boolean;
@@ -157,6 +158,7 @@ export function RadioPlayerVolumeStepper({ volume, onChange }: RadioPlayerVolume
 }
 
 export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
+  const openSignInModal = useSignInModal();
   const radioCopy = useRadioCopy();
   const {
     account: radioAccount,
@@ -1833,6 +1835,9 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
                     <RadioPlayerSongSaveButton
                       signedIn={signedInUserId !== null}
                       saved={isSongSaved(playback.trackDisplay)}
+                      onSignInRequired={() => {
+                        openSignInModal();
+                      }}
                       onToggle={() => {
                         const nowPlaying = handle.getNowPlaying();
                         void toggleSavedSong({

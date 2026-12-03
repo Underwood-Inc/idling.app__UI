@@ -112,6 +112,55 @@
   padding-bottom: 0.75rem;
   line-height: 1.35;
   overflow: hidden;
+  background: var(--accent, #edae49);
+  color: #000;
+  border: 3px solid var(--accent-dark, #c68214);
+  border-radius: 0;
+  box-shadow: 0 4px 0 var(--accent-dark, #c68214);
+  transform: none;
+}
+
+/* No ::before shimmer or click ripple — keep vendor chunky 3D press only */
+.signin__providers .idling-sso-signin--page .otp-login-button--primary::before,
+.signin__providers .idling-sso-signin--page .otp-login-button--secondary::before,
+.signin__providers .idling-sso-signin--page .otp-login-button--primary:hover::before,
+.signin__providers .idling-sso-signin--page .otp-login-button--secondary:hover::before,
+.signin__providers .idling-sso-signin--page .otp-login-button--primary:active::before,
+.signin__providers .idling-sso-signin--page .otp-login-button--secondary:active::before {
+  content: none;
+  display: none;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-button--primary:hover:not(:disabled) {
+  background: var(--accent, #edae49);
+  color: #000;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--accent-dark, #c68214);
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-button--primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--accent-dark, #c68214);
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-button--secondary {
+  background: transparent;
+  color: var(--text, var(--text-primary, #ece8e0));
+  border: 3px solid var(--border-light, #4a4336);
+  box-shadow: 0 4px 0 var(--border-light, #4a4336);
+  transform: none;
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-button--secondary:hover:not(:disabled) {
+  background: var(--bg-dark, var(--dark-background--secondary));
+  color: var(--text, var(--text-primary, #ece8e0));
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--border-light, #4a4336);
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-button--secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--border-light, #4a4336);
 }
 
 .signin__providers .idling-sso-signin--page .otp-login-label {
@@ -123,6 +172,13 @@
   font-size: var(--font-size-base);
   padding: 0.85rem 1rem;
   line-height: 1.45;
+  border-color: var(--dark-border--primary, rgb(61 54 39));
+}
+
+.signin__providers .idling-sso-signin--page .otp-login-input:focus {
+  border-color: var(--brand-primary, #e5c185);
+  box-shadow: 0 0 0 2px rgb(229 193 133 / 22%);
+  outline: none;
 }
 
 .signin__providers .idling-sso-signin--page .otp-login-button--primary,

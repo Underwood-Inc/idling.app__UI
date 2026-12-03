@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T16:08:08.724Z",
+  "updatedAt": "2026-12-03T08:07:58.591Z",
   "source": {
     "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
     "locale.pickerAria": "b2614ab78fc967579b0f2ca1de521173bb786444cc994c6da12a1c5e5573d931",
@@ -1558,7 +1558,7 @@
     "radio.aria.saveSong": "0c9db3e4f4054f84074b5f744dec5780b0ea20a8ac15d21b40be9b1d4fde64f7",
     "radio.aria.removeSavedSong": "4ceb9c16eb8669ba27fdb092b2e256c64a35e3be79ad8700277224fcff33d142",
     "radio.aria.signInToFavoriteSongs": "e1828e1b78ab2e026010b2eb0b27c3aae1dcd4bf7b92dcdbae2f702641db8f7a",
-    "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+    "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
     "radio.aria.savedSongs": "387c7f091f3835755006c58cd14721f2a0e99a8ea4e608208eacf8b4be34913e",
     "radio.aria.searchSavedSongs": "a33136d99a8793dbd3af753f6754a30a5513ec6560482d6cdb7b7c9f153848f1",
     "radio.aria.clearSavedSongSearch": "e77f836d9da8e1e3b9766734977fa028ae9fd30dfdeb9918fbb13b409b6a49b6",
@@ -1567,7 +1567,7 @@
     "radio.bar.savedSongsSearchPlaceholder": "551a9d882c11b49ee92f5415ce6f90915a09082937f762b0e51d830edb63b8c4",
     "radio.bar.emptySavedSongSearchPrefix": "057c6968073d9eeee0b95cb33de4f2bbb11ce58a61eb719ccda4bd9ce68b0bf4",
     "radio.account.menu": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
-    "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+    "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
     "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
     "radio.account.profile": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
     "radio.account.controlBar": "acdae0550e144ee6aaa275de00369408b131b27785cab2b17156e5d727f1c657",
@@ -1658,7 +1658,8 @@
     "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
     "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
     "common.cacheStatus.refreshCacheAria": "03a78731cc8b9b7fe83d6584e8cbbc382c7cd0f54ea939199e99c1fd26f7827c",
-    "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
   },
   "locales": {
     "zh": {
@@ -3223,9 +3224,9 @@
       "auth.signInPage.otpBack": "76900f1bfd16c8d4dd3d25e6f46638d7165aee23883ccea6bfe071c514421769",
       "auth.signInPage.otpCodeExpired": "6a08b2f8873d4d9851e72302b03ecb505f4cd4523de99d53c47a18e2b3ef4cf5",
       "auth.signInPage.ssoBridgeFailed": "fe48c99ceb925e4964da04497866854f97d9485819d2cb1d0cc35bda36f7a1f3",
-      "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+      "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
       "radio.account.menu": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
-      "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+      "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
       "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
       "radio.account.profile": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
       "radio.account.controlBar": "acdae0550e144ee6aaa275de00369408b131b27785cab2b17156e5d727f1c657",
@@ -3318,7 +3319,8 @@
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
     },
     "es": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -4890,14 +4892,14 @@
       "radio.aria.saveSong": "0c9db3e4f4054f84074b5f744dec5780b0ea20a8ac15d21b40be9b1d4fde64f7",
       "radio.aria.removeSavedSong": "4ceb9c16eb8669ba27fdb092b2e256c64a35e3be79ad8700277224fcff33d142",
       "radio.aria.signInToFavoriteSongs": "e1828e1b78ab2e026010b2eb0b27c3aae1dcd4bf7b92dcdbae2f702641db8f7a",
-      "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+      "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
       "radio.aria.savedSongs": "387c7f091f3835755006c58cd14721f2a0e99a8ea4e608208eacf8b4be34913e",
       "radio.bar.emptySavedSongs": "cd63ea10f0f9c161650e96e05dd2004b39399779ea995752fc233433246779b9",
       "radio.bar.savedSongsSignIn": "a7c12e4660dff3f3d4f1f5f2cb61a7db9564f4eceb46eb7c169f4121bec5ace6",
       "radio.bar.savedSongsSearchPlaceholder": "551a9d882c11b49ee92f5415ce6f90915a09082937f762b0e51d830edb63b8c4",
       "radio.bar.emptySavedSongSearchPrefix": "057c6968073d9eeee0b95cb33de4f2bbb11ce58a61eb719ccda4bd9ce68b0bf4",
       "radio.account.menu": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
-      "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+      "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
       "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
       "radio.account.profile": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
       "radio.account.controlBar": "acdae0550e144ee6aaa275de00369408b131b27785cab2b17156e5d727f1c657",
@@ -4977,7 +4979,8 @@
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
     },
     "fr": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -6535,7 +6538,7 @@
       "radio.aria.saveSong": "0c9db3e4f4054f84074b5f744dec5780b0ea20a8ac15d21b40be9b1d4fde64f7",
       "radio.aria.removeSavedSong": "4ceb9c16eb8669ba27fdb092b2e256c64a35e3be79ad8700277224fcff33d142",
       "radio.aria.signInToFavoriteSongs": "e1828e1b78ab2e026010b2eb0b27c3aae1dcd4bf7b92dcdbae2f702641db8f7a",
-      "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+      "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
       "radio.aria.savedSongs": "387c7f091f3835755006c58cd14721f2a0e99a8ea4e608208eacf8b4be34913e",
       "radio.aria.searchSavedSongs": "a33136d99a8793dbd3af753f6754a30a5513ec6560482d6cdb7b7c9f153848f1",
       "radio.aria.clearSavedSongSearch": "e77f836d9da8e1e3b9766734977fa028ae9fd30dfdeb9918fbb13b409b6a49b6",
@@ -6553,7 +6556,7 @@
       "radio.equalizer.presets.jazz": "3e284681b6953703e69052e6b42f540f50b1a6e63adc85bd5888c6919fa9624b",
       "radio.equalizer.presets.podcast": "27a723d62938b46828aa98bd1216d9a729c71fa0fcd0ae2c5b4f4d57d624c634",
       "radio.account.menu": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
-      "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+      "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
       "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
       "radio.account.profile": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
       "radio.account.controlBar": "acdae0550e144ee6aaa275de00369408b131b27785cab2b17156e5d727f1c657",
@@ -6636,7 +6639,8 @@
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
       "common.cacheStatus.refreshCacheAria": "03a78731cc8b9b7fe83d6584e8cbbc382c7cd0f54ea939199e99c1fd26f7827c",
-      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
     },
     "de": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -8279,7 +8283,7 @@
       "tools.cardGenerator.advancedControls.labels.avatarY": "baf124c0fb96274133da5d0a3d25c4fe10f7ea38d22266c26cfb643469e65886",
       "tools.cardGenerator.advancedControls.labels.textPadding": "03394120a5e2bb3278bfe88b09537f98e4d028b552e8cca3c9b9a6e24fdbee75",
       "tools.cardGenerator.advancedControls.labels.position": "6d031af10da7a25e554bb21247f28f0e6cef77f1471175199e7fcc571964dc3d",
-      "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+      "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
       "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
       "radio.account.profile": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
       "radio.account.controlBar": "acdae0550e144ee6aaa275de00369408b131b27785cab2b17156e5d727f1c657",
@@ -8287,7 +8291,7 @@
       "radio.aria.saveSong": "0c9db3e4f4054f84074b5f744dec5780b0ea20a8ac15d21b40be9b1d4fde64f7",
       "radio.aria.removeSavedSong": "4ceb9c16eb8669ba27fdb092b2e256c64a35e3be79ad8700277224fcff33d142",
       "radio.aria.signInToFavoriteSongs": "e1828e1b78ab2e026010b2eb0b27c3aae1dcd4bf7b92dcdbae2f702641db8f7a",
-      "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+      "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
       "radio.aria.savedSongs": "387c7f091f3835755006c58cd14721f2a0e99a8ea4e608208eacf8b4be34913e",
       "common.cacheStatus.refreshCacheAria": "03a78731cc8b9b7fe83d6584e8cbbc382c7cd0f54ea939199e99c1fd26f7827c",
       "common.cacheStatus.live": "b64ac05f17e64d037db81a98f51e2688216e292ae9748f979f04dfbac49fd7fc",
@@ -8295,7 +8299,8 @@
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
     },
     "ja": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -9934,11 +9939,11 @@
       "portfolio.about.highlights.0.value": "1f6c68fdcbaff055c2cdfa9c5cc6ed8b07e64d43cb8a488aa10a096938a3e7fa",
       "portfolio.about.highlights.2.value": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
       "radio.aria.signInToFavoriteSongs": "e1828e1b78ab2e026010b2eb0b27c3aae1dcd4bf7b92dcdbae2f702641db8f7a",
-      "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+      "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
       "radio.aria.savedSongs": "387c7f091f3835755006c58cd14721f2a0e99a8ea4e608208eacf8b4be34913e",
       "radio.aria.searchSavedSongs": "a33136d99a8793dbd3af753f6754a30a5513ec6560482d6cdb7b7c9f153848f1",
       "radio.aria.clearSavedSongSearch": "e77f836d9da8e1e3b9766734977fa028ae9fd30dfdeb9918fbb13b409b6a49b6",
-      "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+      "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
       "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
       "radio.account.profile": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
       "radio.account.controlBar": "acdae0550e144ee6aaa275de00369408b131b27785cab2b17156e5d727f1c657",
@@ -9954,7 +9959,8 @@
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
     },
     "pt": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -11576,7 +11582,7 @@
       "tools.cardGenerator.advancedControls.placeholders.watermarkText": "3df3e61585ec221c2edbf92fe63241b17783490aedf949db2f1810de1a328f0c",
       "radio.aria.removeSavedSong": "4ceb9c16eb8669ba27fdb092b2e256c64a35e3be79ad8700277224fcff33d142",
       "radio.aria.signInToFavoriteSongs": "e1828e1b78ab2e026010b2eb0b27c3aae1dcd4bf7b92dcdbae2f702641db8f7a",
-      "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+      "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
       "radio.aria.savedSongs": "387c7f091f3835755006c58cd14721f2a0e99a8ea4e608208eacf8b4be34913e",
       "radio.aria.searchSavedSongs": "a33136d99a8793dbd3af753f6754a30a5513ec6560482d6cdb7b7c9f153848f1",
       "portfolio.about.sections.2.links.1.href": "f55476db7d8094cf85408395786e0c2a0c8405915cb3bb7610e1a3dda93d519d",
@@ -11599,7 +11605,7 @@
       "radio.bpm.label": "33ea6fb83a9644a111b7028e5e76e30f8822b1ef715455ec822fe22d48907d37",
       "radio.equalizer.presets.podcast": "27a723d62938b46828aa98bd1216d9a729c71fa0fcd0ae2c5b4f4d57d624c634",
       "radio.account.menu": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
-      "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+      "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
       "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
       "radio.account.profile": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
       "radio.aria.clearSavedSongSearch": "e77f836d9da8e1e3b9766734977fa028ae9fd30dfdeb9918fbb13b409b6a49b6",
@@ -11613,7 +11619,8 @@
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
     },
     "ru": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -13246,12 +13253,12 @@
       "radio.aria.saveSong": "0c9db3e4f4054f84074b5f744dec5780b0ea20a8ac15d21b40be9b1d4fde64f7",
       "radio.aria.removeSavedSong": "4ceb9c16eb8669ba27fdb092b2e256c64a35e3be79ad8700277224fcff33d142",
       "radio.aria.signInToFavoriteSongs": "e1828e1b78ab2e026010b2eb0b27c3aae1dcd4bf7b92dcdbae2f702641db8f7a",
-      "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+      "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
       "radio.aria.savedSongs": "387c7f091f3835755006c58cd14721f2a0e99a8ea4e608208eacf8b4be34913e",
       "radio.aria.searchSavedSongs": "a33136d99a8793dbd3af753f6754a30a5513ec6560482d6cdb7b7c9f153848f1",
       "radio.aria.clearSavedSongSearch": "e77f836d9da8e1e3b9766734977fa028ae9fd30dfdeb9918fbb13b409b6a49b6",
       "radio.bpm.label": "33ea6fb83a9644a111b7028e5e76e30f8822b1ef715455ec822fe22d48907d37",
-      "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+      "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
       "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
       "radio.account.profile": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
       "radio.account.controlBar": "acdae0550e144ee6aaa275de00369408b131b27785cab2b17156e5d727f1c657",
@@ -13272,7 +13279,8 @@
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
     },
     "ko": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -14906,7 +14914,7 @@
       "radio.aria.saveSong": "0c9db3e4f4054f84074b5f744dec5780b0ea20a8ac15d21b40be9b1d4fde64f7",
       "radio.aria.removeSavedSong": "4ceb9c16eb8669ba27fdb092b2e256c64a35e3be79ad8700277224fcff33d142",
       "radio.aria.signInToFavoriteSongs": "e1828e1b78ab2e026010b2eb0b27c3aae1dcd4bf7b92dcdbae2f702641db8f7a",
-      "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+      "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
       "radio.account.profile": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
       "radio.account.controlBar": "acdae0550e144ee6aaa275de00369408b131b27785cab2b17156e5d727f1c657",
       "radio.account.showBpm": "2121657eba209c7368a9e932848e1808def2ef325c5c041a63999484f09a8daf",
@@ -14918,7 +14926,7 @@
       "radio.bar.savedSongsSearchPlaceholder": "551a9d882c11b49ee92f5415ce6f90915a09082937f762b0e51d830edb63b8c4",
       "radio.bar.emptySavedSongSearchPrefix": "057c6968073d9eeee0b95cb33de4f2bbb11ce58a61eb719ccda4bd9ce68b0bf4",
       "radio.account.menu": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
-      "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+      "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
       "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
       "auth.unlink.form.unauthenticatedRevokeFirst": "25f822a46bff698d3a229885d7830ae103244c65c533b8da7820d991ecdb5030",
       "auth.unlink.form.unauthenticatedStep1Title": "55b16fbe5c958d08241d6ffbcaac3d5cbbca081e245f8f26d5b2d39331c2a230",
@@ -14931,7 +14939,8 @@
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
     },
     "it": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -16569,12 +16578,12 @@
       "radio.genres.jazz": "3e284681b6953703e69052e6b42f540f50b1a6e63adc85bd5888c6919fa9624b",
       "radio.bpm.label": "33ea6fb83a9644a111b7028e5e76e30f8822b1ef715455ec822fe22d48907d37",
       "radio.presetLabels.bar.arc.label": "7291b1b6320fe0737cd6017f486e8ee4923dd8e8fd573d77fc6630f1e001e56b",
-      "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+      "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
       "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
       "radio.account.profile": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
       "radio.account.controlBar": "acdae0550e144ee6aaa275de00369408b131b27785cab2b17156e5d727f1c657",
       "radio.account.showBpm": "2121657eba209c7368a9e932848e1808def2ef325c5c041a63999484f09a8daf",
-      "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+      "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
       "radio.aria.savedSongs": "387c7f091f3835755006c58cd14721f2a0e99a8ea4e608208eacf8b4be34913e",
       "radio.aria.searchSavedSongs": "a33136d99a8793dbd3af753f6754a30a5513ec6560482d6cdb7b7c9f153848f1",
       "radio.aria.clearSavedSongSearch": "e77f836d9da8e1e3b9766734977fa028ae9fd30dfdeb9918fbb13b409b6a49b6",
@@ -16590,7 +16599,8 @@
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
     },
     "ar": {
       "locale.pickerLabel": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
@@ -18209,7 +18219,7 @@
       "radio.aria.saveSong": "0c9db3e4f4054f84074b5f744dec5780b0ea20a8ac15d21b40be9b1d4fde64f7",
       "radio.aria.removeSavedSong": "4ceb9c16eb8669ba27fdb092b2e256c64a35e3be79ad8700277224fcff33d142",
       "radio.aria.signInToFavoriteSongs": "e1828e1b78ab2e026010b2eb0b27c3aae1dcd4bf7b92dcdbae2f702641db8f7a",
-      "radio.aria.viewSavedSongs": "5c012bf08d0d09698490847dd0030462e5ce75582442f78af674417f225fc71a",
+      "radio.aria.viewSavedSongs": "9706e264ca81da0e795570392ec98800cb6cba3d01a37ce486ba1579e341e473",
       "radio.aria.savedSongs": "387c7f091f3835755006c58cd14721f2a0e99a8ea4e608208eacf8b4be34913e",
       "radio.visualizer.peaks": "7311a75f01cfd5e01e77fd810ba2a3ff0f949596cc3a70f8f020bf3fbf183964",
       "radio.visualizer.cascade": "9527fb2b3d5ccb62606c88f7604ddb16febed19faead67b1edf263f6e0c8fe0b",
@@ -18236,7 +18246,7 @@
       "radio.equalizer.presets.vocal": "397d4a72c59aed809a9f41401dcebda744123fd3f543225006e43825720ae70b",
       "radio.equalizer.presets.podcast": "27a723d62938b46828aa98bd1216d9a729c71fa0fcd0ae2c5b4f4d57d624c634",
       "radio.account.menu": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
-      "radio.account.signInHint": "8342dcc2914d6490e52d8a34c6ec452879508bfac9647225f0262a5bde0a4549",
+      "radio.account.signInHint": "b26315bef8dd8a0ebcb6bae9af2fca78e093b042e0797c0bb318f3eb64422d4e",
       "radio.account.signInLink": "bfd402b2f6f3812529b55596136d3a11c51616317e3b1cd999928e2d4eae7d3f",
       "radio.aria.searchSavedSongs": "a33136d99a8793dbd3af753f6754a30a5513ec6560482d6cdb7b7c9f153848f1",
       "radio.aria.clearSavedSongSearch": "e77f836d9da8e1e3b9766734977fa028ae9fd30dfdeb9918fbb13b409b6a49b6",
@@ -18249,7 +18259,8 @@
       "common.cacheStatus.cachedPrefix": "a251c18205f10e5ce440c6c940270de4b8ca2bfd19ad8d9a15e28590a9fa7a13",
       "common.cacheStatus.clickForCacheDetails": "4bf181ad352fb257eef9c7c34aba4d087ee809f827a2c8e72021431f2a498c8d",
       "common.cacheStatus.refreshToLatest": "70ac7607e6105f55e915bb4fced781776eaf34a3eef8013b3cfd4abd4f5ad862",
-      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "auth.unlink.revocation.default.link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auth.signInPage.closeModalAria": "83d405f73eae42e855439cfbdd464c558ca4c0529b051ebad34c2eef3213c63d"
     }
   }
 }

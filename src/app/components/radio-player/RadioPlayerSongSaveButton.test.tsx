@@ -3,12 +3,25 @@ import { RADIO_EN } from '$i18n-source/radio.en';
 import { RadioPlayerSongSaveButton } from './RadioPlayerSongSaveButton';
 
 describe('RadioPlayerSongSaveButton', () => {
-  test('when the visitor is signed out, the song bookmark is faded and the hover tip asks them to sign in', () => {
-    render(<RadioPlayerSongSaveButton signedIn={false} saved={false} onToggle={() => undefined} />);
+  /**
+   * @description Guests should open in-app sign-in instead of leaving the radio PWA.
+   */
+  test('[FR-AUTH-003] when the visitor is signed out, tapping bookmark requests sign-in', () => {
+    const onSignInRequired = vi.fn();
+    render(
+      <RadioPlayerSongSaveButton
+        signedIn={false}
+        saved={false}
+        onToggle={() => undefined}
+        onSignInRequired={onSignInRequired}
+      />
+    );
 
     const button = screen.getByTestId('radio-save-song');
-    expect(button).toBeDisabled();
+    expect(button).not.toBeDisabled();
     expect(button).toHaveAttribute('aria-label', RADIO_EN.aria.signInToFavoriteSongs);
+    fireEvent.click(button);
+    expect(onSignInRequired).toHaveBeenCalledOnce();
     expect(screen.getByTestId('radio-save-song-tip')).toHaveAttribute(
       'title',
       RADIO_EN.aria.signInToFavoriteSongs

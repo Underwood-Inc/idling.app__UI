@@ -38,11 +38,7 @@ export function SiteChromeShell({ children }: { children: ReactNode }) {
       <div data-visualizer-layout data-site-chrome role="presentation">
         <Footer />
       </div>
-      <section
-        data-visualizer-layout
-        data-site-chrome
-        aria-label="Overlays"
-      >
+      <section data-site-chrome aria-label="Overlays">
         <OverlayRendererWrapper />
       </section>
       <section

@@ -206,7 +206,8 @@
       "otpLearnMore": "Más información sobre este método de autenticación",
       "otpBack": "Atrás",
       "otpCodeExpired": "El código caducó. Solicita una nueva.",
-      "ssoBridgeFailed": "Su registro de Idling funcionó, pero no podíamos iniciar una sesión de aplicaciones. Por favor, inténtalo de nuevo."
+      "ssoBridgeFailed": "Su registro de Idling funcionó, pero no podíamos iniciar una sesión de aplicaciones. Por favor, inténtalo de nuevo.",
+      "closeModalAria": "Cerrar diálogo de inicio de sesión"
     }
   },
   "search": {
@@ -2398,7 +2399,7 @@
       "saveSong": "Favorite this song",
       "removeSavedSong": "Remove this song from saved songs",
       "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "Ver tus canciones guardadas",
+      "viewSavedSongs": "Canciones Salvadas",
       "savedSongs": "Saved songs",
       "collapsePanel": "Panel de colapso",
       "searchSavedSongs": "Buscar canciones guardadas por título, estación o género",
@@ -2597,7 +2598,7 @@
       "controlBar": "Barra de control",
       "showBpm": "Mostrar BPM",
       "menu": "Cuenta",
-      "signInHint": "Inicie sesión para sincronizar favoritos y canciones guardadas.",
+      "signInHint": "Inicie sesión para guardar canciones.",
       "signInLink": "Iniciar sesión"
     }
   }

@@ -1,0 +1,45 @@
+/* Overlay shell — same width cap as /auth/signin (page.css .signin__providers) */
+.overlay-modal.sign-in-modal__shell .modal-content {
+  width: min(50rem, 92vw);
+  max-width: min(50rem, 92vw);
+  padding: 0;
+  border: 1px solid rgb(229 193 133 / 32%);
+}
+
+.sign-in-modal {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2rem 1.5rem;
+}
+
+.sign-in-modal__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: var(--mappy-cursor-pointer, pointer);
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 1.5rem;
+  line-height: 1;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sign-in-modal__close:hover {
+  background: rgb(229 193 133 / 14%);
+  color: var(--brand-primary, #e5c185);
+}
+
+@media (max-width: 768px) {
+  .sign-in-modal {
+    padding: 1.5rem 1.25rem;
+  }
+}

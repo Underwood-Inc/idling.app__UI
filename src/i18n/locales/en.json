@@ -59,7 +59,8 @@
       "otpLearnMore": "Learn more about this authentication method",
       "otpBack": "Back",
       "otpCodeExpired": "Code expired. Request a new one.",
-      "ssoBridgeFailed": "Your Idling sign-in worked, but we could not start an app session. Please try again."
+      "ssoBridgeFailed": "Your Idling sign-in worked, but we could not start an app session. Please try again.",
+      "closeModalAria": "Close sign-in dialog"
     },
     "signIn": {
       "loginWithProviderPrefix": "Login with",
@@ -2398,7 +2399,7 @@
       "saveSong": "Favorite this song",
       "removeSavedSong": "Remove this song from saved songs",
       "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "View your saved songs",
+      "viewSavedSongs": "Saved Songs",
       "savedSongs": "Saved songs",
       "searchSavedSongs": "Search saved songs by title, station, or genre",
       "clearSavedSongSearch": "Clear saved song search"
@@ -2506,7 +2507,7 @@
     },
     "account": {
       "menu": "Account",
-      "signInHint": "Sign in to sync favorites and saved songs.",
+      "signInHint": "Sign in to save songs.",
       "signInLink": "Sign in",
       "profile": "Profile",
       "controlBar": "Control bar",

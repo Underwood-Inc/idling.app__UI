@@ -1,6 +1,7 @@
 'use client';
 
 import { useOverlay } from '@lib/context/OverlayContext';
+import { subscribeUiOverlayPortalRoot } from '@lib/ui/resolveUiOverlayPortalRoot';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './OverlayRenderer.css';
@@ -181,9 +182,9 @@ export const OverlayRenderer: React.FC = () => {
   );
 
   useEffect(() => {
-    // Use the existing root-level portal container
-    const container = document.getElementById('overlay-portal');
-    setPortalContainer(container);
+    return subscribeUiOverlayPortalRoot({
+      onRootChange: setPortalContainer,
+    });
   }, []);
 
   if (!portalContainer || overlays.length === 0) {

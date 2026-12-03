@@ -68,7 +68,8 @@
       "subtitleSso": "Entre com sua conta Idling — enviamos um código único para seu e-mail.",
       "otpTitle": "Aplicativo Inativo",
       "otpSubtitle": "Digite seu e-mail para receber um código de verificação",
-      "ssoBridgeFailed": "O seu registo Idling funcionou, mas não conseguimos iniciar uma sessão de aplicação. Por favor, tente novamente."
+      "ssoBridgeFailed": "O seu registo Idling funcionou, mas não conseguimos iniciar uma sessão de aplicação. Por favor, tente novamente.",
+      "closeModalAria": "Fechar a janela de entrada"
     },
     "oauthConflict": {
       "option3Button": "Suporte de Contato",
@@ -2398,7 +2399,7 @@
       "saveSong": "Favorite esta canção",
       "removeSavedSong": "Remover esta música das músicas salvas",
       "signInToFavoriteSongs": "Iniciar sessão nas músicas favoritas",
-      "viewSavedSongs": "Veja suas músicas salvas",
+      "viewSavedSongs": "Músicas Gravadas",
       "savedSongs": "Músicas salvas",
       "collapsePanel": "Painel de colapso",
       "searchSavedSongs": "Procure músicas salvas por título, estação ou gênero",
@@ -2595,7 +2596,7 @@
       "controlBar": "Barra de controle",
       "showBpm": "Mostrar BPM",
       "menu": "Conta",
-      "signInHint": "Entre para sincronizar favoritos e salvar músicas.",
+      "signInHint": "Inicie sessão para salvar músicas.",
       "signInLink": "Iniciar sessão",
       "profile": "Perfil"
     }

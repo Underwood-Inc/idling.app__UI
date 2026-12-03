@@ -112,7 +112,8 @@
       "otpLearnMore": "تعلم المزيد عن طريقة التوثيق هذه",
       "otpBack": "العودة",
       "otpCodeExpired": "انتهت صلاحية القانون أطلب واحدة جديدة.",
-      "ssoBridgeFailed": "لافتة الإشارة الخاصة بك عملت، ولكن لا يمكن أن تبدأ دورة التطبيق. أرجوك حاول مرة أخرى."
+      "ssoBridgeFailed": "لافتة الإشارة الخاصة بك عملت، ولكن لا يمكن أن تبدأ دورة التطبيق. أرجوك حاول مرة أخرى.",
+      "closeModalAria": "اغلق رقم التسجيل"
     },
     "unlink": {
       "title": "Unlink OAuth account",
@@ -2398,7 +2399,7 @@
       "saveSong": "تفضل هذه الأغنية",
       "removeSavedSong": "أبعد هذه الأغنية من الأغاني الموفرة",
       "signInToFavoriteSongs": "وقع على الأغاني المفضلة",
-      "viewSavedSongs": "شاهد أغانيك المنقذة",
+      "viewSavedSongs": "انقذوا سونغ",
       "savedSongs": "أغاني منقذة",
       "collapsePanel": "لوحة تداعيات",
       "searchSavedSongs": "البحث انقذ الاغاني عن طريق العنوان أو المحطة أو جينر",
@@ -2596,7 +2597,7 @@
       "controlBar": "حانة المراقبة",
       "showBpm": "Show BPM",
       "menu": "الحساب",
-      "signInHint": "وقع على مزامنة المفضّلات وأنقذ الأغاني.",
+      "signInHint": "وقّعْ لتَوفير الأغاني.",
       "signInLink": "وقع"
     }
   }

@@ -1,3 +1,4 @@
+import { resolveFullscreenVisualizerHeightPx } from '@molecules/radio-player/resolveFullscreenVisualizerHeightPx';
 import type { RefObject } from 'react';
 import { useEffect } from 'react';
 
@@ -34,6 +35,10 @@ export function useRadioDockLayoutMetrics({
       document.documentElement.style.setProperty('--irp-bar-height', `${playerHeightPx + 36}px`);
       document.documentElement.style.setProperty('--irp-dock-height', `${rowHeightPx}px`);
       document.documentElement.style.setProperty('--irp-dock-top', `${rowTopPx}px`);
+      const vizHeightPx = resolveFullscreenVisualizerHeightPx({
+        playerTopPx: playerRect.top,
+      });
+      document.documentElement.style.setProperty('--irp-fullscreen-viz-height', `${vizHeightPx}px`);
       document.documentElement.style.setProperty('--irp-dock-bottom-gap', '0.75rem');
       document.documentElement.style.setProperty(
         '--irp-viewport-inline-size',
@@ -49,15 +54,19 @@ export function useRadioDockLayoutMetrics({
     const observer = new ResizeObserver(syncHeight);
     observer.observe(player);
     observer.observe(row);
-    observer.observe(document.documentElement);
     window.addEventListener('resize', syncHeight);
+    window.visualViewport?.addEventListener('resize', syncHeight);
+    window.visualViewport?.addEventListener('scroll', syncHeight);
 
     return () => {
       window.removeEventListener('resize', syncHeight);
+      window.visualViewport?.removeEventListener('resize', syncHeight);
+      window.visualViewport?.removeEventListener('scroll', syncHeight);
       observer.disconnect();
       document.documentElement.style.removeProperty('--irp-bar-height');
       document.documentElement.style.removeProperty('--irp-dock-height');
       document.documentElement.style.removeProperty('--irp-dock-top');
+      document.documentElement.style.removeProperty('--irp-fullscreen-viz-height');
       document.documentElement.style.removeProperty('--irp-dock-bottom-gap');
       document.documentElement.style.removeProperty('--irp-viewport-inline-size');
       document.documentElement.style.removeProperty('--irp-scrollbar-inline-size');

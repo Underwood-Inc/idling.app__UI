@@ -5,6 +5,7 @@ import { RADIO_VISUALIZER_PRESETS } from '@widgets/radio-player/radioVisualizerP
 import { RadioBarVisualizerFullscreen } from './RadioBarVisualizerFullscreen';
 import { RadioVisualizerFullscreen } from './RadioVisualizerFullscreen';
 import { RadioWebglVisualizerFullscreen } from './RadioWebglVisualizerFullscreen';
+import { VisualizerModeOverlayShell } from './VisualizerModeOverlayShell';
 
 export function VisualizerModeOverlay() {
   const {
@@ -34,7 +35,7 @@ export function VisualizerModeOverlay() {
   }
 
   return (
-    <>
+    <VisualizerModeOverlayShell>
       <RadioVisualizerFullscreen
         isActive={isActive}
         enabled={showSpectrum}
@@ -57,6 +58,6 @@ export function VisualizerModeOverlay() {
         constellationMotion={webglConstellationMotion}
         capability={webglVisualizerCapability}
       />
-    </>
+    </VisualizerModeOverlayShell>
   );
 }

@@ -206,7 +206,8 @@
       "otpLearnMore": "En savoir plus sur cette méthode d'authentification",
       "otpBack": "Précédent",
       "otpCodeExpired": "Code expiré. Demande un nouveau.",
-      "ssoBridgeFailed": "Votre signature d'Idling a marché, mais nous n'avons pas pu commencer une session d'application. Veuillez réessayer."
+      "ssoBridgeFailed": "Votre signature d'Idling a marché, mais nous n'avons pas pu commencer une session d'application. Veuillez réessayer.",
+      "closeModalAria": "Fermer la boîte de dialogue de connexion"
     }
   },
   "search": {
@@ -2398,7 +2399,7 @@
       "saveSong": "Favorite this song",
       "removeSavedSong": "Remove this song from saved songs",
       "signInToFavoriteSongs": "Sign in to favorite songs",
-      "viewSavedSongs": "Visualisez vos chansons enregistrées",
+      "viewSavedSongs": "Chansons enregistrées",
       "savedSongs": "Saved songs",
       "collapsePanel": "Panneau d'effondrement",
       "searchSavedSongs": "Recherche de chansons enregistrées par titre, station ou genre",
@@ -2593,7 +2594,7 @@
     },
     "account": {
       "menu": "Compte",
-      "signInHint": "Connectez-vous pour synchroniser les favoris et enregistrer les chansons.",
+      "signInHint": "Connectez-vous pour enregistrer des chansons.",
       "signInLink": "Connexion",
       "profile": "Profil",
       "controlBar": "Barre de commande",

@@ -54,6 +54,10 @@ export function InstantLink({
         onClick(e);
       }
 
+      if (e.defaultPrevented) {
+        return;
+      }
+
       // Don't handle navigation for external links or disabled links
       if (target === '_blank' || ariaDisabled) {
         return;

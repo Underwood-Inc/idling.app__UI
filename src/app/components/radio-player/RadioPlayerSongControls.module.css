@@ -38,8 +38,12 @@
   fill: currentColor;
 }
 
+.songSave:disabled,
+.songSave[data-signed-in='false'] {
+  opacity: 0.55;
+}
+
 .songSave:disabled {
-  opacity: 0.38;
   cursor: not-allowed;
 }
 
