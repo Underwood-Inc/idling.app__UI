@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 export interface UseRadioControlBarPreferencesResult {
   preferences: RadioControlBarPreferences;
   setShowBpm: (show: boolean) => void;
+  setShareNowPlayingOnDiscord: (share: boolean) => void;
 }
 
 export function useRadioControlBarPreferences(): UseRadioControlBarPreferencesResult {
@@ -38,5 +39,19 @@ export function useRadioControlBarPreferences(): UseRadioControlBarPreferencesRe
     [storageUserId]
   );
 
-  return { preferences, setShowBpm };
+  const setShareNowPlayingOnDiscord = useCallback(
+    (share: boolean) => {
+      setPreferences((current) => {
+        const next: RadioControlBarPreferences = {
+          ...current,
+          shareNowPlayingOnDiscord: share,
+        };
+        saveRadioControlBarPreferences(storageUserId, next);
+        return next;
+      });
+    },
+    [storageUserId]
+  );
+
+  return { preferences, setShowBpm, setShareNowPlayingOnDiscord };
 }

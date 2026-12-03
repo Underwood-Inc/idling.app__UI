@@ -179,6 +179,7 @@ export interface RadioEnAccountCopy {
   profile: string;
   controlBar: string;
   showBpm: string;
+  shareNowPlayingOnDiscord: string;
 }
 
 export interface RadioEnCopy {
@@ -367,6 +368,7 @@ export const RADIO_EN = {
     profile: 'Profile',
     controlBar: 'Control bar',
     showBpm: 'Show BPM',
+    shareNowPlayingOnDiscord: 'Share now playing on Discord',
   },
   bpm: {
     label: 'BPM',

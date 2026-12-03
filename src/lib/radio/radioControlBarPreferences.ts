@@ -2,10 +2,13 @@
 
 export interface RadioControlBarPreferences {
   showBpm: boolean;
+  /** When true, sync now playing to Discord Activity presence (Embedded App SDK). */
+  shareNowPlayingOnDiscord: boolean;
 }
 
 export const DEFAULT_RADIO_CONTROL_BAR_PREFERENCES: RadioControlBarPreferences = {
   showBpm: false,
+  shareNowPlayingOnDiscord: true,
 };
 
 const STORAGE_PREFIX = 'idling-radio-control-bar-prefs';
@@ -32,6 +35,10 @@ export function loadRadioControlBarPreferences(
         typeof parsed.showBpm === 'boolean'
           ? parsed.showBpm
           : DEFAULT_RADIO_CONTROL_BAR_PREFERENCES.showBpm,
+      shareNowPlayingOnDiscord:
+        typeof parsed.shareNowPlayingOnDiscord === 'boolean'
+          ? parsed.shareNowPlayingOnDiscord
+          : DEFAULT_RADIO_CONTROL_BAR_PREFERENCES.shareNowPlayingOnDiscord,
     };
   } catch {
     return { ...DEFAULT_RADIO_CONTROL_BAR_PREFERENCES };

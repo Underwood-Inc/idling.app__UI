@@ -2598,7 +2598,8 @@
       "signInLink": "Firma",
       "profile": "Profilo",
       "controlBar": "Barra di controllo",
-      "showBpm": "Mostra BPM"
+      "showBpm": "Mostra BPM",
+      "shareNowPlayingOnDiscord": "Condividi ora giocando su Discord"
     }
   }
 }

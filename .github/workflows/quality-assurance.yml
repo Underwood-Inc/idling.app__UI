@@ -49,6 +49,8 @@ env:
   WORKFLOW_TOKEN: ${{ secrets.WORKFLOW_TOKEN }}
   SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
   NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN: ${{ secrets.NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN }}
+  NEXT_PUBLIC_DISCORD_APPLICATION_ID: ${{ secrets.NEXT_PUBLIC_DISCORD_APPLICATION_ID }}
+  DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
 jobs:
   setup:
     timeout-minutes: 10
@@ -732,6 +734,8 @@ jobs:
       NEXTAUTH_URL: http://localhost:3000
       NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET || 'fallback-secret-for-testing-only' }}
       NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN: ${{ secrets.NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN }}
+      NEXT_PUBLIC_DISCORD_APPLICATION_ID: ${{ secrets.NEXT_PUBLIC_DISCORD_APPLICATION_ID }}
+      DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
 

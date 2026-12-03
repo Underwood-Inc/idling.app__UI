@@ -7416,6 +7416,10 @@ type RootTranslation = {
 			 * S​h​o​w​ ​B​P​M
 			 */
 			showBpm: string
+			/**
+			 * S​h​a​r​e​ ​n​o​w​ ​p​l​a​y​i​n​g​ ​o​n​ ​D​i​s​c​o​r​d
+			 */
+			shareNowPlayingOnDiscord: string
 		}
 		bpm: {
 			/**
@@ -14988,6 +14992,10 @@ export type TranslationFunctions = {
 			 * Show BPM
 			 */
 			showBpm: () => LocalizedString
+			/**
+			 * Share now playing on Discord
+			 */
+			shareNowPlayingOnDiscord: () => LocalizedString
 		}
 		bpm: {
 			/**

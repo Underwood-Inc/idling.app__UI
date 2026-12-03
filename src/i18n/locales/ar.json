@@ -2598,7 +2598,8 @@
       "showBpm": "Show BPM",
       "menu": "الحساب",
       "signInHint": "وقّعْ لتَوفير الأغاني.",
-      "signInLink": "وقع"
+      "signInLink": "وقع",
+      "shareNowPlayingOnDiscord": "نتشارك الآن في التلاعب"
     }
   }
 }

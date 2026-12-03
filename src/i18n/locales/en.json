@@ -2511,7 +2511,8 @@
       "signInLink": "Sign in",
       "profile": "Profile",
       "controlBar": "Control bar",
-      "showBpm": "Show BPM"
+      "showBpm": "Show BPM",
+      "shareNowPlayingOnDiscord": "Share now playing on Discord"
     },
     "bpm": {
       "label": "BPM",

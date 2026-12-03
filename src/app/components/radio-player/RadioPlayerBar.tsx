@@ -13,6 +13,7 @@ import { resolveRadioSongFavoriteUserId } from '@widgets/radio-player/radioSongF
 import { useSession } from 'next-auth/react';
 import { useRadioStationPanelHeight } from '@lib/hooks/useRadioStationPanelHeight';
 import { useRadioMetaWidth } from '@lib/hooks/useRadioMetaWidth';
+import { useDiscordRadioPresence } from '@lib/hooks/useDiscordRadioPresence';
 import { useRadioControlBarPreferences } from '@lib/hooks/useRadioControlBarPreferences';
 import { HumanFriendlySearchHighlight } from '@molecules/humanFriendlySearch/HumanFriendlySearchHighlight';
 import { parseHumanFriendlySearchQuery } from '@molecules/humanFriendlySearch/parseHumanFriendlySearchQuery';
@@ -218,8 +219,16 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const { data: session, status: sessionStatus } = useSession();
   const signedInUserId = resolveRadioSongFavoriteUserId(sessionStatus, session?.user?.id);
-  const { preferences: controlBarPreferences, setShowBpm } =
-    useRadioControlBarPreferences();
+  const {
+    preferences: controlBarPreferences,
+    setShowBpm,
+    setShareNowPlayingOnDiscord,
+  } = useRadioControlBarPreferences();
+
+  useDiscordRadioPresence({
+    handle,
+    shareNowPlayingOnDiscord: controlBarPreferences.shareNowPlayingOnDiscord,
+  });
 
   useEffect(() => {
     const closeSavedSongsOnPurge = () => {
@@ -1037,6 +1046,12 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
                 checked={controlBarPreferences.showBpm}
                 testId="radio-settings-show-bpm"
                 onChange={setShowBpm}
+              />
+              <RadioPlayerSettingSwitch
+                label={radioAccount.shareNowPlayingOnDiscord}
+                checked={controlBarPreferences.shareNowPlayingOnDiscord}
+                testId="radio-settings-share-discord-now-playing"
+                onChange={setShareNowPlayingOnDiscord}
               />
             </div>
           </div>

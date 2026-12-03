@@ -2598,7 +2598,8 @@
       "menu": "Conta",
       "signInHint": "Inicie sessão para salvar músicas.",
       "signInLink": "Iniciar sessão",
-      "profile": "Perfil"
+      "profile": "Perfil",
+      "shareNowPlayingOnDiscord": "Partilhar agora a tocar na Discórdia"
     }
   }
 }

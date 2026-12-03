@@ -31,8 +31,12 @@ describe('radioControlBarPreferences', () => {
   });
 
   test('when one account enables BPM, another account on the same device keeps the default', () => {
-    saveRadioControlBarPreferences('user-a', { showBpm: true });
+    saveRadioControlBarPreferences('user-a', { showBpm: true, shareNowPlayingOnDiscord: true });
     expect(loadRadioControlBarPreferences('user-a').showBpm).toBe(true);
     expect(loadRadioControlBarPreferences('user-b').showBpm).toBe(false);
+  });
+
+  test('when no saved prefs exist, Discord now playing sharing is enabled by default', () => {
+    expect(loadRadioControlBarPreferences('user-1').shareNowPlayingOnDiscord).toBe(true);
   });
 });

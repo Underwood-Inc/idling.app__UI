@@ -2599,7 +2599,8 @@
       "controlBar": "控制栏",
       "showBpm": "显示 BPM",
       "menu": "账户",
-      "signInHint": "签名保存歌曲."
+      "signInHint": "签名保存歌曲.",
+      "shareNowPlayingOnDiscord": "分享在 Discord 上播放"
     }
   }
 }

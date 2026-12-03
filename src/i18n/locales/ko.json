@@ -2598,7 +2598,8 @@
       "showBpm": "쇼 BPM",
       "menu": "계좌정보",
       "signInHint": "노래를 저장하려면 로그인.",
-      "signInLink": "이름 *"
+      "signInLink": "이름 *",
+      "shareNowPlayingOnDiscord": "지금 Discord에서 재생"
     }
   }
 }

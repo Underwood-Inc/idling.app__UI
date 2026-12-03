@@ -2598,7 +2598,8 @@
       "profile": "プロフィール",
       "controlBar": "コントロールバー",
       "showBpm": "BPMを表示する",
-      "menu": "パスワード"
+      "menu": "パスワード",
+      "shareNowPlayingOnDiscord": "Discordで再生今すぐ共有"
     }
   }
 }

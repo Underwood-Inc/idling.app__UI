@@ -2598,7 +2598,8 @@
       "profile": "Профиль",
       "controlBar": "Контрольная панель",
       "showBpm": "Показать BPM",
-      "menu": "Счет"
+      "menu": "Счет",
+      "shareNowPlayingOnDiscord": "Share теперь играет на Discord"
     }
   }
 }

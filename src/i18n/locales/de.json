@@ -2598,7 +2598,8 @@
       "signInLink": "Zeichen",
       "profile": "Profil",
       "controlBar": "Steuerleiste",
-      "showBpm": "Show BPM"
+      "showBpm": "Show BPM",
+      "shareNowPlayingOnDiscord": "Share spielt jetzt auf Discord"
     }
   }
 }

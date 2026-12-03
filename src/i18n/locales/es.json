@@ -2599,7 +2599,8 @@
       "showBpm": "Mostrar BPM",
       "menu": "Cuenta",
       "signInHint": "Inicie sesión para guardar canciones.",
-      "signInLink": "Iniciar sesión"
+      "signInLink": "Iniciar sesión",
+      "shareNowPlayingOnDiscord": "Compartir ahora jugando en discordia"
     }
   }
 }

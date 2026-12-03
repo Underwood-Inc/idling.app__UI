@@ -2598,7 +2598,8 @@
       "signInLink": "Connexion",
       "profile": "Profil",
       "controlBar": "Barre de commande",
-      "showBpm": "Afficher BPM"
+      "showBpm": "Afficher BPM",
+      "shareNowPlayingOnDiscord": "Partagez maintenant en jouant sur Discord"
     }
   }
 }

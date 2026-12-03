@@ -15,11 +15,13 @@ jobs:
         env:
           CI: true
           NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN: ${{ secrets.NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN }}
+          NEXT_PUBLIC_DISCORD_APPLICATION_ID: ${{ secrets.NEXT_PUBLIC_DISCORD_APPLICATION_ID }}
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASS }}
-          envs: CI,NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN
+          envs: CI,NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN,NEXT_PUBLIC_DISCORD_APPLICATION_ID,DISCORD_CLIENT_SECRET
           script: |
             #!/usr/bin/env bash
             set -euo pipefail
@@ -54,6 +56,7 @@ jobs:
             # Required for non-TTY installs (pnpm modules dir purge prompt)
             export CI=true
             export NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN="${NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN:-}"
+            export NEXT_PUBLIC_DISCORD_APPLICATION_ID="${NEXT_PUBLIC_DISCORD_APPLICATION_ID:-}"
 
             pnpm install --frozen-lockfile
             pnpm build
@@ -63,5 +66,20 @@ jobs:
               exit 1
             fi
 
-            pm2 restart 0
+            if [[ -n "${DISCORD_CLIENT_SECRET:-}" ]]; then
+              DISCORD_ENV_FILE=".env.production.local"
+              touch "$DISCORD_ENV_FILE"
+              if grep -q '^DISCORD_CLIENT_SECRET=' "$DISCORD_ENV_FILE" 2>/dev/null; then
+                grep -v '^DISCORD_CLIENT_SECRET=' "$DISCORD_ENV_FILE" > "${DISCORD_ENV_FILE}.tmp"
+              else
+                cp "$DISCORD_ENV_FILE" "${DISCORD_ENV_FILE}.tmp" 2>/dev/null || : > "${DISCORD_ENV_FILE}.tmp"
+              fi
+              printf 'DISCORD_CLIENT_SECRET=%s\n' "$DISCORD_CLIENT_SECRET" >> "${DISCORD_ENV_FILE}.tmp"
+              mv "${DISCORD_ENV_FILE}.tmp" "$DISCORD_ENV_FILE"
+            else
+              echo "::warning::DISCORD_CLIENT_SECRET is unset — Discord Activity token exchange will return 503"
+            fi
+
+            export DISCORD_CLIENT_SECRET="${DISCORD_CLIENT_SECRET:-}"
+            pm2 restart 0 --update-env
             echo "Deploy completed successfully"
