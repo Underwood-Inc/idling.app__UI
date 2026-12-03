@@ -246,6 +246,7 @@ export function RadioPlayerAccountMenu({
         aria-label={account.menu}
         title={account.menu}
         data-testid="radio-account-menu-trigger"
+        data-signed-in={signedIn ? 'true' : 'false'}
         onClick={() => {
           setOpen((current) => !current);
         }}

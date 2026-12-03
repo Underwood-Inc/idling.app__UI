@@ -24,6 +24,11 @@
   box-sizing: border-box;
 }
 
+.trigger[data-signed-in='true'] {
+  width: 2.1875rem;
+  height: 2.1875rem;
+}
+
 .trigger :global(.avatar),
 .trigger :global(.avatar.xxs),
 .trigger :global(.avatar.sm) {
@@ -32,6 +37,13 @@
   max-width: 1.75rem;
   max-height: 1.75rem;
   transform: none;
+}
+
+.trigger[data-signed-in='true'] :global(.avatar),
+.trigger[data-signed-in='true'] :global(.avatar.xxs),
+.trigger[data-signed-in='true'] :global(.avatar.sm) {
+  max-width: 2.1875rem;
+  max-height: 2.1875rem;
 }
 
 .trigger :global(.avatar:hover) {
