@@ -6,7 +6,7 @@ html.visualizer-mode body {
   overflow: hidden;
 }
 
-/* Shell is portaled to body; size comes from --irp-fullscreen-viz-height only (see useRadioDockLayoutMetrics). */
+/* Shell is portaled to body; floor is --irp-fullscreen-viz-bottom-inset from useRadioDockLayoutMetrics (top: 0 + bottom inset). */
 html.visualizer-mode [data-visualizer-layout] {
   display: none !important;
 }
