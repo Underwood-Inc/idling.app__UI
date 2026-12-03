@@ -13,6 +13,7 @@
  *   </script>
  */
 import { BAR_COUNT_BY_DENSITY, clampScopeSmoothing, clampDockOpacity, normalizeDockLayoutMode, DEFAULT_BAR_VISUALIZER_PREFERENCES, loadBarVisualizerPreferences, resolveBarCountForCanvas, resolveBarGapForDensity, resolveBarVisualizerPresetForSurface, saveBarVisualizerPreferences, } from './barVisualizerPreferences';
+import { loadRadioPlayerVolume, saveRadioPlayerVolume } from './radioPlayerVolumePersistence.js';
 import { createBarVisualizerRuntime, getBarVisualizerPresetDefinition, isBarVisualizerFullscreenOnly, isBarVisualizerDockOnly, isScopeVisualizerPreset, listBarVisualizerPresetsForSurface, normalizeBarVisualizerPresetId, } from './barVisualizerPresets';
 import { createCanvasVisualizerTimeDomainBuffer, sampleCanvasVisualizerTimeDomain, } from './canvasVisualizerTimeDomain';
 import { AUDIO_STREAM_TEMPO_DEFAULT_UNIFORMS, createAudioStreamTempoState, tickAudioStreamTempo, } from './audioStreamTempo';
@@ -266,8 +267,11 @@ export function mountRadioPlayer(mountNode, options = {}) {
     audio.crossOrigin = 'anonymous';
     let syncVolumeUi = null;
     const clampVolume = (level) => Math.min(1, Math.max(0, level));
+    const initialVolume = loadRadioPlayerVolume();
     const setVolumeLevel = (level) => {
-        audio.volume = clampVolume(level);
+        const clamped = clampVolume(level);
+        audio.volume = clamped;
+        saveRadioPlayerVolume(clamped);
         syncVolumeUi?.();
     };
     syncVolumeUi = headless
@@ -509,7 +513,8 @@ export function mountRadioPlayer(mountNode, options = {}) {
         window.addEventListener('resize', positionOpenPopovers);
         window.addEventListener('scroll', positionOpenPopovers, true);
         if (volume) {
-            setVolumeLevel(Number(volume.value));
+            volume.value = String(initialVolume);
+            setVolumeLevel(initialVolume);
         }
         let barHeightObserver = null;
         const syncBarHeight = () => {
@@ -532,7 +537,7 @@ export function mountRadioPlayer(mountNode, options = {}) {
         };
     }
     else {
-        audio.volume = 0.85;
+        setVolumeLevel(initialVolume);
     }
     const rebuildVisualizer = () => {
         const host = canvas.parentElement;

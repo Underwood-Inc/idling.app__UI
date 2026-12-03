@@ -6,6 +6,7 @@ import {
   snapshotPreservedRadioLocalStorage,
 } from './radioPlayerPersistence';
 import { RADIO_PLAYER_STORAGE_KEY } from './radio-player';
+import { RADIO_PLAYER_VOLUME_STORAGE_KEY } from './radioPlayerVolumePersistence';
 
 describe('radioPlayerPersistence', () => {
   test('preserves the radio player IndexedDB database during cache clears', () => {
@@ -28,6 +29,7 @@ describe('radioPlayerPersistence', () => {
 
   test('lists every radio preference storage key', () => {
     expect(PRESERVED_RADIO_LOCAL_STORAGE_KEYS).toContain(RADIO_PLAYER_STORAGE_KEY);
+    expect(PRESERVED_RADIO_LOCAL_STORAGE_KEYS).toContain(RADIO_PLAYER_VOLUME_STORAGE_KEY);
   });
 
   test('deleteNonPreservedIndexedDatabases deletes every listed database', async () => {

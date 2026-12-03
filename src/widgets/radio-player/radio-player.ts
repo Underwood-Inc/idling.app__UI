@@ -27,6 +27,7 @@ import {
   saveBarVisualizerPreferences,
   SCOPE_SMOOTHING_RANGE,
 } from './barVisualizerPreferences';
+import { loadRadioPlayerVolume, saveRadioPlayerVolume } from './radioPlayerVolumePersistence';
 import {
   BAR_VISUALIZER_PRESET_DEFINITIONS,
   createBarVisualizerRuntime,
@@ -364,9 +365,12 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   let syncVolumeUi: (() => void) | null = null;
 
   const clampVolume = (level: number): number => Math.min(1, Math.max(0, level));
+  const initialVolume = loadRadioPlayerVolume();
 
   const setVolumeLevel = (level: number): void => {
-    audio.volume = clampVolume(level);
+    const clamped = clampVolume(level);
+    audio.volume = clamped;
+    saveRadioPlayerVolume(clamped);
     syncVolumeUi?.();
   };
 
@@ -657,7 +661,8 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     window.addEventListener('scroll', positionOpenPopovers, true);
 
     if (volume) {
-      setVolumeLevel(Number(volume.value));
+      volume.value = String(initialVolume);
+      setVolumeLevel(initialVolume);
     }
 
     let barHeightObserver: ResizeObserver | null = null;
@@ -683,7 +688,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
       document.documentElement.style.removeProperty('--irp-bar-height');
     };
   } else {
-    audio.volume = 0.85;
+    setVolumeLevel(initialVolume);
   }
 
   const rebuildVisualizer = (): void => {

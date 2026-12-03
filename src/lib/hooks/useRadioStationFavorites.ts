@@ -8,7 +8,7 @@ import {
   fetchRadioStationFavoritesCloud,
   putRadioStationFavoriteCloud,
 } from '@widgets/radio-player/radioFavoritesHttpClient';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export interface UseRadioStationFavoritesResult {
   favoriteStationNames: string[];
@@ -19,48 +19,64 @@ export interface UseRadioStationFavoritesResult {
 }
 
 export function useRadioStationFavorites(
+  sessionStatus: string,
   userId: string | null
 ): UseRadioStationFavoritesResult {
   const [favoriteStationNames, setFavoriteStationNames] = useState<string[]>([]);
   const [favoritesLoaded, setFavoritesLoaded] = useState(false);
+  const favoriteStationNamesRef = useRef<string[]>([]);
+  const epochRef = useRef(0);
+
+  const commitFavorites = useCallback((epoch: number, names: string[]) => {
+    if (epoch !== epochRef.current) {
+      return;
+    }
+    favoriteStationNamesRef.current = names;
+    setFavoriteStationNames(names);
+  }, []);
 
   useEffect(() => {
+    if (sessionStatus === 'loading') {
+      setFavoritesLoaded(false);
+      return undefined;
+    }
+
+    const epoch = ++epochRef.current;
     let cancelled = false;
     setFavoritesLoaded(false);
+
+    const finishGuestLoad = async () => {
+      const names = await listRadioStationFavoriteNames();
+      if (cancelled || epoch !== epochRef.current) {
+        return;
+      }
+      commitFavorites(epoch, names);
+      setFavoritesLoaded(true);
+    };
 
     if (userId) {
       void (async () => {
         try {
           const stations = await fetchRadioStationFavoritesCloud();
-          const names = stations.map((station) => station.stationName);
-          if (!cancelled) {
-            setFavoriteStationNames(names);
-            setFavoritesLoaded(true);
+          if (cancelled || epoch !== epochRef.current) {
+            return;
           }
+          const names = stations.map((station) => station.stationName);
+          commitFavorites(epoch, names);
+          setFavoritesLoaded(true);
           void replaceRadioStationFavoritesCache(stations);
         } catch {
-          const names = await listRadioStationFavoriteNames();
-          if (!cancelled) {
-            setFavoriteStationNames(names);
-            setFavoritesLoaded(true);
-          }
+          await finishGuestLoad();
         }
       })();
     } else {
-      setFavoriteStationNames([]);
-      void (async () => {
-        const names = await listRadioStationFavoriteNames();
-        if (!cancelled) {
-          setFavoriteStationNames(names);
-          setFavoritesLoaded(true);
-        }
-      })();
+      void finishGuestLoad();
     }
 
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [commitFavorites, sessionStatus, userId]);
 
   const favoriteStationNameSet = useMemo(
     () => createRadioStationFavoriteNameSet(favoriteStationNames),
@@ -74,33 +90,45 @@ export function useRadioStationFavorites(
 
   const toggleFavorite = useCallback(
     async (stationName: string) => {
-      let nextIsFavorite = false;
+      if (sessionStatus === 'loading') {
+        return;
+      }
 
-      setFavoriteStationNames((current) => {
-        nextIsFavorite = !current.includes(stationName);
-        if (nextIsFavorite) {
-          return [stationName, ...current.filter((name) => name !== stationName)];
-        }
+      const epoch = ++epochRef.current;
+      const nextIsFavorite = !favoriteStationNamesRef.current.includes(stationName);
+      const nextNames = nextIsFavorite
+        ? [stationName, ...favoriteStationNamesRef.current.filter((name) => name !== stationName)]
+        : favoriteStationNamesRef.current.filter((name) => name !== stationName);
 
-        return current.filter((name) => name !== stationName);
-      });
+      favoriteStationNamesRef.current = nextNames;
+      setFavoriteStationNames(nextNames);
 
       try {
         if (userId) {
           const stations = await putRadioStationFavoriteCloud(stationName, nextIsFavorite);
+          if (epoch !== epochRef.current) {
+            return;
+          }
           const names = stations.map((station) => station.stationName);
-          setFavoriteStationNames(names);
+          commitFavorites(epoch, names);
           void replaceRadioStationFavoritesCache(stations);
         } else {
           const names = await setRadioStationFavorite(stationName, nextIsFavorite);
-          setFavoriteStationNames(names);
+          if (epoch !== epochRef.current) {
+            return;
+          }
+          commitFavorites(epoch, names);
         }
       } catch {
-        const names = await listRadioStationFavoriteNames();
-        setFavoriteStationNames(names);
+        try {
+          const names = await listRadioStationFavoriteNames();
+          commitFavorites(epoch, names);
+        } catch {
+          /* keep optimistic list */
+        }
       }
     },
-    [userId]
+    [commitFavorites, sessionStatus, userId]
   );
 
   return {
