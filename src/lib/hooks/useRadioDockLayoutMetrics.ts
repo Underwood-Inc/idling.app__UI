@@ -1,6 +1,9 @@
-import { resolveFullscreenVisualizerHeightPx } from '@molecules/radio-player/resolveFullscreenVisualizerHeightPx';
+import {
+  resolveFullscreenVisualizerBottomInsetPx,
+  resolveFullscreenVisualizerHeightPx,
+} from '@molecules/radio-player/resolveFullscreenVisualizerHeightPx';
 import type { RefObject } from 'react';
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 export interface UseRadioDockLayoutMetricsOptions {
   playerRef: RefObject<HTMLElement | null>;
@@ -16,7 +19,7 @@ export function useRadioDockLayoutMetrics({
   rowRef,
   expanded = false,
 }: UseRadioDockLayoutMetricsOptions): void {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const player = playerRef.current;
     const row = rowRef.current;
     if (!player || !row) {
@@ -35,10 +38,20 @@ export function useRadioDockLayoutMetrics({
       document.documentElement.style.setProperty('--irp-bar-height', `${playerHeightPx + 36}px`);
       document.documentElement.style.setProperty('--irp-dock-height', `${rowHeightPx}px`);
       document.documentElement.style.setProperty('--irp-dock-top', `${rowTopPx}px`);
+      document.documentElement.style.setProperty('--irp-player-shell-height', `${playerHeightPx}px`);
+      const layoutViewportHeightPx = window.innerHeight;
       const vizHeightPx = resolveFullscreenVisualizerHeightPx({
         playerTopPx: playerRect.top,
       });
+      const vizBottomInsetPx = resolveFullscreenVisualizerBottomInsetPx({
+        playerTopPx: playerRect.top,
+        layoutViewportHeightPx,
+      });
       document.documentElement.style.setProperty('--irp-fullscreen-viz-height', `${vizHeightPx}px`);
+      document.documentElement.style.setProperty(
+        '--irp-fullscreen-viz-bottom-inset',
+        `${vizBottomInsetPx}px`
+      );
       document.documentElement.style.setProperty('--irp-dock-bottom-gap', '0.75rem');
       document.documentElement.style.setProperty(
         '--irp-viewport-inline-size',
@@ -66,7 +79,9 @@ export function useRadioDockLayoutMetrics({
       document.documentElement.style.removeProperty('--irp-bar-height');
       document.documentElement.style.removeProperty('--irp-dock-height');
       document.documentElement.style.removeProperty('--irp-dock-top');
+      document.documentElement.style.removeProperty('--irp-player-shell-height');
       document.documentElement.style.removeProperty('--irp-fullscreen-viz-height');
+      document.documentElement.style.removeProperty('--irp-fullscreen-viz-bottom-inset');
       document.documentElement.style.removeProperty('--irp-dock-bottom-gap');
       document.documentElement.style.removeProperty('--irp-viewport-inline-size');
       document.documentElement.style.removeProperty('--irp-scrollbar-inline-size');
