@@ -29,10 +29,20 @@ export function isIdlingSsoAuthEnabled(): boolean {
  * session checks match OTP (short.army pattern: never split proxy vs direct upstream).
  */
 export function resolveAuthApiMeUrl(): string {
+  return resolveAuthApiProxiedAuthPath('/auth/me');
+}
+
+/** Server-only: email for NextAuth bridge (not exposed on /auth/me). */
+export function resolveAuthApiNextauthBridgeUrl(): string {
+  return resolveAuthApiProxiedAuthPath('/auth/session/nextauth-bridge');
+}
+
+function resolveAuthApiProxiedAuthPath(authPath: string): string {
+  const normalizedPath = authPath.startsWith('/') ? authPath : `/${authPath}`;
   const proxyBase = resolveAuthApiPublicBaseUrl();
   const siteOrigin = process.env.NEXTAUTH_URL?.trim();
   if (siteOrigin && proxyBase.startsWith('/')) {
-    return `${siteOrigin.replace(/\/+$/, '')}${proxyBase}/auth/me`;
+    return `${siteOrigin.replace(/\/+$/, '')}${proxyBase}${normalizedPath}`;
   }
-  return `${resolveAuthApiUpstreamUrl()}/auth/me`;
+  return `${resolveAuthApiUpstreamUrl()}${normalizedPath}`;
 }

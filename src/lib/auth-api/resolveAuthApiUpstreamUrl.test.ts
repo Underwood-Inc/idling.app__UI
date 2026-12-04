@@ -3,6 +3,7 @@ import {
   IDLING_AUTH_API_DEFAULT_UPSTREAM,
   isIdlingSsoAuthEnabled,
   resolveAuthApiMeUrl,
+  resolveAuthApiNextauthBridgeUrl,
   resolveAuthApiPublicBaseUrl,
   resolveAuthApiUpstreamUrl,
 } from './resolveAuthApiUpstreamUrl';
@@ -55,5 +56,12 @@ describe('resolveAuthApiUpstreamUrl', () => {
   test('resolveAuthApiMeUrl falls back to AUTH_API_URL when NEXTAUTH_URL is unset', () => {
     process.env.AUTH_API_URL = 'https://auth.example.test';
     expect(resolveAuthApiMeUrl()).toBe('https://auth.example.test/auth/me');
+  });
+
+  test('resolveAuthApiNextauthBridgeUrl uses same-origin proxy when NEXTAUTH_URL is set', () => {
+    process.env.NEXTAUTH_URL = 'https://idling.app';
+    expect(resolveAuthApiNextauthBridgeUrl()).toBe(
+      'https://idling.app/api/auth-api/auth/session/nextauth-bridge'
+    );
   });
 });
