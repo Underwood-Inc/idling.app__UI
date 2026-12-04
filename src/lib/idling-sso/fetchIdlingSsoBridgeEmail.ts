@@ -1,4 +1,4 @@
-import { resolveAuthApiNextauthBridgeUrl } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
+import { resolveAuthApiNextauthBridgeServerUrl } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
 import type { IdlingAuthNextauthBridgeResponse } from './types';
 
 export interface FetchIdlingSsoBridgeEmailInput {
@@ -13,7 +13,7 @@ export async function fetchIdlingSsoBridgeEmail({
     return null;
   }
 
-  const response = await fetch(resolveAuthApiNextauthBridgeUrl(), {
+  const response = await fetch(resolveAuthApiNextauthBridgeServerUrl(), {
     method: 'GET',
     headers: {
       cookie: trimmed,

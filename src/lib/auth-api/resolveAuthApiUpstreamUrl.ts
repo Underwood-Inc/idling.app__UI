@@ -25,24 +25,24 @@ export function isIdlingSsoAuthEnabled(): boolean {
 }
 
 /**
- * Server `/auth/me` — prefer same-origin proxy (`NEXTAUTH_URL` + `/api/auth-api`) so
- * session checks match OTP (short.army pattern: never split proxy vs direct upstream).
+ * Server-side auth worker paths (NextAuth `authorize`, logout helpers).
+ * Always call `auth.idling.app` directly — forwarding the browser `Cookie` header.
+ * Do not loop through `NEXTAUTH_URL` + `/api/auth-api` (VPS hairpin / proxy failures).
  */
+export function resolveAuthApiMeServerUrl(): string {
+  return `${resolveAuthApiUpstreamUrl()}/auth/me`;
+}
+
+export function resolveAuthApiNextauthBridgeServerUrl(): string {
+  return `${resolveAuthApiUpstreamUrl()}/auth/session/nextauth-bridge`;
+}
+
+/** @deprecated Use {@link resolveAuthApiMeServerUrl} */
 export function resolveAuthApiMeUrl(): string {
-  return resolveAuthApiProxiedAuthPath('/auth/me');
+  return resolveAuthApiMeServerUrl();
 }
 
-/** Server-only: email for NextAuth bridge (not exposed on /auth/me). */
+/** @deprecated Use {@link resolveAuthApiNextauthBridgeServerUrl} */
 export function resolveAuthApiNextauthBridgeUrl(): string {
-  return resolveAuthApiProxiedAuthPath('/auth/session/nextauth-bridge');
-}
-
-function resolveAuthApiProxiedAuthPath(authPath: string): string {
-  const normalizedPath = authPath.startsWith('/') ? authPath : `/${authPath}`;
-  const proxyBase = resolveAuthApiPublicBaseUrl();
-  const siteOrigin = process.env.NEXTAUTH_URL?.trim();
-  if (siteOrigin && proxyBase.startsWith('/')) {
-    return `${siteOrigin.replace(/\/+$/, '')}${proxyBase}${normalizedPath}`;
-  }
-  return `${resolveAuthApiUpstreamUrl()}${normalizedPath}`;
+  return resolveAuthApiNextauthBridgeServerUrl();
 }
