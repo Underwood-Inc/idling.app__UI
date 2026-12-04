@@ -13,7 +13,7 @@ function normalizeEmail(email: string): string {
   return email.toLowerCase().trim();
 }
 
-async function findUserByIdlingAccount(
+export async function findLinkedIdlingSsoPostgresUser(
   pool: Pool,
   customerId: string
 ): Promise<IdlingSsoBridgeUser | null> {
@@ -98,7 +98,7 @@ export async function linkIdlingSsoPostgresUser({
 }: LinkIdlingSsoPostgresUserInput): Promise<IdlingSsoBridgeUser> {
   const emailNorm = normalizeEmail(email);
 
-  const byAccount = await findUserByIdlingAccount(pool, customerId);
+  const byAccount = await findLinkedIdlingSsoPostgresUser(pool, customerId);
   if (byAccount) {
     return byAccount;
   }

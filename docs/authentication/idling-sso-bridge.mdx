@@ -31,6 +31,7 @@ Refresh after OTP UI changes:
 | OTP UI on sign-in + radio account menu | **Done** — `ClientIdlingSsoSignIn` |
 | NextAuth Credentials `idling-sso` bridge | **Done** — cookie `/auth/me` + Postgres link by email |
 | Logout clears auth-api + NextAuth | **Done** — `logoutIdlingAuthSession` + `signOut` |
+| Cookie bootstrap (*.idling.app → NextAuth) | **Done** — `useIdlingSsoNextAuthBootstrap` |
 | Legacy Google/Twitch providers | Gated — `AUTH_USE_IDLING_SSO=false` |
 
 ## Environment
@@ -84,6 +85,20 @@ sequenceDiagram
   NA->>UI: next-auth session JWT
 ```
 
+## Cross-subdomain SSO (*.idling.app)
+
+Mods Hub, Flags Admin, and similar apps set `auth_token` with `Domain=.idling.app`. The browser sends that cookie on **idling.app** automatically, but NextAuth still needs a one-time `signIn('idling-sso')` to create the Postgres-linked session.
+
+On load, when `useSession()` is unauthenticated and SSO is enabled, `AuthClientSessionGuard` runs `useIdlingSsoNextAuthBootstrap`:
+
+1. `GET /api/auth-api/auth/me` with `credentials: include`
+2. If authenticated, `signIn('idling-sso', { customerId, email: '' })`
+3. NextAuth `authorize` validates `/auth/me`, resolves email via linked Postgres row or `GET /auth/session/nextauth-bridge` on **otp-auth-service**, then links the user
+
+**short.army** is a different registrable domain: `.idling.app` cookies are not sent there. Use OTP on short.army or the existing `bootstrapShortArmySessionFromIdling()` bridge (see Strixun `SHORT_ARMY_SSO_TRACE.md`).
+
+Deploy **otp-auth-service** when adding `/auth/session/nextauth-bridge` (server-side email for first idling.app visit after signing in only on another `*.idling.app` host).
+
 ## Ops checklist
 
 1. Confirm `ALLOWED_ORIGINS` on `otp-auth-service` includes `https://idling.app` and `https://www.idling.app` (merge **never replace** — see Strixun `OPERATOR_RUNBOOK.md` §12).
@@ -101,6 +116,7 @@ short.army broke when OTP used `/auth-api` but `checkAuth` still called `auth.id
 |-----------|----------|
 | `OtpLogin` (`apiUrl`) | `/api/auth-api` via `resolveAuthApiPublicBaseUrl()` |
 | NextAuth bridge `/auth/me` | `resolveAuthApiMeUrl()` → `NEXTAUTH_URL` + `/api/auth-api/auth/me` when configured |
+| NextAuth email bootstrap | `resolveAuthApiNextauthBridgeUrl()` → `/api/auth-api/auth/session/nextauth-bridge` |
 | Logout | `/api/auth-api/auth/logout` |
 
 Do **not** point browser OTP at `https://auth.idling.app` for the main site tab.
@@ -118,6 +134,7 @@ After `ALLOWED_ORIGINS` changes, redeploy **`deploy_otp_auth`** (default `pnpm r
 | OTP + NextAuth bridge UI | `src/app/components/auth-buttons/ClientIdlingSsoSignIn.tsx` |
 | Sign-in page | `src/app/auth/signin/` |
 | Radio account (SSO link) | `RadioPlayerAccountMenu.tsx` |
+| Cookie → NextAuth bootstrap | `src/lib/idling-sso/useIdlingSsoNextAuthBootstrap.ts` |
 | Credentials provider | `src/lib/idling-sso/idlingSsoCredentialsProvider.ts` |
 | Postgres link | `src/lib/idling-sso/linkIdlingSsoPostgresUser.ts` |
 | Proxy | `src/app/api/auth-api/[[...path]]/route.ts` |

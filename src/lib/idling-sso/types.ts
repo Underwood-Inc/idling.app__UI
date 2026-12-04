@@ -19,4 +19,9 @@ export interface IdlingSsoBridgeUser {
   providerAccountId: string;
 }
 
+export interface IdlingAuthNextauthBridgeResponse {
+  customerId: string;
+  email: string;
+}
+
 export const IDLING_SSO_PROVIDER_ID = 'idling-sso' as const;

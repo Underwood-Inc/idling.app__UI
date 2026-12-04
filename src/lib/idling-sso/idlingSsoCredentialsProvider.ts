@@ -5,7 +5,9 @@ import {
   displayNameFromIdlingAuthMe,
   fetchIdlingAuthMe,
 } from './fetchIdlingAuthMe';
+import { fetchIdlingSsoBridgeEmail } from './fetchIdlingSsoBridgeEmail';
 import {
+  findLinkedIdlingSsoPostgresUser,
   linkIdlingSsoPostgresUser,
   toAdapterUser,
 } from './linkIdlingSsoPostgresUser';
@@ -16,13 +18,43 @@ export interface CreateIdlingSsoCredentialsProviderInput {
   pool: Pool;
 }
 
+export interface ResolveIdlingSsoBridgeEmailInput {
+  pool: Pool;
+  cookieHeader: string | null | undefined;
+  customerId: string;
+  credentialEmail: string;
+}
+
+export async function resolveIdlingSsoBridgeEmail({
+  pool,
+  cookieHeader,
+  customerId,
+  credentialEmail,
+}: ResolveIdlingSsoBridgeEmailInput): Promise<string | null> {
+  if (credentialEmail) {
+    return credentialEmail;
+  }
+
+  const linked = await findLinkedIdlingSsoPostgresUser(pool, customerId);
+  if (linked?.email) {
+    return linked.email;
+  }
+
+  const bridge = await fetchIdlingSsoBridgeEmail({ cookieHeader });
+  if (!bridge || bridge.customerId !== customerId) {
+    return null;
+  }
+
+  return bridge.email;
+}
+
 function parseCredentials(
   raw: Partial<Record<string, unknown>> | undefined
 ): IdlingSsoCredentialsInput | null {
   const email = typeof raw?.email === 'string' ? raw.email.trim() : '';
   const customerId =
     typeof raw?.customerId === 'string' ? raw.customerId.trim() : '';
-  if (!email || !customerId) {
+  if (!customerId) {
     return null;
   }
   return { email, customerId };
@@ -55,10 +87,20 @@ export function createIdlingSsoCredentialsProvider({
         return null;
       }
 
+      const bridgeEmail = await resolveIdlingSsoBridgeEmail({
+        pool,
+        cookieHeader,
+        customerId: parsed.customerId,
+        credentialEmail: parsed.email,
+      });
+      if (!bridgeEmail) {
+        return null;
+      }
+
       const displayName = displayNameFromIdlingAuthMe(me);
       const bridge = await linkIdlingSsoPostgresUser({
         pool,
-        email: parsed.email,
+        email: bridgeEmail,
         customerId: parsed.customerId,
         displayName,
       });
