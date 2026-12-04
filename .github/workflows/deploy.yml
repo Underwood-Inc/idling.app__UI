@@ -15,13 +15,11 @@ jobs:
         env:
           CI: true
           NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN: ${{ secrets.NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN }}
-          AUTH_API_URL: ${{ secrets.AUTH_API_URL }}
-          NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASS }}
-          envs: CI,NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN,AUTH_API_URL,NEXTAUTH_URL
+          envs: CI,NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN
           script: |
             #!/usr/bin/env bash
             set -euo pipefail
@@ -56,21 +54,20 @@ jobs:
             # Required for non-TTY installs (pnpm modules dir purge prompt)
             export CI=true
             export NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN="${NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN:-}"
-            export AUTH_API_URL="${AUTH_API_URL:-https://auth.idling.app}"
-            export NEXTAUTH_URL="${NEXTAUTH_URL:-https://idling.app}"
 
-            merge_prod_env() {
+            # Idling SSO — public URLs only (no new GitHub secrets).
+            # Same defaults as .env.local.example and resolveAuthApiUpstreamUrl.ts.
+            ensure_prod_env_key() {
               local key="$1" value="$2"
               local file=".env.production.local"
               touch "$file"
               if grep -q "^${key}=" "$file"; then
-                sed -i "s|^${key}=.*|${key}=${value}|" "$file"
-              else
-                echo "${key}=${value}" >> "$file"
+                return 0
               fi
+              echo "${key}=${value}" >> "$file"
             }
-            merge_prod_env AUTH_API_URL "$AUTH_API_URL"
-            merge_prod_env NEXTAUTH_URL "$NEXTAUTH_URL"
+            ensure_prod_env_key AUTH_API_URL "https://auth.idling.app"
+            ensure_prod_env_key NEXTAUTH_URL "https://idling.app"
 
             pnpm install --frozen-lockfile
             pnpm build

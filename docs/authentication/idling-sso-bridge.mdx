@@ -90,7 +90,7 @@ sequenceDiagram
 2. Confirm `/api/auth-api/` is listed in `PUBLIC_API_ROUTES` (`src/lib/routes.ts`) so the app proxy is not blocked by NextAuth middleware before sign-in.
 3. Plan email-based linking for existing OAuth-only `users` rows (bridge links by email on first SSO sign-in).
 4. Sign-out clears **both** `auth_token` (via `/api/auth-api/auth/logout`) and NextAuth session cookies.
-5. **Deploy** (`.github/workflows/deploy.yml`) merges `AUTH_API_URL` + `NEXTAUTH_URL` into `.env.production.local` on the VPS and restarts pm2 with `--update-env`.
+5. **Deploy** (`.github/workflows/deploy.yml`) appends `AUTH_API_URL` / `NEXTAUTH_URL` to `.env.production.local` **only if missing** (hardcoded production URLs; no GitHub secrets). Restarts pm2 with `--update-env`. `NEXTAUTH_SECRET` and Postgres vars stay whatever you already have on the VPS.
 6. **Service worker** (`public/sw.js`) must bypass `/api/auth-api/*` (network-only), same idea as mods-hub — otherwise GET `/auth/me` can be served from cache and the NextAuth bridge fails after OTP.
 
 ## Same-origin rule (short.army lesson)
