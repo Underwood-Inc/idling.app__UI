@@ -1,7 +1,7 @@
 'use client';
 
 import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
-import { signIn, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import { useEffect, useRef } from 'react';
 import { bootstrapIdlingNextAuthFromOtpCookie } from './bootstrapIdlingNextAuthFromOtpCookie';
 
@@ -25,6 +25,6 @@ export function useIdlingSsoNextAuthBootstrap(): void {
     }
     bootstrapStartedRef.current = true;
 
-    void bootstrapIdlingNextAuthFromOtpCookie({ signIn });
+    void bootstrapIdlingNextAuthFromOtpCookie();
   }, [status]);
 }

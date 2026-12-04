@@ -1,9 +1,15 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { bootstrapIdlingNextAuthFromOtpCookie } from './bootstrapIdlingNextAuthFromOtpCookie';
+
+const signInMock = vi.fn();
+
+vi.mock('next-auth/react', () => ({
+  signIn: (...args: unknown[]) => signInMock(...args),
+}));
 
 describe('bootstrapIdlingNextAuthFromOtpCookie', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', vi.fn());
+    signInMock.mockReset();
   });
 
   afterEach(() => {
@@ -16,12 +22,16 @@ describe('bootstrapIdlingNextAuthFromOtpCookie', () => {
       json: async () => ({ customerId: 'cust-9' }),
     } as Response);
 
-    const signIn = vi.fn().mockResolvedValue({});
+    signInMock.mockResolvedValue({});
 
-    const ok = await bootstrapIdlingNextAuthFromOtpCookie({ signIn });
+    const { bootstrapIdlingNextAuthFromOtpCookie } = await import(
+      './bootstrapIdlingNextAuthFromOtpCookie'
+    );
+
+    const ok = await bootstrapIdlingNextAuthFromOtpCookie();
 
     expect(ok).toBe(true);
-    expect(signIn).toHaveBeenCalledWith('idling-sso', {
+    expect(signInMock).toHaveBeenCalledWith('idling-sso', {
       redirect: false,
       email: '',
       customerId: 'cust-9',
@@ -33,11 +43,13 @@ describe('bootstrapIdlingNextAuthFromOtpCookie', () => {
       ok: false,
     } as Response);
 
-    const signIn = vi.fn();
+    const { bootstrapIdlingNextAuthFromOtpCookie } = await import(
+      './bootstrapIdlingNextAuthFromOtpCookie'
+    );
 
-    const ok = await bootstrapIdlingNextAuthFromOtpCookie({ signIn });
+    const ok = await bootstrapIdlingNextAuthFromOtpCookie();
 
     expect(ok).toBe(false);
-    expect(signIn).not.toHaveBeenCalled();
+    expect(signInMock).not.toHaveBeenCalled();
   });
 });
