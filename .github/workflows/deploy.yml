@@ -15,11 +15,13 @@ jobs:
         env:
           CI: true
           NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN: ${{ secrets.NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN }}
+          AUTH_API_URL: ${{ secrets.AUTH_API_URL }}
+          NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASS }}
-          envs: CI,NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN
+          envs: CI,NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN,AUTH_API_URL,NEXTAUTH_URL
           script: |
             #!/usr/bin/env bash
             set -euo pipefail
@@ -54,6 +56,21 @@ jobs:
             # Required for non-TTY installs (pnpm modules dir purge prompt)
             export CI=true
             export NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN="${NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN:-}"
+            export AUTH_API_URL="${AUTH_API_URL:-https://auth.idling.app}"
+            export NEXTAUTH_URL="${NEXTAUTH_URL:-https://idling.app}"
+
+            merge_prod_env() {
+              local key="$1" value="$2"
+              local file=".env.production.local"
+              touch "$file"
+              if grep -q "^${key}=" "$file"; then
+                sed -i "s|^${key}=.*|${key}=${value}|" "$file"
+              else
+                echo "${key}=${value}" >> "$file"
+              fi
+            }
+            merge_prod_env AUTH_API_URL "$AUTH_API_URL"
+            merge_prod_env NEXTAUTH_URL "$NEXTAUTH_URL"
 
             pnpm install --frozen-lockfile
             pnpm build
@@ -63,5 +80,5 @@ jobs:
               exit 1
             fi
 
-            pm2 restart 0
+            pm2 restart 0 --update-env
             echo "Deploy completed successfully"

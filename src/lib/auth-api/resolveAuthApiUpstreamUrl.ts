@@ -23,3 +23,16 @@ export function resolveAuthApiPublicBaseUrl(): string {
 export function isIdlingSsoAuthEnabled(): boolean {
   return process.env.AUTH_USE_IDLING_SSO !== 'false';
 }
+
+/**
+ * Server `/auth/me` — prefer same-origin proxy (`NEXTAUTH_URL` + `/api/auth-api`) so
+ * session checks match OTP (short.army pattern: never split proxy vs direct upstream).
+ */
+export function resolveAuthApiMeUrl(): string {
+  const proxyBase = resolveAuthApiPublicBaseUrl();
+  const siteOrigin = process.env.NEXTAUTH_URL?.trim();
+  if (siteOrigin && proxyBase.startsWith('/')) {
+    return `${siteOrigin.replace(/\/+$/, '')}${proxyBase}/auth/me`;
+  }
+  return `${resolveAuthApiUpstreamUrl()}/auth/me`;
+}

@@ -2,12 +2,14 @@ import { afterEach, describe, expect, test } from 'vitest';
 import {
   IDLING_AUTH_API_DEFAULT_UPSTREAM,
   isIdlingSsoAuthEnabled,
+  resolveAuthApiMeUrl,
   resolveAuthApiPublicBaseUrl,
   resolveAuthApiUpstreamUrl,
 } from './resolveAuthApiUpstreamUrl';
 
 const ENV_KEYS = [
   'AUTH_API_URL',
+  'NEXTAUTH_URL',
   'NEXT_PUBLIC_AUTH_API_URL',
   'NEXT_PUBLIC_AUTH_API_PROXY_PATH',
   'AUTH_USE_IDLING_SSO',
@@ -41,5 +43,17 @@ describe('resolveAuthApiUpstreamUrl', () => {
     expect(isIdlingSsoAuthEnabled()).toBe(true);
     process.env.AUTH_USE_IDLING_SSO = 'false';
     expect(isIdlingSsoAuthEnabled()).toBe(false);
+  });
+
+  test('resolveAuthApiMeUrl uses same-origin proxy when NEXTAUTH_URL is set', () => {
+    process.env.NEXTAUTH_URL = 'https://idling.app';
+    expect(resolveAuthApiMeUrl()).toBe(
+      'https://idling.app/api/auth-api/auth/me'
+    );
+  });
+
+  test('resolveAuthApiMeUrl falls back to AUTH_API_URL when NEXTAUTH_URL is unset', () => {
+    process.env.AUTH_API_URL = 'https://auth.example.test';
+    expect(resolveAuthApiMeUrl()).toBe('https://auth.example.test/auth/me');
   });
 });

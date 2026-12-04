@@ -1,4 +1,4 @@
-import { resolveAuthApiUpstreamUrl } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
+import { resolveAuthApiMeUrl } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
 import type { IdlingAuthMeResponse } from './types';
 
 export interface FetchIdlingAuthMeInput {
@@ -18,8 +18,7 @@ export async function fetchIdlingAuthMe({
     return null;
   }
 
-  const upstream = resolveAuthApiUpstreamUrl();
-  const response = await fetch(`${upstream}/auth/me`, {
+  const response = await fetch(resolveAuthApiMeUrl(), {
     method: 'GET',
     headers: {
       cookie: trimmed,

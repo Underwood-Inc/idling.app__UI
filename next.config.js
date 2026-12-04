@@ -255,9 +255,60 @@ const nextConfig = {
           }
         ]
       },
-      // API routes with short cache (excluding og-image and live radio titles)
+      // Idling SSO auth-api proxy + NextAuth — never cache (Cloudflare s-maxage breaks OTP/cookies)
       {
-        source: '/api/((?!og-image|radio/now-playing).*)',
+        source: '/api/auth-api/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-store, no-cache, must-revalidate, private'
+          },
+          {
+            key: 'Pragma',
+            value: 'no-cache'
+          },
+          {
+            key: 'CDN-Cache-Control',
+            value: 'no-store'
+          },
+          {
+            key: 'Cloudflare-CDN-Cache-Control',
+            value: 'no-store'
+          },
+          {
+            key: 'X-App-Version',
+            value: version
+          }
+        ]
+      },
+      {
+        source: '/api/auth/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-store, no-cache, must-revalidate, private'
+          },
+          {
+            key: 'Pragma',
+            value: 'no-cache'
+          },
+          {
+            key: 'CDN-Cache-Control',
+            value: 'no-store'
+          },
+          {
+            key: 'Cloudflare-CDN-Cache-Control',
+            value: 'no-store'
+          },
+          {
+            key: 'X-App-Version',
+            value: version
+          }
+        ]
+      },
+      // API routes with short cache (excluding og-image, auth, and live radio titles)
+      {
+        source: '/api/((?!og-image|radio/now-playing|auth-api|auth/).*)',
         headers: [
           {
             key: 'Cache-Control',

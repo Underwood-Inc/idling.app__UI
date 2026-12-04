@@ -491,6 +491,7 @@ self.addEventListener('fetch', (event) => {
   // Auth, live radio, OCE health: never cache or serve stale offline copies
   if (
     event.request.url.includes('/api/auth/') ||
+    event.request.url.includes('/api/auth-api/') ||
     event.request.url.includes('/api/radio/now-playing') ||
     event.request.url.includes('/api/version')
   ) {
@@ -511,7 +512,11 @@ self.addEventListener('fetch', (event) => {
       // Check if we have a valid cached response
       if (cachedResponse && isCacheValid(cachedResponse, ttl)) {
         // For critical paths, also verify freshness with HEAD request
-        if (event.request.url.includes('/api/') && !event.request.url.includes('/api/auth/')) {
+        if (
+          event.request.url.includes('/api/') &&
+          !event.request.url.includes('/api/auth/') &&
+          !event.request.url.includes('/api/auth-api/')
+        ) {
           try {
             const headResponse = await fetch(event.request.url, { 
               method: 'HEAD',
