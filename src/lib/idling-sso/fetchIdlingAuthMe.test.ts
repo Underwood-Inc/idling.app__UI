@@ -22,20 +22,27 @@ test('when the browser has no auth_token cookie, /auth/me is not called', async 
 });
 
 test('when upstream /auth/me returns customerId, display name is resolved', async () => {
-  vi.stubEnv('AUTH_API_URL', 'https://auth.example.test');
+  vi.stubEnv('NEXTAUTH_URL', 'https://idling.app');
 
-  globalThis.fetch = vi.fn().mockResolvedValue({
+  const fetchMock = vi.fn().mockResolvedValue({
     ok: true,
     json: async () => ({
       customerId: 'cust-1',
       displayName: 'Riley',
     }),
   });
+  globalThis.fetch = fetchMock;
 
   const result = await fetchIdlingAuthMe({
     cookieHeader: 'auth_token=abc',
   });
 
+  expect(fetchMock).toHaveBeenCalledWith(
+    'https://idling.app/api/auth-api/auth/me',
+    expect.objectContaining({
+      headers: expect.objectContaining({ cookie: 'auth_token=abc' }),
+    })
+  );
   expect(result?.customerId).toBe('cust-1');
   expect(displayNameFromIdlingAuthMe(result!)).toBe('Riley');
 });

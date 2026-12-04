@@ -1,5 +1,8 @@
 import { proxyAuthApiRequest } from '@lib/auth-api/proxyAuthApiRequest';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 type AuthApiRouteContext = {
   params: Promise<{ path?: string[] }>;
 };

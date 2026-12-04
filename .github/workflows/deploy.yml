@@ -55,6 +55,20 @@ jobs:
             export CI=true
             export NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN="${NEXT_PUBLIC_WEB_INSTALL_ORIGIN_TRIAL_TOKEN:-}"
 
+            # Idling SSO — public URLs only (no new GitHub secrets).
+            # Same defaults as .env.local.example and resolveAuthApiUpstreamUrl.ts.
+            ensure_prod_env_key() {
+              local key="$1" value="$2"
+              local file=".env.production.local"
+              touch "$file"
+              if grep -q "^${key}=" "$file"; then
+                return 0
+              fi
+              echo "${key}=${value}" >> "$file"
+            }
+            ensure_prod_env_key AUTH_API_URL "https://auth.idling.app"
+            ensure_prod_env_key NEXTAUTH_URL "https://idling.app"
+
             pnpm install --frozen-lockfile
             pnpm build
 
@@ -63,5 +77,5 @@ jobs:
               exit 1
             fi
 
-            pm2 restart 0
+            pm2 restart 0 --update-env
             echo "Deploy completed successfully"

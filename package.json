@@ -1,6 +1,6 @@
 {
   "name": "idling.app",
-  "version": "0.573.0",
+  "version": "0.575.0",
   "private": true,
   "engines": {
     "node": ">=22.0.0",
