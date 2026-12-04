@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test } from 'vitest';
 import {
   IDLING_AUTH_API_DEFAULT_UPSTREAM,
   isIdlingSsoAuthEnabled,
-  resolveAuthApiMeUrl,
-  resolveAuthApiNextauthBridgeUrl,
+  resolveAuthApiMeServerUrl,
+  resolveAuthApiNextauthBridgeServerUrl,
   resolveAuthApiPublicBaseUrl,
   resolveAuthApiUpstreamUrl,
 } from './resolveAuthApiUpstreamUrl';
@@ -46,22 +46,22 @@ describe('resolveAuthApiUpstreamUrl', () => {
     expect(isIdlingSsoAuthEnabled()).toBe(false);
   });
 
-  test('resolveAuthApiMeUrl uses same-origin proxy when NEXTAUTH_URL is set', () => {
+  test('resolveAuthApiMeServerUrl hits auth worker directly even when NEXTAUTH_URL is set', () => {
     process.env.NEXTAUTH_URL = 'https://idling.app';
-    expect(resolveAuthApiMeUrl()).toBe(
-      'https://idling.app/api/auth-api/auth/me'
+    process.env.AUTH_API_URL = 'https://auth.example.test';
+    expect(resolveAuthApiMeServerUrl()).toBe('https://auth.example.test/auth/me');
+  });
+
+  test('resolveAuthApiMeServerUrl defaults to auth.idling.app', () => {
+    expect(resolveAuthApiMeServerUrl()).toBe(
+      `${IDLING_AUTH_API_DEFAULT_UPSTREAM}/auth/me`
     );
   });
 
-  test('resolveAuthApiMeUrl falls back to AUTH_API_URL when NEXTAUTH_URL is unset', () => {
+  test('resolveAuthApiNextauthBridgeServerUrl hits auth worker directly', () => {
     process.env.AUTH_API_URL = 'https://auth.example.test';
-    expect(resolveAuthApiMeUrl()).toBe('https://auth.example.test/auth/me');
-  });
-
-  test('resolveAuthApiNextauthBridgeUrl uses same-origin proxy when NEXTAUTH_URL is set', () => {
-    process.env.NEXTAUTH_URL = 'https://idling.app';
-    expect(resolveAuthApiNextauthBridgeUrl()).toBe(
-      'https://idling.app/api/auth-api/auth/session/nextauth-bridge'
+    expect(resolveAuthApiNextauthBridgeServerUrl()).toBe(
+      'https://auth.example.test/auth/session/nextauth-bridge'
     );
   });
 });

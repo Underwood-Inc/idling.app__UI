@@ -115,8 +115,9 @@ short.army broke when OTP used `/auth-api` but `checkAuth` still called `auth.id
 | Call site | Must use |
 |-----------|----------|
 | `OtpLogin` (`apiUrl`) | `/api/auth-api` via `resolveAuthApiPublicBaseUrl()` |
-| NextAuth bridge `/auth/me` | `resolveAuthApiMeUrl()` → `NEXTAUTH_URL` + `/api/auth-api/auth/me` when configured |
-| NextAuth email bootstrap | `resolveAuthApiNextauthBridgeUrl()` → `/api/auth-api/auth/session/nextauth-bridge` |
+| Browser session probe | `/api/auth-api/auth/me` (`fetchIdlingAuthMeFromBrowser`) |
+| NextAuth bridge `/auth/me` (server) | `resolveAuthApiMeServerUrl()` → `AUTH_API_URL` + `/auth/me` |
+| NextAuth email (server) | `resolveAuthApiNextauthBridgeServerUrl()` → auth worker `/auth/session/nextauth-bridge` |
 | Logout | `/api/auth-api/auth/logout` |
 
 Do **not** point browser OTP at `https://auth.idling.app` for the main site tab.

@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const signInMock = vi.fn();
+const getSessionMock = vi.fn().mockResolvedValue({});
 
 vi.mock('next-auth/react', () => ({
   signIn: (...args: unknown[]) => signInMock(...args),
+  getSession: () => getSessionMock(),
 }));
 
 describe('bootstrapIdlingNextAuthFromOtpCookie', () => {
