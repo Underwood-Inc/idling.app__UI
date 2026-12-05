@@ -1,7 +1,14 @@
 import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
+import {
+  emptyGatedNextAuthSession,
+  shouldAllowIdlingSsoNextAuthSession,
+  stripGatedNextAuthJwtToken,
+} from '@lib/idling-sso/applyIdlingSsoNextAuthGate';
+import { buildRequestCookieHeader } from '@lib/idling-sso/buildRequestCookieHeader';
 import { createIdlingSsoCredentialsProvider } from '@lib/idling-sso/idlingSsoCredentialsProvider';
 import { createLogger } from '@lib/logging';
 import NextAuth from 'next-auth';
+import { cookies } from 'next/headers';
 import { Pool } from 'pg';
 import { authConfig, buildLegacyOAuthProviders } from '../auth.config';
 import CustomPostgresAdapter from './adapter';
@@ -57,6 +64,16 @@ export const nextAuth = NextAuth({
           pagination_mode: token.pagination_mode as 'traditional' | 'infinite'
         };
       }
+
+      if (token?.databaseId) {
+        const cookieStore = await cookies();
+        const cookieHeader = buildRequestCookieHeader(cookieStore.getAll());
+        const allowed = await shouldAllowIdlingSsoNextAuthSession({ cookieHeader });
+        if (!allowed) {
+          return emptyGatedNextAuthSession();
+        }
+      }
+
       return session;
     },
     jwt: async ({ token, user, account }) => {
@@ -91,6 +108,15 @@ export const nextAuth = NextAuth({
           providerAccountId: account.providerAccountId
         });
         token.providerAccountId = account.providerAccountId;
+      }
+
+      if (token?.databaseId) {
+        const cookieStore = await cookies();
+        const cookieHeader = buildRequestCookieHeader(cookieStore.getAll());
+        const allowed = await shouldAllowIdlingSsoNextAuthSession({ cookieHeader });
+        if (!allowed) {
+          return stripGatedNextAuthJwtToken(token);
+        }
       }
 
       return token;

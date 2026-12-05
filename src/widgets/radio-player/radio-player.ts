@@ -27,6 +27,7 @@ import {
   saveBarVisualizerPreferences,
   SCOPE_SMOOTHING_RANGE,
 } from './barVisualizerPreferences';
+import { getRadioPersistenceBridge } from './radioPersistenceBridge';
 import { loadRadioPlayerVolume, saveRadioPlayerVolume } from './radioPlayerVolumePersistence';
 import {
   BAR_VISUALIZER_PRESET_DEFINITIONS,
@@ -215,8 +216,16 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   }
 
   const stationNames = Object.keys(stations);
-  const saved = localStorage.getItem(storageKey);
-  let activeName = saved && stations[saved] ? saved : stationNames[0];
+  const persistence = getRadioPersistenceBridge();
+  const savedRaw = localStorage.getItem(storageKey);
+  const saved = savedRaw && stations[savedRaw] ? savedRaw : null;
+  const resolvedStation =
+    persistence.resolveInitialStation(saved) ??
+    (saved && stations[saved] ? saved : null);
+  let activeName =
+    resolvedStation && stations[resolvedStation]
+      ? resolvedStation
+      : stationNames[0];
 
   let visualizerPrefs: BarVisualizerPreferences = loadBarVisualizerPreferences();
   let barCount = BAR_COUNT_BY_DENSITY[visualizerPrefs.density] ?? BAR_COUNT_BY_DENSITY.normal;
@@ -365,12 +374,19 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   let syncVolumeUi: (() => void) | null = null;
 
   const clampVolume = (level: number): number => Math.min(1, Math.max(0, level));
-  const initialVolume = loadRadioPlayerVolume();
+  const initialVolume = persistence.resolveInitialVolume(loadRadioPlayerVolume());
+  /** Avoid PATCHing account state while applying mount-time snapshot restore. */
+  let suppressAccountPlaybackPatch = true;
 
   const setVolumeLevel = (level: number): void => {
     const clamped = clampVolume(level);
     audio.volume = clamped;
-    saveRadioPlayerVolume(clamped);
+    if (getRadioPersistenceBridge().shouldPersistVolumeLocally()) {
+      saveRadioPlayerVolume(clamped);
+    }
+    if (!suppressAccountPlaybackPatch) {
+      getRadioPersistenceBridge().onVolumeChanged(clamped);
+    }
     syncVolumeUi?.();
   };
 
@@ -853,6 +869,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
         display: data.display ?? null,
       };
       syncNowPlayingUi();
+      getRadioPersistenceBridge().onNowPlayingChanged(nowPlaying);
     } catch {
       /* metadata is best-effort */
     }
@@ -1229,6 +1246,9 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     suppressStreamReconnect = true;
     activeName = name;
     localStorage.setItem(storageKey, name);
+    if (!suppressAccountPlaybackPatch) {
+      getRadioPersistenceBridge().onStationChanged(name);
+    }
     teardownStreamPlayback();
     spectrumNormalizer.reset();
     visualizerRuntime.reset();
@@ -1277,7 +1297,12 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     syncStationName();
   }
   loadStation(activeName, false);
+  const initialNowPlaying = persistence.resolveInitialNowPlaying();
+  if (initialNowPlaying) {
+    nowPlaying = { ...initialNowPlaying };
+  }
   syncNowPlayingUi();
+  suppressAccountPlaybackPatch = false;
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
   canvasParkingHost.replaceChildren(canvas);

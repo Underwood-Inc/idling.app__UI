@@ -5,7 +5,7 @@ import type {
   ProjectShowcaseProject,
 } from '../../app/components/project-showcase/projectShowcaseProjects';
 import { idlingProductI18nKey } from './idlingProductI18nKey';
-import { resolveCatalogFromLl } from './resolveEnCatalog';
+import { resolveCatalogFromLl, typesafeIndexedListToArray } from './resolveEnCatalog';
 
 export interface ShowcaseProjectCopy {
   title: string;
@@ -17,8 +17,28 @@ export interface ShowcaseProjectCopy {
 type ShowcaseCatalog = Record<string, ShowcaseProjectCopy>;
 
 function readEnglishShowcase(projectId: string): ShowcaseProjectCopy | undefined {
-  const catalog = enCatalog.catalog?.showcase as ShowcaseCatalog | undefined;
-  return catalog?.[idlingProductI18nKey(projectId)];
+  const catalog = enCatalog.catalog?.showcase as ShowcaseCatalog | Record<string, unknown> | undefined;
+  const raw = catalog?.[idlingProductI18nKey(projectId)];
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return undefined;
+  }
+  const row = raw as Record<string, unknown>;
+  if (
+    typeof row.title !== 'string' ||
+    typeof row.description !== 'string' ||
+    typeof row.type !== 'string' ||
+    (typeof row.features !== 'object' && !Array.isArray(row.features))
+  ) {
+    return undefined;
+  }
+  return {
+    title: row.title,
+    description: row.description,
+    type: row.type,
+    features: typesafeIndexedListToArray(
+      row.features as string[] | Record<string, string>
+    ),
+  };
 }
 
 export function withShowcaseCopy(

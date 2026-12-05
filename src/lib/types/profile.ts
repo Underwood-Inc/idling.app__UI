@@ -32,4 +32,5 @@ export interface UserProfileData {
     planets: boolean;
     aurora: boolean;
   };
+  radio_volume_sync_across_devices?: boolean;
 }

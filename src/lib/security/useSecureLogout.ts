@@ -7,62 +7,65 @@
  * in client components to avoid Edge Runtime compatibility issues.
  */
 
+import { beginIdlingSsoLogoutSuppression } from '@lib/idling-sso/idlingSsoBootstrapSuppression';
 import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { logoutIdlingAuthSession } from '@lib/idling-sso/logoutIdlingAuthSession';
+import { useCallback, useState } from 'react';
 import { performSecureLogout } from './secure-logout';
+
+export interface UseSecureLogoutState {
+  isLoggingOut: boolean;
+  secureLogout: (
+    options?: Parameters<typeof performSecureLogout>[0]
+  ) => Promise<Awaited<ReturnType<typeof performSecureLogout>>>;
+}
 
 /**
  * React Hook for Secure Logout
- *
- * Provides a hook that can be used in React components to perform secure logout
- * with comprehensive cache clearing and session invalidation.
- *
- * IMPORTANT: This function should only be used in client components due to next-auth/react dependency
  */
-export function useSecureLogout() {
-  // Check if we're in a browser environment
-  if (typeof window === 'undefined') {
-    return {
-      secureLogout: async () => {
+export function useSecureLogout(): UseSecureLogoutState {
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const secureLogout = useCallback(
+    async (options?: Parameters<typeof performSecureLogout>[0]) => {
+      if (typeof window === 'undefined') {
         throw new Error(
           'useSecureLogout can only be used in client components'
         );
       }
-    };
-  }
 
-  return {
-    secureLogout: async (
-      options?: Parameters<typeof performSecureLogout>[0]
-    ) => {
-      if (isIdlingSsoClientEnabled()) {
-        await logoutIdlingAuthSession();
-      }
+      setIsLoggingOut(true);
+      beginIdlingSsoLogoutSuppression();
 
-      // First perform the cache clearing
-      const result = await performSecureLogout(options);
-
-      // Then trigger NextAuth logout (dynamic import to avoid Edge Runtime issues)
       try {
-        const { signOut } = await import('next-auth/react');
+        if (isIdlingSsoClientEnabled()) {
+          await logoutIdlingAuthSession();
+        }
 
-        await signOut({
-          redirect: false, // We'll handle redirect after cache clearing
-          callbackUrl: '/'
-        });
-      } catch (error) {
-        console.warn(
-          'NextAuth signOut failed, proceeding with manual logout:',
-          error
-        );
-      }
+        try {
+          const { signOut } = await import('next-auth/react');
+          await signOut({
+            redirect: false,
+            callbackUrl: '/',
+          });
+        } catch (error) {
+          console.warn(
+            'NextAuth signOut failed, proceeding with manual logout:',
+            error
+          );
+        }
 
-      // Force a hard refresh to ensure clean state
-      setTimeout(() => {
+        const result = await performSecureLogout(options);
+
         window.location.replace('/');
-      }, 500);
+        return result;
+      } catch (error) {
+        setIsLoggingOut(false);
+        throw error;
+      }
+    },
+    []
+  );
 
-      return result;
-    }
-  };
+  return { isLoggingOut, secureLogout };
 }

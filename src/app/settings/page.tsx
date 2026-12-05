@@ -5,6 +5,7 @@ import {
   useProfileVisibility,
   useUserPreferences
 } from '@lib/context/UserPreferencesContext';
+import { useRadioVolumeSyncAcrossDevices } from '@lib/radio/useRadioVolumeSyncAcrossDevices';
 import { SiteIcon } from '@molecules/lucide/SiteIcon';
 import type { SiteIconId } from '@molecules/lucide/siteIconCatalog';
 import { useSession } from 'next-auth/react';
@@ -78,6 +79,13 @@ function SettingsPageContent() {
     backgroundAnimationLayersError,
     ambientAudioReactivityError
   } = useUserPreferences();
+  const {
+    enabled: radioVolumeSyncAcrossDevices,
+    setEnabled: setRadioVolumeSyncAcrossDevices,
+    canSync: canSyncRadioVolume,
+    isUpdating: isUpdatingRadioVolumeSync,
+    error: radioVolumeSyncError,
+  } = useRadioVolumeSyncAcrossDevices();
 
   const {
     visibility: profileVisibility,
@@ -407,6 +415,58 @@ function SettingsPageContent() {
                       <div className="settings-card__error">
                         {emojiPanelBehaviorError}
                       </div>
+                    )}
+                  </div>
+
+                  <div className="settings-card">
+                    <div className="settings-card__header">
+                      <h3 className="settings-card__title">
+                        {copy.behavior.radioVolumeSync.cardTitle}
+                      </h3>
+                      <p className="settings-card__summary">
+                        {!canSyncRadioVolume
+                          ? copy.account.localOnlyNote
+                          : radioVolumeSyncAcrossDevices
+                            ? copy.behavior.radioVolumeSync.acrossDevices.label
+                            : copy.behavior.radioVolumeSync.deviceLocal.label}
+                      </p>
+                    </div>
+                    <div className="settings-card__options">
+                      <button
+                        type="button"
+                        className={`settings-option ${!radioVolumeSyncAcrossDevices ? 'settings-option--active' : ''}`}
+                        disabled={!canSyncRadioVolume || isUpdatingRadioVolumeSync}
+                        onClick={() => void setRadioVolumeSyncAcrossDevices(false)}
+                        aria-pressed={!radioVolumeSyncAcrossDevices}
+                      >
+                        <div className="settings-option__text">
+                          <span className="settings-option__label">
+                            {copy.behavior.radioVolumeSync.deviceLocal.label}
+                          </span>
+                          <span className="settings-option__desc">
+                            {copy.behavior.radioVolumeSync.deviceLocal.description}
+                          </span>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        className={`settings-option ${radioVolumeSyncAcrossDevices ? 'settings-option--active' : ''}`}
+                        disabled={!canSyncRadioVolume || isUpdatingRadioVolumeSync}
+                        onClick={() => void setRadioVolumeSyncAcrossDevices(true)}
+                        aria-pressed={radioVolumeSyncAcrossDevices}
+                      >
+                        <div className="settings-option__text">
+                          <span className="settings-option__label">
+                            {copy.behavior.radioVolumeSync.acrossDevices.label}
+                          </span>
+                          <span className="settings-option__desc">
+                            {copy.behavior.radioVolumeSync.acrossDevices.description}
+                          </span>
+                        </div>
+                      </button>
+                    </div>
+                    {radioVolumeSyncError && (
+                      <div className="settings-card__error">{radioVolumeSyncError}</div>
                     )}
                   </div>
                 </div>

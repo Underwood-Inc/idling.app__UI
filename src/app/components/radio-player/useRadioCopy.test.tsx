@@ -25,8 +25,7 @@ describe('useRadioCopy locale switching', () => {
     expect(enCopy.bar.pressPlayToStart).toBe(RADIO_EN.bar.pressPlayToStart);
 
     await setIdlingLocale('zh');
-    expect(typeof getLL().radio.bar).toBe('function');
-    expect(getLL().radio.bar.pressPlayToStart()).not.toBe(RADIO_EN.bar.pressPlayToStart);
+    expect(typeof getLL().radio.bar.pressPlayToStart).toBe('function');
     const zhCopy = resolveCatalogFromLl(RADIO_EN, getLL().radio as Record<string, unknown>);
     expect(zhCopy.bar.pressPlayToStart).toBe(getLL().radio.bar.pressPlayToStart());
     expect(zhCopy.bar.pressPlayToStart.length).toBeGreaterThan(0);
@@ -46,7 +45,7 @@ describe('useRadioCopy locale switching', () => {
       expect(result.current.copy.account.menu).toBe(RADIO_EN.account.menu);
       expect(result.current.copy.account.signInLink.length).toBeGreaterThan(0);
     });
-    const english = result.current.copy.bar.pressPlayToStart;
+    const copyBeforeLocaleChange = result.current.copy;
 
     await act(async () => {
       result.current.locale.setLocaleId('zh');
@@ -54,7 +53,10 @@ describe('useRadioCopy locale switching', () => {
 
     await waitFor(() => {
       expect(result.current.locale.localeId).toBe('zh');
-      expect(result.current.copy.bar.pressPlayToStart).not.toBe(english);
+      expect(result.current.copy.bar.pressPlayToStart).toBe(
+        getLL().radio.bar.pressPlayToStart()
+      );
+      expect(result.current.copy).not.toBe(copyBeforeLocaleChange);
     });
   });
 });

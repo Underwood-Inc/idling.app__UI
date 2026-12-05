@@ -8,6 +8,7 @@ import '@strixun/otp-login/dist/react/otp-login.css';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { buildIdlingOtpLoginUiCopy } from '@lib/idling-sso/buildIdlingOtpLoginUiCopy';
+import { endIdlingSsoLogoutSuppression } from '@lib/idling-sso/idlingSsoBootstrapSuppression';
 import {
   resolveSignInAuthNavigation,
   type SignInAuthNavigationMode,
@@ -57,6 +58,8 @@ export function ClientIdlingSsoSignIn({
           setBridgeError(auth.signInPage.ssoBridgeFailed);
           return;
         }
+
+        endIdlingSsoLogoutSuppression();
 
         const navigation = resolveSignInAuthNavigation({
           mode: navigationMode,

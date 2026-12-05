@@ -34,6 +34,25 @@ import { idlingProductI18nKey } from '../../src/molecules/i18n/idlingProductI18n
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EN_PATH = path.join(ROOT, 'src/i18n/locales/en.json');
 
+/** typesafe-i18n expects lists as `{ "0": …, "1": … }`, not JSON arrays. */
+function normalizeTypesafeTupleArrays(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    const record: Record<string, unknown> = {};
+    for (let index = 0; index < value.length; index += 1) {
+      record[String(index)] = normalizeTypesafeTupleArrays(value[index]);
+    }
+    return record;
+  }
+  if (value !== null && typeof value === 'object') {
+    const record: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(value)) {
+      record[key] = normalizeTypesafeTupleArrays(child);
+    }
+    return record;
+  }
+  return value;
+}
+
 function slugHighlightKey(projectId: string, index: number, title: string): string {
   const fromTitle = title
     .toLowerCase()
@@ -235,5 +254,7 @@ const catalog = {
   radio: RADIO_EN,
 };
 
-fs.writeFileSync(EN_PATH, `${JSON.stringify(catalog, null, 2)}\n`);
+const normalizedCatalog = normalizeTypesafeTupleArrays(catalog);
+
+fs.writeFileSync(EN_PATH, `${JSON.stringify(normalizedCatalog, null, 2)}\n`);
 console.log(`Wrote ${EN_PATH}`);

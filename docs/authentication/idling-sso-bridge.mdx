@@ -32,6 +32,7 @@ Refresh after OTP UI changes:
 | NextAuth Credentials `idling-sso` bridge | **Done** — cookie `/auth/me` + Postgres link by email |
 | Logout clears auth-api + NextAuth | **Done** — `logoutIdlingAuthSession` + `signOut` |
 | Cookie bootstrap (*.idling.app → NextAuth) | **Done** — `useIdlingSsoNextAuthBootstrap` |
+| Remote logout sync (SSO cleared elsewhere) | **Done** — `useIdlingSsoNextAuthSessionReconcile` |
 | Legacy Google/Twitch providers | Gated — `AUTH_USE_IDLING_SSO=false` |
 
 ## Environment
@@ -95,6 +96,12 @@ On load, when `useSession()` is unauthenticated and SSO is enabled, `AuthClientS
 2. If authenticated, `signIn('idling-sso', { customerId, email: '' })`
 3. NextAuth `authorize` validates `/auth/me`, resolves email via linked Postgres row or `GET /auth/session/nextauth-bridge` on **otp-auth-service**, then links the user
 
+**Why reload used to stay signed in:** NextAuth keeps its own `next-auth` session JWT (up to 24h). A full page reload only called `/api/auth/session`, which trusted that JWT and **did not** re-check `auth_token` / `GET /auth/me`. Org logout elsewhere could clear SSO while idling.app still showed “signed in” until the NextAuth cookie expired.
+
+**Fix:** The NextAuth `session` callback runs `gateIdlingSsoNextAuthSession` on every session read (including reload): if `auth_token` is missing or `/auth/me` is 401, the session is returned **without** `user.id`, so the app treats you as logged out immediately.
+
+**Open tabs without reload:** `useIdlingSsoNextAuthSessionReconcile` still probes `/auth/me` on focus/visibility and calls client `signOut` to drop stale NextAuth cookies without requiring a hard refresh.
+
 **short.army** is a different registrable domain: `.idling.app` cookies are not sent there. Use OTP on short.army or the existing `bootstrapShortArmySessionFromIdling()` bridge (see Strixun `SHORT_ARMY_SSO_TRACE.md`).
 
 Deploy **otp-auth-service** when adding `/auth/session/nextauth-bridge` (server-side email for first idling.app visit after signing in only on another `*.idling.app` host).
@@ -104,9 +111,10 @@ Deploy **otp-auth-service** when adding `/auth/session/nextauth-bridge` (server-
 1. Confirm `ALLOWED_ORIGINS` on `otp-auth-service` includes `https://idling.app` and `https://www.idling.app` (merge **never replace** — see Strixun `OPERATOR_RUNBOOK.md` §12).
 2. Confirm `/api/auth-api/` is listed in `PUBLIC_API_ROUTES` (`src/lib/routes.ts`) so the app proxy is not blocked by NextAuth middleware before sign-in.
 3. Plan email-based linking for existing OAuth-only `users` rows (bridge links by email on first SSO sign-in).
-4. Sign-out clears **both** `auth_token` (via `/api/auth-api/auth/logout`) and NextAuth session cookies.
-5. **Deploy** (`.github/workflows/deploy.yml`) appends `AUTH_API_URL` / `NEXTAUTH_URL` to `.env.production.local` **only if missing** (hardcoded production URLs; no GitHub secrets). Restarts pm2 with `--update-env`. `NEXTAUTH_SECRET` and Postgres vars stay whatever you already have on the VPS.
-6. **Service worker** (`public/sw.js`) must bypass `/api/auth-api/*` (network-only), same idea as mods-hub — otherwise GET `/auth/me` can be served from cache and the NextAuth bridge fails after OTP.
+4. Sign-out clears **both** `auth_token` (via `/api/auth-api/auth/logout`, optional `/api/auth/idling-sso-logout` server assist) and NextAuth session cookies. The OTP→NextAuth bootstrap is suppressed during logout so a valid `auth_token` does not immediately re-create a NextAuth session on the same tab.
+5. **otp-auth-service** logout must redeploy after worker changes: clears cookies for `ALLOWED_ORIGINS` domains **and** the request `Origin` host; sets `Max-Age=0` + `Expires` on `auth_token` / `refresh_token`.
+6. **Deploy** (`.github/workflows/deploy.yml`) appends `AUTH_API_URL` / `NEXTAUTH_URL` to `.env.production.local` **only if missing** (hardcoded production URLs; no GitHub secrets). Restarts pm2 with `--update-env`. `NEXTAUTH_SECRET` and Postgres vars stay whatever you already have on the VPS.
+7. **Service worker** (`public/sw.js`) must bypass `/api/auth-api/*` (network-only), same idea as mods-hub — otherwise GET `/auth/me` can be served from cache and the NextAuth bridge fails after OTP.
 
 ## Same-origin rule (short.army lesson)
 

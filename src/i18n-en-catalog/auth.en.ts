@@ -7,6 +7,7 @@ export interface AuthEnSignInProviderLabelsCopy {
 export interface AuthEnSignInCopy {
   loginWithProviderPrefix: string;
   signOut: string;
+  signOutInProgress: string;
   providers: AuthEnSignInProviderLabelsCopy;
 }
 
@@ -78,9 +79,25 @@ export interface AuthEnCallbackCopy {
   };
 }
 
+export interface AuthEnUnlinkRevocationStepsCopy {
+  '0': string;
+  '1': string;
+  '2': string;
+  '3': string;
+  '4': string;
+}
+
+export const AUTH_UNLINK_REVOCATION_STEP_KEYS = [
+  '0',
+  '1',
+  '2',
+  '3',
+  '4',
+] as const;
+
 export interface AuthEnUnlinkRevocationProviderCopy {
   title: string;
-  steps: string[];
+  steps: AuthEnUnlinkRevocationStepsCopy;
   link: string | null;
 }
 
@@ -128,15 +145,29 @@ export interface AuthEnUnlinkFormCopy {
   redirecting: string;
 }
 
+export interface AuthEnUnlinkHowItWorksStepsCopy {
+  '0': string;
+  '1': string;
+  '2': string;
+  '3': string;
+}
+
+export interface AuthEnUnlinkImportantNotesCopy {
+  '0': string;
+  '1': string;
+  '2': string;
+  '3': string;
+}
+
 export interface AuthEnUnlinkCopy {
   title: string;
   subtitle: string;
   aboutTitle: string;
   aboutBody: string;
   howItWorksTitle: string;
-  howItWorksSteps: string[];
+  howItWorksSteps: AuthEnUnlinkHowItWorksStepsCopy;
   importantNotesTitle: string;
-  importantNotes: string[];
+  importantNotes: AuthEnUnlinkImportantNotesCopy;
   cancel: string;
   needHelp: string;
   form: AuthEnUnlinkFormCopy;
@@ -178,6 +209,7 @@ export const AUTH_EN = {
   signIn: {
     loginWithProviderPrefix: 'Login with',
     signOut: 'Sign Out',
+    signOutInProgress: 'Signing out…',
     providers: {
       google: 'Google',
       twitch: 'Twitch',
@@ -240,19 +272,19 @@ export const AUTH_EN = {
     aboutBody:
       "When you try to sign in with an OAuth provider (like Google or Twitch) that's already linked to another account, we need to resolve this conflict.",
     howItWorksTitle: 'How this works:',
-    howItWorksSteps: [
-      "We'll find the account that currently has this {provider} account linked",
-      "We'll unlink it from that account",
-      'You can then link it to your current account',
-      "This process is safe and won't delete any data",
-    ],
+    howItWorksSteps: {
+      '0': "We'll find the account that currently has this {provider} account linked",
+      '1': "We'll unlink it from that account",
+      '2': 'You can then link it to your current account',
+      '3': "This process is safe and won't delete any data",
+    },
     importantNotesTitle: 'Important Notes:',
-    importantNotes: [
-      'This will only unlink the OAuth provider, not delete any user accounts',
-      'Your account data and subscription state will be preserved',
-      "You'll need to sign in with the other account to complete the process",
-      "If you don't have access to the other account, contact support",
-    ],
+    importantNotes: {
+      '0': 'This will only unlink the OAuth provider, not delete any user accounts',
+      '1': 'Your account data and subscription state will be preserved',
+      '2': "You'll need to sign in with the other account to complete the process",
+      '3': "If you don't have access to the other account, contact support",
+    },
     cancel: 'Cancel',
     needHelp: 'Need Help?',
     form: {
@@ -308,35 +340,35 @@ export const AUTH_EN = {
     revocation: {
       google: {
         title: 'Revoke Google Access',
-        steps: [
-          'Go to your Google Account settings',
-          'Visit: https://myaccount.google.com/permissions',
-          'Find "Idling App" in the list of connected apps',
-          'Click on it and select "Remove Access"',
-          'Confirm the removal',
-        ],
+        steps: {
+          '0': 'Go to your Google Account settings',
+          '1': 'Visit: https://myaccount.google.com/permissions',
+          '2': 'Find "Idling App" in the list of connected apps',
+          '3': 'Click on it and select "Remove Access"',
+          '4': 'Confirm the removal',
+        },
         link: 'https://myaccount.google.com/permissions',
       },
       twitch: {
         title: 'Revoke Twitch Access',
-        steps: [
-          'Go to your Twitch Account settings',
-          'Visit: https://www.twitch.tv/settings/connections',
-          'Find "Idling App" in the list of connected apps',
-          'Click "Disconnect" next to it',
-          'Confirm the disconnection',
-        ],
+        steps: {
+          '0': 'Go to your Twitch Account settings',
+          '1': 'Visit: https://www.twitch.tv/settings/connections',
+          '2': 'Find "Idling App" in the list of connected apps',
+          '3': 'Click "Disconnect" next to it',
+          '4': 'Confirm the disconnection',
+        },
         link: 'https://www.twitch.tv/settings/connections',
       },
       default: {
         title: 'Revoke OAuth Access',
-        steps: [
-          'Go to your account settings for this provider',
-          'Find the list of connected applications',
-          'Look for "Idling App" or similar',
-          'Remove or revoke access for this app',
-          'Confirm the removal',
-        ],
+        steps: {
+          '0': 'Go to your account settings for this provider',
+          '1': 'Find the list of connected applications',
+          '2': 'Look for "Idling App" or similar',
+          '3': 'Remove or revoke access for this app',
+          '4': 'Confirm the removal',
+        },
         link: '',
       },
     },

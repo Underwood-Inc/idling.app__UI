@@ -65,6 +65,7 @@
     "signIn": {
       "loginWithProviderPrefix": "Login with",
       "signOut": "Sign Out",
+      "signOutInProgress": "Signing out…",
       "providers": {
         "google": "Google",
         "twitch": "Twitch",
@@ -121,19 +122,19 @@
       "aboutTitle": "About Account Linking Conflicts",
       "aboutBody": "When you try to sign in with an OAuth provider (like Google or Twitch) that's already linked to another account, we need to resolve this conflict.",
       "howItWorksTitle": "How this works:",
-      "howItWorksSteps": [
-        "We'll find the account that currently has this {provider} account linked",
-        "We'll unlink it from that account",
-        "You can then link it to your current account",
-        "This process is safe and won't delete any data"
-      ],
+      "howItWorksSteps": {
+        "0": "We'll find the account that currently has this {provider} account linked",
+        "1": "We'll unlink it from that account",
+        "2": "You can then link it to your current account",
+        "3": "This process is safe and won't delete any data"
+      },
       "importantNotesTitle": "Important Notes:",
-      "importantNotes": [
-        "This will only unlink the OAuth provider, not delete any user accounts",
-        "Your account data and subscription state will be preserved",
-        "You'll need to sign in with the other account to complete the process",
-        "If you don't have access to the other account, contact support"
-      ],
+      "importantNotes": {
+        "0": "This will only unlink the OAuth provider, not delete any user accounts",
+        "1": "Your account data and subscription state will be preserved",
+        "2": "You'll need to sign in with the other account to complete the process",
+        "3": "If you don't have access to the other account, contact support"
+      },
       "cancel": "Cancel",
       "needHelp": "Need Help?",
       "form": {
@@ -176,35 +177,35 @@
       "revocation": {
         "google": {
           "title": "Revoke Google Access",
-          "steps": [
-            "Go to your Google Account settings",
-            "Visit: https://myaccount.google.com/permissions",
-            "Find \"Idling App\" in the list of connected apps",
-            "Click on it and select \"Remove Access\"",
-            "Confirm the removal"
-          ],
+          "steps": {
+            "0": "Go to your Google Account settings",
+            "1": "Visit: https://myaccount.google.com/permissions",
+            "2": "Find \"Idling App\" in the list of connected apps",
+            "3": "Click on it and select \"Remove Access\"",
+            "4": "Confirm the removal"
+          },
           "link": "https://myaccount.google.com/permissions"
         },
         "twitch": {
           "title": "Revoke Twitch Access",
-          "steps": [
-            "Go to your Twitch Account settings",
-            "Visit: https://www.twitch.tv/settings/connections",
-            "Find \"Idling App\" in the list of connected apps",
-            "Click \"Disconnect\" next to it",
-            "Confirm the disconnection"
-          ],
+          "steps": {
+            "0": "Go to your Twitch Account settings",
+            "1": "Visit: https://www.twitch.tv/settings/connections",
+            "2": "Find \"Idling App\" in the list of connected apps",
+            "3": "Click \"Disconnect\" next to it",
+            "4": "Confirm the disconnection"
+          },
           "link": "https://www.twitch.tv/settings/connections"
         },
         "default": {
           "title": "Revoke OAuth Access",
-          "steps": [
-            "Go to your account settings for this provider",
-            "Find the list of connected applications",
-            "Look for \"Idling App\" or similar",
-            "Remove or revoke access for this app",
-            "Confirm the removal"
-          ],
+          "steps": {
+            "0": "Go to your account settings for this provider",
+            "1": "Find the list of connected applications",
+            "2": "Look for \"Idling App\" or similar",
+            "3": "Remove or revoke access for this app",
+            "4": "Confirm the removal"
+          },
           "link": ""
         }
       }
@@ -228,12 +229,12 @@
       "defaultTitle": "Idling.app",
       "titleTemplate": "%s | Idling.app",
       "description": "Your digital playground for creativity and expression",
-      "keywords": [
-        "creativity",
-        "expression",
-        "digital",
-        "playground"
-      ],
+      "keywords": {
+        "0": "creativity",
+        "1": "expression",
+        "2": "digital",
+        "3": "playground"
+      },
       "authorName": "Idling.app Team",
       "creator": "Idling.app",
       "publisher": "Idling.app",
@@ -326,12 +327,12 @@
       "userNotFoundAria": "User not found",
       "title": "User Not Found",
       "message": "Sorry, we couldn't find the user profile you're looking for. This could happen if:",
-      "reasons": [
-        "The username doesn't exist",
-        "The user has deleted their account",
-        "The profile URL is incorrect",
-        "The user's profile is set to private"
-      ],
+      "reasons": {
+        "0": "The username doesn't exist",
+        "1": "The user has deleted their account",
+        "2": "The profile URL is incorrect",
+        "3": "The user's profile is set to private"
+      },
       "goHome": "Go Home",
       "searchTitle": "Search for Users",
       "searchDescription": "Try searching for the user you're looking for:",
@@ -553,222 +554,222 @@
         "title": "Overlane",
         "description": "Telemetry console, searchable drive archive, dashboard charts, and stream overlays for ETS2 and ATS. Hybrid hot/cold local storage scales to millions of observations; one Windows app beside the game — OBS browser sources, session journal, no cloud account.",
         "type": "Windows Desktop App",
-        "features": [
-          "Live telemetry console",
-          "Archive search & inspector",
-          "Dashboard charts & rollups",
-          "Hot/cold local storage",
-          "OBS-ready overlay panels"
-        ]
+        "features": {
+          "0": "Live telemetry console",
+          "1": "Archive search & inspector",
+          "2": "Dashboard charts & rollups",
+          "3": "Hot/cold local storage",
+          "4": "OBS-ready overlay panels"
+        }
       },
       "mappy": {
         "title": "mappy",
         "description": "Offline-first interactive map platform for open-world games, homebrew campaigns, and custom realms. Marker corpus, progress tracking, unified search, measure tools, and authoring — static files only, no application backend.",
         "type": "Desktop app",
-        "features": [
-          "Offline-First Maps",
-          "Marker Maker & Tile Studio",
-          "Official Map Packs",
-          "No Login Required"
-        ]
+        "features": {
+          "0": "Offline-First Maps",
+          "1": "Marker Maker & Tile Studio",
+          "2": "Official Map Packs",
+          "3": "No Login Required"
+        }
       },
       "compressy": {
         "title": "Compressy",
         "description": "Infinite block compression for Minecraft 26.2+ as a Paper plugin. Compress 9 blocks into 1, up to 32 tiers, with fancy tooltips and roman numerals. Legacy Fabric builds remain on Modrinth.",
         "type": "Paper Plugin · Legacy Fabric",
-        "features": [
-          "Infinite Compression",
-          "Works with ALL Blocks",
-          "Up to 32 Tiers",
-          "Automation Friendly"
-        ]
+        "features": {
+          "0": "Infinite Compression",
+          "1": "Works with ALL Blocks",
+          "2": "Up to 32 Tiers",
+          "3": "Automation Friendly"
+        }
       },
       "offerings": {
         "title": "Offerings",
         "description": "Premium daily kit lottery for Paper/Spigot — weighted tiers, loot tables, streaks, milestones, achievements, and full in-game admin. Powers daily rewards on Shirecraft.",
         "type": "Paper Plugin (BuiltByBit)",
-        "features": [
-          "Weighted Daily Lottery",
-          "Streaks & Achievements",
-          "In-Game Admin Hub",
-          "LuckPerms Integration"
-        ]
+        "features": {
+          "0": "Weighted Daily Lottery",
+          "1": "Streaks & Achievements",
+          "2": "In-Game Admin Hub",
+          "3": "LuckPerms Integration"
+        }
       },
       "rituals": {
         "title": "Rituals",
         "description": "Mystical Minecraft datapack with ritual magic, totems, and fire sacrifice system. 8 unique rituals, 6 totem tiers, custom textures and animations.",
         "type": "Datapack",
-        "features": [
-          "8 Unique Rituals",
-          "6 Totem Tiers",
-          "Fire Sacrifice System",
-          "Custom Textures & Animations"
-        ]
+        "features": {
+          "0": "8 Unique Rituals",
+          "1": "6 Totem Tiers",
+          "2": "Fire Sacrifice System",
+          "3": "Custom Textures & Animations"
+        }
       },
       "trials_of_the_wild": {
         "title": "Trials of the Wild",
         "description": "Hardcore survival modpack with ~250 exploration, magic, combat, and world-overhaul mods. Includes Rituals for totem magic and Compressy for massive block storage.",
         "type": "Modpack",
-        "features": [
-          "Performance Optimized",
-          "Quality of Life",
-          "New Content & Mechanics",
-          "Regular Updates"
-        ]
+        "features": {
+          "0": "Performance Optimized",
+          "1": "Quality of Life",
+          "2": "New Content & Mechanics",
+          "3": "Regular Updates"
+        }
       },
       "alloys": {
         "title": "Alloys",
         "description": "Ten fantasy metals for Minecraft 26.2+ — bonus ore drops, full toolsets and armor, additive to vanilla. Datapack, companion resource pack, and optional Paper plugin.",
         "type": "Datapack + Resource Pack",
-        "features": [
-          "10 Fantasy Metals",
-          "Additive to Vanilla",
-          "Full Toolsets & Armor",
-          "Optional Paper Plugin"
-        ]
+        "features": {
+          "0": "10 Fantasy Metals",
+          "1": "Additive to Vanilla",
+          "2": "Full Toolsets & Armor",
+          "3": "Optional Paper Plugin"
+        }
       },
       "tally": {
         "title": "Tally",
         "description": "Survival completion advancement pack with 10,255 pages across six tabs, hold tiers, XP and item rewards, and live policy toggles for server owners.",
         "type": "Datapack",
-        "features": [
-          "10,255 Advancement Pages",
-          "Six Completion Tabs",
-          "Live Reward Policy",
-          "Tally Keeper Voice"
-        ]
+        "features": {
+          "0": "10,255 Advancement Pages",
+          "1": "Six Completion Tabs",
+          "2": "Live Reward Policy",
+          "3": "Tally Keeper Voice"
+        }
       },
       "shirecraft": {
         "title": "Shirecraft",
         "description": "Whitelist Paper 26.2 survival server with custom plugins, datapacks, and resource packs. Lands, offerings, Tally, Compressy, and community-driven towns.",
         "type": "Minecraft Server",
-        "features": [
-          "Whitelist Survival",
-          "Lands & Nations",
-          "Custom Plugins",
-          "mc.idling.app:25567"
-        ]
+        "features": {
+          "0": "Whitelist Survival",
+          "1": "Lands & Nations",
+          "2": "Custom Plugins",
+          "3": "mc.idling.app:25567"
+        }
       },
       "obs_animation_suite": {
         "title": "OBS Animation Suite",
         "description": "Frontend control panel for OBS with 60 FPS animated source transitions, text cycling, and WebSocket control. Built with Svelte 5. Powers streamkit.idling.app.",
         "type": "Frontend App (Svelte)",
-        "features": [
-          "60 FPS Animations",
-          "WebSocket Control",
-          "Zero Dependencies",
-          "Progressive Web App"
-        ]
+        "features": {
+          "0": "60 FPS Animations",
+          "1": "WebSocket Control",
+          "2": "Zero Dependencies",
+          "3": "Progressive Web App"
+        }
       },
       "mods_hub": {
         "title": "Mods Hub",
         "description": "Full-stack mod hosting platform with React 19 frontend and Mods API backend. Semantic versioning, advanced search, R2 cloud storage, and client-side encryption.",
         "type": "Full-Stack App (React + API)",
-        "features": [
-          "Semantic Versioning",
-          "Advanced Search",
-          "Cloud Storage",
-          "Direct Downloads"
-        ]
+        "features": {
+          "0": "Semantic Versioning",
+          "1": "Advanced Search",
+          "2": "Cloud Storage",
+          "3": "Direct Downloads"
+        }
       },
       "auth_service": {
         "title": "Auth Service",
         "description": "Backend API for multi-tenant passwordless authentication. Email OTP, JWT tokens, OpenAPI 3.1.0 spec. Single sign-on across *.idling.app domains. Cloudflare Worker.",
         "type": "Backend API (Cloudflare)",
-        "features": [
-          "Passwordless OTP",
-          "Multi-tenant",
-          "OpenAPI Spec",
-          "Zero-trust Security"
-        ]
+        "features": {
+          "0": "Passwordless OTP",
+          "1": "Multi-tenant",
+          "2": "OpenAPI Spec",
+          "3": "Zero-trust Security"
+        }
       },
       "card_generator": {
         "title": "Mystical Card Generator",
         "description": "Frontend app for creating stunning social media cards. AI-powered layouts, custom avatars, mystical themes. Wizard and advanced modes. Built with React 19.",
         "type": "Frontend App (React)",
-        "features": [
-          "AI-Powered Layouts",
-          "Custom Avatars",
-          "Wizard & Advanced Modes",
-          "Quota Management"
-        ]
+        "features": {
+          "0": "AI-Powered Layouts",
+          "1": "Custom Avatars",
+          "2": "Wizard & Advanced Modes",
+          "3": "Quota Management"
+        }
       },
       "svg_converter": {
         "title": "SVG to PNG Converter",
         "description": "Frontend app for high-quality SVG to PNG conversion. Custom sizing, batch processing, background customization. Security-validated. Built with React 19.",
         "type": "Frontend App (React)",
-        "features": [
-          "High-Quality Output",
-          "Batch Processing",
-          "Custom Sizing",
-          "Security Validated"
-        ]
+        "features": {
+          "0": "High-Quality Output",
+          "1": "Batch Processing",
+          "2": "Custom Sizing",
+          "3": "Security Validated"
+        }
       },
       "url_shortener": {
         "title": "URL Shortener",
         "description": "Full-stack URL shortener with React frontend and Cloudflare Worker backend. Click analytics, geographic tracking, custom codes, automatic expiration.",
         "type": "Full-Stack App (React + Cloudflare)",
-        "features": [
-          "Custom URL Codes",
-          "Click Analytics",
-          "Geographic Tracking",
-          "Auto Expiration"
-        ]
+        "features": {
+          "0": "Custom URL Codes",
+          "1": "Click Analytics",
+          "2": "Geographic Tracking",
+          "3": "Auto Expiration"
+        }
       },
       "access_hub": {
         "title": "Access Hub",
         "description": "Backend API for centralized RBAC. Granular permissions, complete audit trails, quota management, auto-provisioning. Service-agnostic. Cloudflare Worker.",
         "type": "Backend API (Cloudflare)",
-        "features": [
-          "RBAC System",
-          "Audit Trails",
-          "Quota Management",
-          "Auto-Provisioning"
-        ]
+        "features": {
+          "0": "RBAC System",
+          "1": "Audit Trails",
+          "2": "Quota Management",
+          "3": "Auto-Provisioning"
+        }
       },
       "shared_components": {
         "title": "Shared Component Library",
         "description": "Universal component library with React and Svelte variants. Includes Tooltip, DataTable, CodeBlock, MultiFileViewer, StatusFlair, and more. Storybook documentation.",
         "type": "Universal Package (NPM)",
-        "features": [
-          "React & Svelte",
-          "Storybook Docs",
-          "15+ Components",
-          "TypeScript Support"
-        ]
+        "features": {
+          "0": "React & Svelte",
+          "1": "Storybook Docs",
+          "2": "15+ Components",
+          "3": "TypeScript Support"
+        }
       },
       "api_framework": {
         "title": "API Framework",
         "description": "Universal package for enterprise-grade API framework. Works in Cloudflare Workers and browsers. Type-safe clients, request deduplication, circuit breaker, E2E encryption. NPM package.",
         "type": "Universal Package (NPM)",
-        "features": [
-          "Type-Safe Clients",
-          "Request Deduplication",
-          "Circuit Breaker",
-          "E2E Encryption"
-        ]
+        "features": {
+          "0": "Type-Safe Clients",
+          "1": "Request Deduplication",
+          "2": "Circuit Breaker",
+          "3": "E2E Encryption"
+        }
       },
       "streamkit_api": {
         "title": "Streamkit API",
         "description": "Backend API for OBS Animation Suite. Scene activity tracking, layout sync, config storage via KV. Powers streamkit.idling.app backend. Cloudflare Worker.",
         "type": "Backend API (Cloudflare)",
-        "features": [
-          "Scene Activity Tracking",
-          "Config Sync",
-          "KV Storage",
-          "Real-time Updates"
-        ]
+        "features": {
+          "0": "Scene Activity Tracking",
+          "1": "Config Sync",
+          "2": "KV Storage",
+          "3": "Real-time Updates"
+        }
       },
       "search_query_parser": {
         "title": "Search Query Parser",
         "description": "Universal package for advanced search query parsing. Human-friendly syntax: quoted phrases, AND/OR logic, wildcard matching. React and Svelte components. NPM package.",
         "type": "Universal Package (NPM)",
-        "features": [
-          "Human-Friendly Syntax",
-          "AND/OR Logic",
-          "Wildcard Support",
-          "React & Svelte"
-        ]
+        "features": {
+          "0": "Human-Friendly Syntax",
+          "1": "AND/OR Logic",
+          "2": "Wildcard Support",
+          "3": "React & Svelte"
+        }
       }
     }
   },
@@ -802,131 +803,131 @@
         "name": "Stream Suite",
         "tagline": "Professional OBS Studio Control Panel",
         "description": "Transform your streaming workflow with animated source visibility, buttery-smooth source swapping, and instant layout presets. Control everything from a beautiful web interface with real-time WebSocket communication. Built as a Progressive Web App with Svelte 5 for native-like performance.",
-        "keyFeatures": [
-          "Animated source transitions with 4 effect types (fade, slide, zoom, pop)",
-          "Smart source swapping with 7 styles and position memory",
-          "One-click layout presets for instant scene reconfiguration",
-          "Text cycler with typewriter, glitch, and scramble effects",
-          "Web-based control panel with real-time WebSocket communication"
-        ],
-        "highlights": [
-          {
+        "keyFeatures": {
+          "0": "Animated source transitions with 4 effect types (fade, slide, zoom, pop)",
+          "1": "Smart source swapping with 7 styles and position memory",
+          "2": "One-click layout presets for instant scene reconfiguration",
+          "3": "Text cycler with typewriter, glitch, and scramble effects",
+          "4": "Web-based control panel with real-time WebSocket communication"
+        },
+        "highlights": {
+          "0": {
             "label": "Performance",
             "value": "60 FPS"
           },
-          {
+          "1": {
             "label": "Latency",
             "value": "<50ms"
           },
-          {
+          "2": {
             "label": "Animations",
             "value": "17+"
           }
-        ]
+        }
       },
       "mods_hub": {
         "name": "Mods Hub",
         "tagline": "Modern Mod Hosting Platform",
         "description": "The future of mod distribution with CurseForge-grade features but open-source. Full semantic versioning, advanced search with human-friendly syntax, and R2 cloud storage with optional encryption. Beautiful gold-themed UI that makes mod management a pleasure, not a chore.",
-        "keyFeatures": [
-          "Full CRUD operations with drag-and-drop uploads",
-          "Semantic versioning with automated changelogs",
-          "Advanced search: \"category:tools tag:optimization updated:>7d\"",
-          "Direct download links that work everywhere",
-          "R2 cloud storage with optional client-side encryption"
-        ],
-        "highlights": [
-          {
+        "keyFeatures": {
+          "0": "Full CRUD operations with drag-and-drop uploads",
+          "1": "Semantic versioning with automated changelogs",
+          "2": "Advanced search: \"category:tools tag:optimization updated:>7d\"",
+          "3": "Direct download links that work everywhere",
+          "4": "R2 cloud storage with optional client-side encryption"
+        },
+        "highlights": {
+          "0": {
             "label": "Upload Speed",
             "value": "Instant"
           },
-          {
+          "1": {
             "label": "Search",
             "value": "Real-time"
           },
-          {
+          "2": {
             "label": "Storage",
             "value": "Unlimited"
           }
-        ]
+        }
       },
       "auth_service": {
         "name": "Auth Service",
         "tagline": "Multi-Tenant OTP Authentication",
         "description": "Passwordless authentication done right. Email-based OTP with JWT tokens, multi-tenant API keys, and a developer dashboard that makes integration trivial. OpenAPI 3.1.0 spec with Swagger UI means you can start coding in minutes. Single sign-on across all *.idling.app domains - login once, authenticated everywhere.",
-        "keyFeatures": [
-          "Passwordless OTP via email - no password storage risks",
-          "JWT tokens with HttpOnly cookies for maximum security",
-          "Multi-tenant API key system with granular permissions",
-          "Real-time analytics dashboard built with Svelte 5",
-          "Complete OpenAPI 3.1.0 spec with interactive Swagger UI"
-        ],
-        "highlights": [
-          {
+        "keyFeatures": {
+          "0": "Passwordless OTP via email - no password storage risks",
+          "1": "JWT tokens with HttpOnly cookies for maximum security",
+          "2": "Multi-tenant API key system with granular permissions",
+          "3": "Real-time analytics dashboard built with Svelte 5",
+          "4": "Complete OpenAPI 3.1.0 spec with interactive Swagger UI"
+        },
+        "highlights": {
+          "0": {
             "label": "Security",
             "value": "Zero-trust"
           },
-          {
+          "1": {
             "label": "Setup Time",
             "value": "<5 min"
           },
-          {
+          "2": {
             "label": "Uptime",
             "value": "99.9%"
           }
-        ]
+        }
       },
       "url_shortener": {
         "name": "URL Shortener",
         "tagline": "Short Links with Analytics",
         "description": "Lightning-fast URL shortening powered by Cloudflare Workers. Create custom branded short links, track every click with geographic data and referrer info, and manage everything from a clean web interface. Automatic expiration keeps your links fresh, and the analytics tell you exactly what's working.",
-        "keyFeatures": [
-          "Custom URL codes for memorable, brand-friendly links",
-          "Real-time click analytics with geographic tracking",
-          "Automatic expiration and cleanup for temporary links",
-          "Standalone web interface with SSO integration",
-          "Direct API access for automation and integrations"
-        ],
-        "highlights": [
-          {
+        "keyFeatures": {
+          "0": "Custom URL codes for memorable, brand-friendly links",
+          "1": "Real-time click analytics with geographic tracking",
+          "2": "Automatic expiration and cleanup for temporary links",
+          "3": "Standalone web interface with SSO integration",
+          "4": "Direct API access for automation and integrations"
+        },
+        "highlights": {
+          "0": {
             "label": "Speed",
             "value": "<10ms"
           },
-          {
+          "1": {
             "label": "Analytics",
             "value": "Real-time"
           },
-          {
+          "2": {
             "label": "Uptime",
             "value": "99.99%"
           }
-        ]
+        }
       },
       "access_hub": {
         "name": "Access Hub",
         "tagline": "Access Control Dashboard",
         "description": "Centralized access control for all your services. Role-based permissions with granular control, complete audit trails for compliance, and quota management to prevent abuse. Service-agnostic design means it works with everything in the suite - one system to rule them all.",
-        "keyFeatures": [
-          "Role-based access control (RBAC) with custom roles",
-          "Granular permissions down to individual endpoints",
-          "Complete audit trail for compliance and security",
-          "Quota management per user or role",
-          "Auto-provisioning for seamless user onboarding"
-        ],
-        "highlights": [
-          {
+        "keyFeatures": {
+          "0": "Role-based access control (RBAC) with custom roles",
+          "1": "Granular permissions down to individual endpoints",
+          "2": "Complete audit trail for compliance and security",
+          "3": "Quota management per user or role",
+          "4": "Auto-provisioning for seamless user onboarding"
+        },
+        "highlights": {
+          "0": {
             "label": "Roles",
             "value": "Unlimited"
           },
-          {
+          "1": {
             "label": "Audit",
             "value": "Complete"
           },
-          {
+          "2": {
             "label": "Setup",
             "value": "Instant"
           }
-        ]
+        }
       }
     },
     "details": {
@@ -944,32 +945,32 @@
         },
         "keyFeatures": {
           "title": "Key Features",
-          "features": [
-            {
+          "features": {
+            "0": {
               "title": "Source Animations",
               "description": "Animate source visibility with fade, slide, zoom, and pop effects. 60 FPS performance with sub-50ms latency via WebSocket. No OBS lag - all animations are buttery smooth."
             },
-            {
+            "1": {
               "title": "Source Swaps",
               "description": "Animated position and size transitions between sources. 7 different animation styles with position memory for perfect swaps every time."
             },
-            {
+            "2": {
               "title": "Layout Presets",
               "description": "Save and apply entire scene layouts with multi-source animation support. Switch between streaming, recording, and custom setups instantly."
             },
-            {
+            "3": {
               "title": "Text Cycler",
               "description": "Dynamic text effects with transitions including fade, slide, typewriter, glitch, wave, and scramble. Perfect for alerts and overlays."
             },
-            {
+            "4": {
               "title": "Progressive Web App",
               "description": "Install as a PWA for offline access and native app experience. Multi-layer storage system (IndexedDB + localStorage + Recovery)."
             },
-            {
+            "5": {
               "title": "Unified Control Panel",
               "description": "One web-based dock to control everything. Real-time WebSocket communication with OBS Studio for instant updates."
             }
-          ]
+          }
         },
         "builtWith": {
           "title": "Built With"
@@ -993,53 +994,53 @@
         },
         "keyFeatures": {
           "title": "Key Features",
-          "features": [
-            {
+          "features": {
+            "0": {
               "title": "Mod Upload & Management",
               "description": "Upload, update, and manage your mods with drag-and-drop interface. Full CRUD operations with intuitive UI."
             },
-            {
+            "1": {
               "title": "Semantic Versioning",
               "description": "Full version control with semantic versioning support. Track changes, publish updates, and maintain changelogs."
             },
-            {
+            "2": {
               "title": "Advanced Search",
               "description": "Powerful search with @strixun/search-query-parser supporting categories, tags, quoted phrases, AND/OR logic, and wildcard prefix matching."
             },
-            {
+            "3": {
               "title": "Direct Download Links",
               "description": "Share direct download links in any application. No redirects, no waiting - instant downloads for users."
             },
-            {
+            "4": {
               "title": "Beautiful Gold UI",
               "description": "Stunning gold-themed responsive interface built with styled-components. Modern, accessible, and a pleasure to use."
             },
-            {
+            "5": {
               "title": "R2 Cloud Storage with Encryption",
               "description": "Cloudflare R2 storage with optional client-side encryption, default compression, and direct download links."
             }
-          ]
+          }
         },
-        "extraSections": [
-          {
+        "extraSections": {
+          "0": {
             "title": "Three-Layer State Architecture",
             "description": "Mods Hub uses a sophisticated three-layer state model for optimal performance and developer experience:",
-            "features": [
-              {
+            "features": {
+              "0": {
                 "title": "Signals Layer",
                 "description": "@preact/signals-react for UI state - form fields, toggles, and filters with automatic reactivity."
               },
-              {
+              "1": {
                 "title": "Zustand Layer",
                 "description": "Global client state management for auth, UI state, and notifications with zero boilerplate."
               },
-              {
+              "2": {
                 "title": "TanStack Query Layer",
                 "description": "Server state management with automatic caching, background refetching, and optimistic updates."
               }
-            ]
+            }
           }
-        ],
+        },
         "builtWith": {
           "title": "Built With"
         },
@@ -1061,53 +1062,53 @@
         },
         "keyFeatures": {
           "title": "Key Features",
-          "features": [
-            {
+          "features": {
+            "0": {
               "title": "Passwordless OTP",
               "description": "Email-based one-time password authentication with no password storage. Secure, user-friendly, and reduces attack surface."
             },
-            {
+            "1": {
               "title": "JWT Token Management",
               "description": "Industry-standard JWT tokens with HttpOnly cookies for maximum security. Automatic refresh and expiration handling."
             },
-            {
+            "2": {
               "title": "API Key Management",
               "description": "Multi-tenant API key system with granular permissions. Create, rotate, and revoke API keys from the developer dashboard."
             },
-            {
+            "3": {
               "title": "Analytics Dashboard",
               "description": "Built with Svelte 5, track authentication events, monitor usage, and analyze patterns with real-time analytics."
             },
-            {
+            "4": {
               "title": "OpenAPI 3.1.0 Spec",
               "description": "Complete OpenAPI specification with Swagger UI integration. Interactive API documentation for easy integration."
             },
-            {
+            "5": {
               "title": "Single Sign-On",
               "description": "SSO across all *.idling.app domains with HttpOnly cookies. Login once on any service, authenticated everywhere."
             }
-          ]
+          }
         },
-        "extraSections": [
-          {
+        "extraSections": {
+          "0": {
             "title": "Developer-First Design",
             "description": "Auth Service provides everything developers need to integrate secure authentication into their applications:",
-            "features": [
-              {
+            "features": {
+              "0": {
                 "title": "Embeddable UI Components",
                 "description": "Drop-in authentication components for React, Svelte, and vanilla JavaScript. No UI work required."
               },
-              {
+              "1": {
                 "title": "Comprehensive Docs",
                 "description": "300+ pages of documentation in PANDA_CORE covering integration guides, API reference, and security best practices."
               },
-              {
+              "2": {
                 "title": "Full Test Coverage",
                 "description": "E2E integration tests with Playwright, unit tests with Vitest, and CI/CD workflows for confidence."
               }
-            ]
+            }
           }
-        ],
+        },
         "builtWith": {
           "title": "Built With"
         },
@@ -1129,49 +1130,49 @@
         },
         "keyFeatures": {
           "title": "Key Features",
-          "features": [
-            {
+          "features": {
+            "0": {
               "title": "Role-Based Access Control",
               "description": "Define and manage roles with granular permissions. Assign users to roles for scalable access management across services."
             },
-            {
+            "1": {
               "title": "Permission Management",
               "description": "View all available permissions and their assignments. Fine-grained control over what users can and cannot do."
             },
-            {
+            "2": {
               "title": "User Access Auditing",
               "description": "Track who has access to what and when. Complete audit trail for compliance and security monitoring."
             },
-            {
+            "3": {
               "title": "Service-Agnostic Design",
               "description": "Works with any service in the SSS ecosystem. Unified access control across all applications and APIs."
             },
-            {
+            "4": {
               "title": "Quota Management",
               "description": "Monitor and manage usage quotas per user or role. Prevent abuse and ensure fair resource allocation."
             },
-            {
+            "5": {
               "title": "Simple, Clean UI",
               "description": "Intuitive interface that gets out of your way. Direct API integration with Access Service backend."
             }
-          ]
+          }
         },
-        "extraSections": [
-          {
+        "extraSections": {
+          "0": {
             "title": "Architecture Pattern",
             "description": "Access Hub follows the same proven pattern as Mods Hub:",
-            "features": [
-              {
+            "features": {
+              "0": {
                 "title": "Frontend @ access.idling.app",
                 "description": "React 18 frontend deployed on Cloudflare Pages with automatic builds via GitHub Actions."
               },
-              {
+              "1": {
                 "title": "Backend @ access-api.idling.app",
                 "description": "Cloudflare Worker API handling all access control logic, storage, and permissions enforcement."
               }
-            ]
+            }
           }
-        ],
+        },
         "builtWith": {
           "title": "Built With"
         },
@@ -1193,32 +1194,32 @@
         },
         "keyFeatures": {
           "title": "Key Features",
-          "features": [
-            {
+          "features": {
+            "0": {
               "title": "Create & Manage Short URLs",
               "description": "Generate short links with custom codes or auto-generated slugs. Full CRUD operations for managing your URL collection."
             },
-            {
+            "1": {
               "title": "Click Analytics",
               "description": "Track clicks, referrers, and geographic data. Real-time analytics stored in Cloudflare KV for instant insights."
             },
-            {
+            "2": {
               "title": "Custom URL Codes",
               "description": "Choose your own short codes for memorable, brand-friendly links. Automatic validation prevents collisions."
             },
-            {
+            "3": {
               "title": "Automatic Expiration",
               "description": "Set expiration dates for temporary links. Automatic cleanup keeps your URL collection fresh and relevant."
             },
-            {
+            "4": {
               "title": "Standalone Web Interface",
               "description": "Beautiful React-based web interface with SSS branding. Manage all your short links from one place."
             },
-            {
+            "5": {
               "title": "OTP Authentication",
               "description": "Integrated with Auth Service for secure, passwordless authentication. SSO with all SSS applications."
             }
-          ]
+          }
         },
         "builtWith": {
           "title": "Built With"
@@ -1239,36 +1240,36 @@
       "showingPrefix": "Showing",
       "filterNavAria": "Filter projects by category"
     },
-    "categories": [
-      {
+    "categories": {
+      "0": {
         "id": "All",
         "label": "All"
       },
-      {
+      "1": {
         "id": "Minecraft",
         "label": "Minecraft"
       },
-      {
+      "2": {
         "id": "Web Tools",
         "label": "Web Tools"
       },
-      {
+      "3": {
         "id": "Social",
         "label": "Social"
       },
-      {
+      "4": {
         "id": "Streaming",
         "label": "Streaming"
       },
-      {
+      "5": {
         "id": "Gaming",
         "label": "Gaming"
       },
-      {
+      "6": {
         "id": "Infrastructure",
         "label": "Infrastructure"
       }
-    ],
+    },
     "totalProjectCount": 38,
     "about": {
       "eyebrow": "Portfolio & ecosystem",
@@ -1276,133 +1277,133 @@
       "tagline": "Full-stack developer building production web applications, Minecraft mods, streaming tools, and cloud services.",
       "introAfterLink": "is the home base for everything below — open source, documented, and built to ship.",
       "statsAria": "Portfolio highlights",
-      "highlights": [
-        {
+      "highlights": {
+        "0": {
           "value": "38+",
           "label": "Open-source projects"
         },
-        {
+        "1": {
           "value": "7",
           "label": "Web applications"
         },
-        {
+        "2": {
           "value": "1",
           "label": "Desktop map app"
         },
-        {
+        "3": {
           "value": "6",
           "label": "Serverless APIs"
         },
-        {
+        "4": {
           "value": "23",
           "label": "NPM packages"
         },
-        {
+        "5": {
           "value": "7",
           "label": "Minecraft projects"
         }
-      ],
-      "sections": [
-        {
+      },
+      "sections": {
+        "0": {
           "id": "minecraft",
           "title": "Minecraft Projects",
-          "highlights": [
-            "Compressy — infinite block compression (BuiltByBit + legacy Modrinth)",
-            "Offerings — premium daily kit lottery plugin",
-            "Rituals — mystical magic datapack",
-            "Trials of the Wild — hardcore survival modpack",
-            "Alloys — ten fantasy metals datapack",
-            "Tally — 10,000+ advancement completion pack",
-            "Shirecraft — whitelist survival server",
-            "Thousands of downloads on Mods Hub and Modrinth"
-          ],
-          "links": [
-            {
+          "highlights": {
+            "0": "Compressy — infinite block compression (BuiltByBit + legacy Modrinth)",
+            "1": "Offerings — premium daily kit lottery plugin",
+            "2": "Rituals — mystical magic datapack",
+            "3": "Trials of the Wild — hardcore survival modpack",
+            "4": "Alloys — ten fantasy metals datapack",
+            "5": "Tally — 10,000+ advancement completion pack",
+            "6": "Shirecraft — whitelist survival server",
+            "7": "Thousands of downloads on Mods Hub and Modrinth"
+          },
+          "links": {
+            "0": {
               "href": "https://mods.idling.app",
               "label": "Mods Hub"
             }
-          ]
+          }
         },
-        {
+        "1": {
           "id": "web-tools",
           "title": "Web Applications & Tools",
-          "highlights": [
-            "Card Generator — React 19 frontend",
-            "SVG Converter — React 19 frontend",
-            "URL Shortener — React + Cloudflare Worker",
-            "Social Platform — Next.js 15 + PostgreSQL",
-            "TypeScript, SSR, and real-time features throughout"
-          ]
+          "highlights": {
+            "0": "Card Generator — React 19 frontend",
+            "1": "SVG Converter — React 19 frontend",
+            "2": "URL Shortener — React + Cloudflare Worker",
+            "3": "Social Platform — Next.js 15 + PostgreSQL",
+            "4": "TypeScript, SSR, and real-time features throughout"
+          }
         },
-        {
+        "2": {
           "id": "mappy",
           "title": "mappy — interactive maps",
-          "highlights": [
-            "Offline-first map platform for open-world games and homebrew campaigns",
-            "Living map canvas, markers, progress tracking, unified search, measure tools",
-            "Marker Maker, Tile Studio, and Official Map Packs",
-            "Desktop app — no login, no cloud sync, no telemetry"
-          ],
-          "links": [
-            {
+          "highlights": {
+            "0": "Offline-first map platform for open-world games and homebrew campaigns",
+            "1": "Living map canvas, markers, progress tracking, unified search, measure tools",
+            "2": "Marker Maker, Tile Studio, and Official Map Packs",
+            "3": "Desktop app — no login, no cloud sync, no telemetry"
+          },
+          "links": {
+            "0": {
               "href": "https://short.army/mappy",
               "label": "Download (short.army/mappy)"
             },
-            {
+            "1": {
               "href": "https://underwood-inc.github.io/mappy/wiki/",
               "label": "Player wiki"
             }
-          ]
+          }
         },
-        {
+        "3": {
           "id": "streaming",
           "title": "Streaming Ecosystem",
-          "highlights": [
-            "OBS Animation Suite — Svelte 5, 60 FPS, 17+ effects, PWA",
-            "Streamkit API — scene tracking, config sync, KV storage",
-            "WebSocket control, layout presets, zero dependencies"
-          ],
-          "links": [
-            {
+          "highlights": {
+            "0": "OBS Animation Suite — Svelte 5, 60 FPS, 17+ effects, PWA",
+            "1": "Streamkit API — scene tracking, config sync, KV storage",
+            "2": "WebSocket control, layout presets, zero dependencies"
+          },
+          "links": {
+            "0": {
               "href": "https://streamkit.idling.app",
               "label": "streamkit.idling.app"
             }
-          ]
+          }
         },
-        {
+        "4": {
           "id": "infrastructure",
           "title": "Infrastructure & APIs",
-          "highlights": [
-            "6 Cloudflare Workers APIs — Auth, Access, Mods, Customer, Game, Streamkit",
-            "23 NPM packages — shared components, API framework, auth store, search parser, and more",
-            "Monorepo with 38+ projects on GitHub"
-          ],
-          "links": [
-            {
+          "highlights": {
+            "0": "6 Cloudflare Workers APIs — Auth, Access, Mods, Customer, Game, Streamkit",
+            "1": "23 NPM packages — shared components, API framework, auth store, search parser, and more",
+            "2": "Monorepo with 38+ projects on GitHub"
+          },
+          "links": {
+            "0": {
               "href": "https://github.com/Underwood-Inc/strixun-stream-suite",
               "label": "Strixun Stream Suite"
             }
-          ]
+          }
         }
-      ]
+      }
     },
     "ecosystem": {
       "title": "Ecosystem Architecture",
       "subtitle": "How 38+ projects connect — pick a lens below",
-      "tabs": [
-        {
+      "tabs": {
+        "0": {
           "id": "overview",
           "label": "System Overview"
         },
-        {
+        "1": {
           "id": "dataflow",
           "label": "Data Flow"
         },
-        {
+        "2": {
           "id": "packages",
           "label": "Package Ecosystem"
         }
-      ],
+      },
       "footer": {
         "overview": "System overview: 7 web/desktop apps (including Mappy), 6 Cloudflare Workers APIs, 6 Minecraft projects via Mods API, and storage across PostgreSQL, KV, R2, and IndexedDB.",
         "dataflow": "Data flow: Visitors, players, streamers, and map explorers each reach their app surface. Web and mods use APIs; Mappy stays offline-first with local IndexedDB — no account required.",
@@ -1420,94 +1421,94 @@
         "githubStars": "GitHub Stars"
       },
       "privacyNote": "Figures are from Modrinth and cover listed Minecraft projects only. BuiltByBit purchase and update metrics are not public. We do not track downloads, activity, or users on our other applications — by design, for privacy — so there are no public metrics for those projects.",
-      "quickLinks": [
-        {
+      "quickLinks": {
+        "0": {
           "href": "/card-generator",
           "label": "Card Generator"
         },
-        {
+        "1": {
           "href": "/svg-converter",
           "label": "SVG Converter"
         },
-        {
+        "2": {
           "href": "https://streamkit.idling.app",
           "label": "OBS Suite"
         },
-        {
+        "3": {
           "href": "https://mods.idling.app",
           "label": "Mods Hub"
         },
-        {
+        "4": {
           "href": "https://short.army/mappy",
           "label": "mappy"
         },
-        {
+        "5": {
           "href": "https://auth.idling.app",
           "label": "Auth Service"
         },
-        {
+        "6": {
           "href": "https://docs.idling.app",
           "label": "Documentation"
         },
-        {
+        "7": {
           "href": "https://design.idling.app",
           "label": "Design System"
         },
-        {
+        "8": {
           "href": "https://short.army",
           "label": "URL Shortener"
         },
-        {
+        "9": {
           "href": "https://access.idling.app",
           "label": "Access Hub"
         },
-        {
+        "10": {
           "href": "/strixun-stream-suite",
           "label": "Stream Suite"
         },
-        {
+        "11": {
           "href": "https://github.com/Underwood-Inc/strixun-stream-suite",
           "label": "Monorepo (38+)"
         },
-        {
+        "12": {
           "href": "https://github.com/Underwood-Inc/idling.app__UI",
           "label": "idling.app Repo"
         },
-        {
+        "13": {
           "href": "https://discord.gg/mpThbx67J7",
           "label": "Discord"
         }
-      ],
-      "techCategories": [
-        {
+      },
+      "techCategories": {
+        "0": {
           "title": "Frontend",
-          "badges": [
-            "React 19",
-            "Next.js 15",
-            "Svelte 5",
-            "TypeScript",
-            "Three.js"
-          ]
+          "badges": {
+            "0": "React 19",
+            "1": "Next.js 15",
+            "2": "Svelte 5",
+            "3": "TypeScript",
+            "4": "Three.js"
+          }
         },
-        {
+        "1": {
           "title": "Backend",
-          "badges": [
-            "Cloudflare Workers",
-            "Node.js",
-            "WebSocket",
-            "Go",
-            "Python"
-          ]
+          "badges": {
+            "0": "Cloudflare Workers",
+            "1": "Node.js",
+            "2": "WebSocket",
+            "3": "Go",
+            "4": "Python"
+          }
         },
-        {
+        "2": {
           "title": "Database",
-          "badges": [
-            "PostgreSQL",
-            "KV Storage",
-            "R2 Cloud"
-          ]
+          "badges": {
+            "0": "PostgreSQL",
+            "1": "KV Storage",
+            "2": "R2 Cloud"
+          }
         }
-      ]
+      }
     }
   },
   "profile": {
@@ -1532,12 +1533,12 @@
       "iconAria": "User not found",
       "title": "User Not Found",
       "message": "Sorry, we couldn't find the user profile you're looking for. This could happen if:",
-      "reasons": [
-        "The username doesn't exist",
-        "The user has deleted their account",
-        "The profile URL is incorrect",
-        "The user's profile is set to private"
-      ],
+      "reasons": {
+        "0": "The username doesn't exist",
+        "1": "The user has deleted their account",
+        "2": "The profile URL is incorrect",
+        "3": "The user's profile is set to private"
+      },
       "goHome": "Go Home",
       "searchTitle": "Search for Users",
       "searchDescription": "Try searching for the user you're looking for:",
@@ -1558,32 +1559,32 @@
       "testDecorationsTitle": "Username Decoration Testing (Admin Only)",
       "subscriptionsTitle": "Subscriptions",
       "freeTierMessage": "Free tier user",
-      "decorationOptions": [
-        {
+      "decorationOptions": {
+        "0": {
           "value": "",
           "label": "None"
         },
-        {
+        "1": {
           "value": "enterprise-crown",
           "label": "Enterprise Crown"
         },
-        {
+        "2": {
           "value": "premium-galaxy",
           "label": "Premium Galaxy"
         },
-        {
+        "3": {
           "value": "pro-plasma",
           "label": "Pro Plasma"
         },
-        {
+        "4": {
           "value": "active-glow",
           "label": "Active Glow"
         },
-        {
+        "5": {
           "value": "trial-pulse",
           "label": "Trial Pulse"
         }
-      ]
+      }
     }
   },
   "admin": {
@@ -1744,13 +1745,13 @@
       "currentQuotasTitle": "Current Global Guest Quotas",
       "emptyList": "No global guest quotas configured. Guest users will use system defaults.",
       "howItWorksTitle": "How Global Guest Quotas Work:",
-      "howItWorksBullets": [
-        "Priority: Global quotas apply to anonymous users when no user-specific overrides exist",
-        "Feature-Level: Set different quotas for different services/features to avoid unintended impacts",
-        "IP-Based: Quotas are tracked by IP address and optional machine fingerprinting",
-        "Reset Periods: Choose hourly, daily, weekly, or monthly reset cycles",
-        "Unlimited: Check \"Unlimited\" to remove quota restrictions entirely"
-      ],
+      "howItWorksBullets": {
+        "0": "Priority: Global quotas apply to anonymous users when no user-specific overrides exist",
+        "1": "Feature-Level: Set different quotas for different services/features to avoid unintended impacts",
+        "2": "IP-Based: Quotas are tracked by IP address and optional machine fingerprinting",
+        "3": "Reset Periods: Choose hourly, daily, weekly, or monthly reset cycles",
+        "4": "Unlimited: Check \"Unlimited\" to remove quota restrictions entirely"
+      },
       "unlimitedPlaceholder": "Enter 0 for unlimited",
       "descriptionPlaceholder": "Optional description for this quota",
       "unlimitedPlaceholderShort": "Enter 0 for unlimited",
@@ -1799,15 +1800,15 @@
         "searchPlaceholder": "Search users or plans...",
         "allStatuses": "All Statuses",
         "allPlans": "All Plans",
-        "tableHeaders": [
-          "User",
-          "Plan",
-          "Status",
-          "Billing",
-          "Expires",
-          "Assigned By",
-          "Actions"
-        ],
+        "tableHeaders": {
+          "0": "User",
+          "1": "Plan",
+          "2": "Status",
+          "3": "Billing",
+          "4": "Expires",
+          "5": "Assigned By",
+          "6": "Actions"
+        },
         "edit": "Edit",
         "cancel": "Cancel",
         "previous": "← Previous",
@@ -1948,6 +1949,17 @@
         "stayOpen": {
           "label": "Stay Open",
           "description": "Pick multiple emojis before closing"
+        }
+      },
+      "radioVolumeSync": {
+        "cardTitle": "Idling Radio volume",
+        "deviceLocal": {
+          "label": "This device only",
+          "description": "Volume is saved in the browser on each device"
+        },
+        "acrossDevices": {
+          "label": "Sync across devices",
+          "description": "Use your account volume on every signed-in device; station and song sync automatically"
         }
       }
     },
@@ -2246,14 +2258,14 @@
         "conversionFailed": "Conversion Failed",
         "dismiss": "Dismiss",
         "featuresTitle": "Features",
-        "features": [
-          "High-quality PNG output",
-          "Custom scaling & dimensions",
-          "Security validation",
-          "Batch processing",
-          "Background customization",
-          "Real-time progress"
-        ],
+        "features": {
+          "0": "High-quality PNG output",
+          "1": "Custom scaling & dimensions",
+          "2": "Security validation",
+          "3": "Batch processing",
+          "4": "Background customization",
+          "5": "Real-time progress"
+        },
         "supportedTitle": "Supported",
         "formats": {
           "inputLabel": "Input:",
@@ -2266,12 +2278,12 @@
           "batchValue": "10 files"
         },
         "tipsTitle": "Tips",
-        "tips": [
-          "Remove script tags for security",
-          "Use simple SVGs for faster conversion",
-          "Higher quality = larger file size",
-          "Try 2x scale for retina displays"
-        ],
+        "tips": {
+          "0": "Remove script tags for security",
+          "1": "Use simple SVGs for faster conversion",
+          "2": "Higher quality = larger file size",
+          "3": "Try 2x scale for retina displays"
+        },
         "signedInTitle": "Signed In",
         "signedInNoLimits": "No conversion limits for registered users"
       },
@@ -2291,12 +2303,12 @@
         "qualityLabel": "Quality",
         "scaleLabel": "Scale",
         "backgroundLabel": "Background:",
-        "backgroundOptions": [
-          "Transparent",
-          "White",
-          "Black",
-          "Light Gray"
-        ],
+        "backgroundOptions": {
+          "0": "Transparent",
+          "1": "White",
+          "2": "Black",
+          "3": "Light Gray"
+        },
         "convertToPng": "Convert to PNG",
         "converting": "Converting...",
         "initializing": "Initializing...",

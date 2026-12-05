@@ -7,23 +7,43 @@ describe('logoutIdlingAuthSession', () => {
     vi.restoreAllMocks();
   });
 
-  test('POSTs to same-origin auth-api logout with credentials', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+  test('POSTs logout with origin and verifies /auth/me is cleared', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({ ok: false })
+      .mockResolvedValueOnce({ ok: true });
     vi.stubGlobal('fetch', fetchMock);
 
-    const ok = await logoutIdlingAuthSession();
+    const result = await logoutIdlingAuthSession();
 
-    expect(ok).toBe(true);
+    expect(result.meCleared).toBe(true);
     expect(fetchMock).toHaveBeenCalledWith('/api/auth-api/auth/logout', {
       method: 'POST',
       credentials: 'include',
-      headers: { accept: 'application/json' },
+      headers: expect.objectContaining({
+        accept: 'application/json',
+        Origin: expect.any(String),
+      }),
+      body: '{}',
     });
   });
 
-  test('returns false when fetch throws', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+  test('returns meCleared false when session persists after logout attempts', async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes('/auth/me')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ customerId: 'c1', sub: 'c1' }),
+        });
+      }
+      return Promise.resolve({ ok: true });
+    });
+    vi.stubGlobal('fetch', fetchMock);
 
-    expect(await logoutIdlingAuthSession()).toBe(false);
+    const result = await logoutIdlingAuthSession();
+
+    expect(result.meCleared).toBe(false);
+    expect(result.success).toBe(false);
   });
 });

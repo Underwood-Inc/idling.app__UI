@@ -13,6 +13,9 @@ export interface UnlinkAccountPageShellProps {
   children: ReactNode;
 }
 
+const UNLINK_HOW_IT_WORKS_STEP_KEYS = ['0', '1', '2', '3'] as const;
+const UNLINK_IMPORTANT_NOTE_KEYS = ['0', '1', '2', '3'] as const;
+
 export function UnlinkAccountPageShell({
   provider,
   children,
@@ -39,8 +42,10 @@ export function UnlinkAccountPageShell({
           <div className="unlink-account__steps">
             <h3>{auth.unlink.howItWorksTitle}</h3>
             <ol>
-              {auth.unlink.howItWorksSteps.map((step) => (
-                <li key={step}>{interpolateCatalogCopy(step, vars)}</li>
+              {UNLINK_HOW_IT_WORKS_STEP_KEYS.map((key) => (
+                <li key={key}>
+                  {interpolateCatalogCopy(auth.unlink.howItWorksSteps[key], vars)}
+                </li>
               ))}
             </ol>
           </div>
@@ -55,8 +60,8 @@ export function UnlinkAccountPageShell({
               {auth.unlink.importantNotesTitle}
             </h3>
             <ul>
-              {auth.unlink.importantNotes.map((note) => (
-                <li key={note}>{note}</li>
+              {UNLINK_IMPORTANT_NOTE_KEYS.map((key) => (
+                <li key={key}>{auth.unlink.importantNotes[key]}</li>
               ))}
             </ul>
           </div>

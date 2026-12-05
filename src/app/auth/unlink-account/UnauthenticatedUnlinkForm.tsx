@@ -6,6 +6,7 @@ import { interpolateCatalogCopy } from '@molecules/i18n/interpolateCatalogCopy';
 import { resolveAuthProviderLabel } from '@molecules/i18n/resolveAuthProviderLabel';
 import { signIn } from 'next-auth/react';
 import { useMemo, useState } from 'react';
+import { AUTH_UNLINK_REVOCATION_STEP_KEYS } from '$i18n-source/auth.en';
 import { useAuthCopy } from '../../components/auth/useAuthCopy';
 import { InstantLink } from '../../components/ui/InstantLink';
 import './UnlinkAccountForm.css';
@@ -58,8 +59,8 @@ export function UnauthenticatedUnlinkForm({
 
           <div className="unlink-account-form__instructions">
             <ol>
-              {instructions.steps.map((instructionStep) => (
-                <li key={instructionStep}>{instructionStep}</li>
+              {AUTH_UNLINK_REVOCATION_STEP_KEYS.map((key) => (
+                <li key={key}>{instructions.steps[key]}</li>
               ))}
             </ol>
           </div>
