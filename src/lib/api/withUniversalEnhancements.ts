@@ -1,7 +1,9 @@
 import { withRateLimit } from '@lib/middleware/withRateLimit';
 import { NextRequest, NextResponse } from 'next/server';
+import type { RadioPlaybackInfo } from '@lib/radio/radioPlaybackTypes';
 import { withActiveAlerts } from './withActiveAlerts';
 import { withPermissions } from './withPermissions';
+import { withRadioPlaybackInfo } from './withRadioPlaybackInfo';
 import { withTimeoutInfo } from './withTimeoutInfo';
 
 export interface UniversalApiResponse<T = any> {
@@ -23,6 +25,7 @@ export interface UniversalApiResponse<T = any> {
     } | null;
     userValidated: boolean;
   };
+  radioPlaybackInfo?: RadioPlaybackInfo;
   activeAlertsInfo: {
     alerts: Array<{
       id: number;
@@ -64,7 +67,9 @@ export function withUniversalEnhancements(handler: ApiHandler) {
   // 3. Timeout info (user status)
   // 4. Active alerts (user notifications)
   return withActiveAlerts(
-    withTimeoutInfo(withPermissions(withRateLimit(handler)))
+    withRadioPlaybackInfo(
+      withTimeoutInfo(withPermissions(withRateLimit(handler)))
+    )
   );
 }
 
@@ -73,7 +78,7 @@ export function withUniversalEnhancements(handler: ApiHandler) {
  * (e.g., internal endpoints or high-frequency endpoints)
  */
 export function withUniversalEnhancementsNoRateLimit(handler: ApiHandler) {
-  return withActiveAlerts(withTimeoutInfo(withPermissions(handler)));
+  return withActiveAlerts(withRadioPlaybackInfo(withTimeoutInfo(withPermissions(handler))));
 }
 
 /**

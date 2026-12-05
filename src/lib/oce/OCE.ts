@@ -82,7 +82,22 @@ function createObservedFetch(
       throw error;
     }
   };
-  return fetchWithSwCacheUnwrap;
+
+  const fetchWithApiWrapperTap: typeof globalThis.fetch = async (input, init) => {
+    const response = await fetchWithSwCacheUnwrap(input, init);
+    const contentType = response.headers.get('content-type');
+    if (contentType?.includes('application/json')) {
+      try {
+        const parsed = await response.clone().json();
+        extractAndProcessWrapperData(parsed);
+      } catch {
+        /* non-json body */
+      }
+    }
+    return response;
+  };
+
+  return fetchWithApiWrapperTap;
 }
 
 /** Constructs engine + observed fetch and registers the radio embed bridge. */

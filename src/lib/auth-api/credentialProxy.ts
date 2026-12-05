@@ -38,7 +38,7 @@ export function setCookieMatchesRequester(setCookie: string, requesterRegistrabl
   return normalizedCookie === normalizedRequester;
 }
 
-function collectUpstreamSetCookies(source: Headers): string[] {
+export function collectUpstreamSetCookies(source: Headers): string[] {
   if (typeof source.getSetCookie === 'function') {
     const cookies = source.getSetCookie();
     if (cookies.length > 0) {

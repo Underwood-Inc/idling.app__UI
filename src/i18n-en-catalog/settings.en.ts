@@ -50,6 +50,11 @@ export interface SettingsEnCopy {
       closeAfterSelect: SettingsOptionCopy;
       stayOpen: SettingsOptionCopy;
     };
+    radioVolumeSync: {
+      cardTitle: string;
+      deviceLocal: SettingsOptionCopy;
+      acrossDevices: SettingsOptionCopy;
+    };
   };
   accessibility: {
     focusIndicators: {
@@ -186,6 +191,18 @@ export const SETTINGS_EN = {
       stayOpen: {
         label: 'Stay Open',
         description: 'Pick multiple emojis before closing',
+      },
+    },
+    radioVolumeSync: {
+      cardTitle: 'Idling Radio volume',
+      deviceLocal: {
+        label: 'This device only',
+        description: 'Volume is saved in the browser on each device',
+      },
+      acrossDevices: {
+        label: 'Sync across devices',
+        description:
+          'Use your account volume on every signed-in device; station and song sync automatically',
       },
     },
   },

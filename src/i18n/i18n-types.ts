@@ -245,6 +245,10 @@ type RootTranslation = {
 			 * S​i​g​n​ ​O​u​t
 			 */
 			signOut: string
+			/**
+			 * S​i​g​n​i​n​g​ ​o​u​t​…
+			 */
+			signOutInProgress: string
 			providers: {
 				/**
 				 * G​o​o​g​l​e
@@ -5549,6 +5553,32 @@ type RootTranslation = {
 					description: string
 				}
 			}
+			radioVolumeSync: {
+				/**
+				 * I​d​l​i​n​g​ ​R​a​d​i​o​ ​v​o​l​u​m​e
+				 */
+				cardTitle: string
+				deviceLocal: {
+					/**
+					 * T​h​i​s​ ​d​e​v​i​c​e​ ​o​n​l​y
+					 */
+					label: string
+					/**
+					 * V​o​l​u​m​e​ ​i​s​ ​s​a​v​e​d​ ​i​n​ ​t​h​e​ ​b​r​o​w​s​e​r​ ​o​n​ ​e​a​c​h​ ​d​e​v​i​c​e
+					 */
+					description: string
+				}
+				acrossDevices: {
+					/**
+					 * S​y​n​c​ ​a​c​r​o​s​s​ ​d​e​v​i​c​e​s
+					 */
+					label: string
+					/**
+					 * U​s​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​v​o​l​u​m​e​ ​o​n​ ​e​v​e​r​y​ ​s​i​g​n​e​d​-​i​n​ ​d​e​v​i​c​e​;​ ​s​t​a​t​i​o​n​ ​a​n​d​ ​s​o​n​g​ ​s​y​n​c​ ​a​u​t​o​m​a​t​i​c​a​l​l​y
+					 */
+					description: string
+				}
+			}
 		}
 		accessibility: {
 			focusIndicators: {
@@ -7863,6 +7893,10 @@ export type TranslationFunctions = {
 			 * Sign Out
 			 */
 			signOut: () => LocalizedString
+			/**
+			 * Signing out…
+			 */
+			signOutInProgress: () => LocalizedString
 			providers: {
 				/**
 				 * Google
@@ -13135,6 +13169,32 @@ export type TranslationFunctions = {
 					label: () => LocalizedString
 					/**
 					 * Pick multiple emojis before closing
+					 */
+					description: () => LocalizedString
+				}
+			}
+			radioVolumeSync: {
+				/**
+				 * Idling Radio volume
+				 */
+				cardTitle: () => LocalizedString
+				deviceLocal: {
+					/**
+					 * This device only
+					 */
+					label: () => LocalizedString
+					/**
+					 * Volume is saved in the browser on each device
+					 */
+					description: () => LocalizedString
+				}
+				acrossDevices: {
+					/**
+					 * Sync across devices
+					 */
+					label: () => LocalizedString
+					/**
+					 * Use your account volume on every signed-in device; station and song sync automatically
 					 */
 					description: () => LocalizedString
 				}

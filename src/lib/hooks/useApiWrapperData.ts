@@ -1,3 +1,4 @@
+import type { RadioPlaybackInfo } from '@lib/radio/radioPlaybackTypes';
 import { useAtom } from 'jotai';
 import { useEffect, useRef } from 'react';
 import { updateSessionDataAtom } from '../state/atoms';
@@ -33,6 +34,7 @@ export interface ApiWrapperData {
   };
   userPermissions?: Record<string, string[]>;
   userRoles?: string[];
+  radioPlaybackInfo?: RadioPlaybackInfo;
 }
 
 export type WrapperDataProcessor = (data: ApiWrapperData) => void;
@@ -140,6 +142,10 @@ export function extractAndProcessWrapperData(responseData: any) {
 
   if (responseData.userRoles) {
     wrapperData.userRoles = responseData.userRoles;
+  }
+
+  if (responseData.radioPlaybackInfo) {
+    wrapperData.radioPlaybackInfo = responseData.radioPlaybackInfo;
   }
 
   // Process the wrapper data if any was found

@@ -1,10 +1,12 @@
 'use client';
 
 import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
+import { shouldSuppressIdlingSsoBootstrap } from '@lib/idling-sso/idlingSsoBootstrapSuppression';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { bootstrapIdlingNextAuthFromOtpCookie } from './bootstrapIdlingNextAuthFromOtpCookie';
+import { fetchIdlingAuthMeFromBrowser } from './fetchIdlingAuthMeFromBrowser';
 
 /**
  * When the user has a valid org OTP cookie (from mods.idling.app, flags, etc.)
@@ -25,12 +27,24 @@ export function useIdlingSsoNextAuthBootstrap(): void {
     if (bootstrapAttemptedRef.current) {
       return;
     }
-    bootstrapAttemptedRef.current = true;
+    if (shouldSuppressIdlingSsoBootstrap()) {
+      return;
+    }
 
-    void bootstrapIdlingNextAuthFromOtpCookie({
-      onSessionSynced: () => {
-        router.refresh();
-      },
-    });
+    void (async () => {
+      const me = await fetchIdlingAuthMeFromBrowser();
+      if (!me) {
+        return;
+      }
+      if (bootstrapAttemptedRef.current) {
+        return;
+      }
+      bootstrapAttemptedRef.current = true;
+      await bootstrapIdlingNextAuthFromOtpCookie({
+        onSessionSynced: () => {
+          router.refresh();
+        },
+      });
+    })();
   }, [status, router]);
 }

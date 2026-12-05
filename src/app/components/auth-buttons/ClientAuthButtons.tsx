@@ -48,9 +48,12 @@ export function ClientSignOut({
 }) {
   const { ll } = useIdlingLocale();
   const auth = resolveCatalogFromLl(AUTH_EN, ll.auth as Record<string, unknown>);
-  const { secureLogout } = useSecureLogout();
+  const { secureLogout, isLoggingOut } = useSecureLogout();
 
   const handleSignOut = async () => {
+    if (isLoggingOut) {
+      return;
+    }
     // SECURITY CRITICAL: Use secure logout to clear ALL cache and storage
     // This prevents cache-based permission leakage to subsequent users
     try {
@@ -88,6 +91,10 @@ export function ClientSignOut({
     }
   };
 
+  const signOutLabel = isLoggingOut
+    ? auth.signIn.signOutInProgress
+    : auth.signIn.signOut;
+
   return (
     <button
       style={{
@@ -96,9 +103,11 @@ export function ClientSignOut({
       }}
       type="button"
       onClick={handleSignOut}
+      disabled={isLoggingOut}
+      aria-busy={isLoggingOut}
       data-testid={dataTestId || AUTH_BUTTON_SELECTORS.SIGN_OUT}
     >
-      {auth.signIn.signOut}
+      {signOutLabel}
     </button>
   );
 }

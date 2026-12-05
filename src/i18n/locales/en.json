@@ -65,6 +65,7 @@
     "signIn": {
       "loginWithProviderPrefix": "Login with",
       "signOut": "Sign Out",
+      "signOutInProgress": "Signing out…",
       "providers": {
         "google": "Google",
         "twitch": "Twitch",
@@ -1948,6 +1949,17 @@
         "stayOpen": {
           "label": "Stay Open",
           "description": "Pick multiple emojis before closing"
+        }
+      },
+      "radioVolumeSync": {
+        "cardTitle": "Idling Radio volume",
+        "deviceLocal": {
+          "label": "This device only",
+          "description": "Volume is saved in the browser on each device"
+        },
+        "acrossDevices": {
+          "label": "Sync across devices",
+          "description": "Use your account volume on every signed-in device; station and song sync automatically"
         }
       }
     },

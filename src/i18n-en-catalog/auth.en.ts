@@ -7,6 +7,7 @@ export interface AuthEnSignInProviderLabelsCopy {
 export interface AuthEnSignInCopy {
   loginWithProviderPrefix: string;
   signOut: string;
+  signOutInProgress: string;
   providers: AuthEnSignInProviderLabelsCopy;
 }
 
@@ -178,6 +179,7 @@ export const AUTH_EN = {
   signIn: {
     loginWithProviderPrefix: 'Login with',
     signOut: 'Sign Out',
+    signOutInProgress: 'Signing out…',
     providers: {
       google: 'Google',
       twitch: 'Twitch',

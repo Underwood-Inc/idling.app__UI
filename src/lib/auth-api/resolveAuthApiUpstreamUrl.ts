@@ -37,6 +37,10 @@ export function resolveAuthApiNextauthBridgeServerUrl(): string {
   return `${resolveAuthApiUpstreamUrl()}/auth/session/nextauth-bridge`;
 }
 
+export function resolveAuthApiLogoutServerUrl(): string {
+  return `${resolveAuthApiUpstreamUrl()}/auth/logout`;
+}
+
 /** @deprecated Use {@link resolveAuthApiMeServerUrl} */
 export function resolveAuthApiMeUrl(): string {
   return resolveAuthApiMeServerUrl();

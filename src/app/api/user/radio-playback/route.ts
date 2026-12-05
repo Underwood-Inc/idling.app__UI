@@ -1,0 +1,72 @@
+import { auth } from '@lib/auth';
+import { withUniversalEnhancements } from '@lib/api/withUniversalEnhancements';
+import { patchRadioPlaybackStateForUser } from '@lib/radio/radioPlaybackRepository';
+import type {
+  RadioNowPlayingSnapshot,
+  RadioPlaybackPatchInput,
+} from '@lib/radio/radioPlaybackTypes';
+import { NextRequest, NextResponse } from 'next/server';
+
+export interface PatchRadioPlaybackBody {
+  stationName?: string;
+  nowPlaying?: RadioNowPlayingSnapshot | null;
+  volume?: number;
+}
+
+function parsePatchBody(raw: unknown): RadioPlaybackPatchInput | null {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+
+  const body = raw as PatchRadioPlaybackBody;
+  const patch: RadioPlaybackPatchInput = {};
+
+  if (typeof body.stationName === 'string') {
+    patch.stationName = body.stationName.trim() || undefined;
+  }
+
+  if (body.nowPlaying !== undefined) {
+    patch.nowPlaying = body.nowPlaying;
+  }
+
+  if (typeof body.volume === 'number' && Number.isFinite(body.volume)) {
+    patch.volume = body.volume;
+  }
+
+  if (Object.keys(patch).length === 0) {
+    return null;
+  }
+
+  return patch;
+}
+
+async function patchHandler(req: NextRequest): Promise<NextResponse> {
+  const session = await auth();
+  const userIdRaw = session?.user?.id;
+  if (!userIdRaw) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const userId = parseInt(String(userIdRaw), 10);
+  if (Number.isNaN(userId)) {
+    return NextResponse.json({ error: 'Invalid session' }, { status: 401 });
+  }
+
+  let json: unknown;
+  try {
+    json = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+  }
+
+  const patch = parsePatchBody(json);
+  if (!patch) {
+    return NextResponse.json({ error: 'No valid fields' }, { status: 400 });
+  }
+
+  const radioPlaybackInfo = await patchRadioPlaybackStateForUser(userId, patch);
+
+  return NextResponse.json({ radioPlaybackInfo });
+}
+
+export const PATCH = withUniversalEnhancements(patchHandler);
