@@ -133,7 +133,7 @@ export function RadioPlaybackSync() {
           mountSnapshotRef.current = null;
           setHydration({ kind: 'ready' });
         }
-      });
+      })
     );
 
     return () => {
