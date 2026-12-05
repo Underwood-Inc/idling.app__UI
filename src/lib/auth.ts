@@ -1,7 +1,10 @@
 import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
+import { buildRequestCookieHeader } from '@lib/idling-sso/buildRequestCookieHeader';
 import { createIdlingSsoCredentialsProvider } from '@lib/idling-sso/idlingSsoCredentialsProvider';
+import { gateIdlingSsoNextAuthSession } from '@lib/idling-sso/gateIdlingSsoNextAuthSession';
 import { createLogger } from '@lib/logging';
 import NextAuth from 'next-auth';
+import { cookies } from 'next/headers';
 import { Pool } from 'pg';
 import { authConfig, buildLegacyOAuthProviders } from '../auth.config';
 import CustomPostgresAdapter from './adapter';
@@ -57,6 +60,23 @@ export const nextAuth = NextAuth({
           pagination_mode: token.pagination_mode as 'traditional' | 'infinite'
         };
       }
+
+      if (token?.databaseId) {
+        const cookieStore = await cookies();
+        const cookieHeader = buildRequestCookieHeader(cookieStore.getAll());
+        const gate = await gateIdlingSsoNextAuthSession({ cookieHeader });
+        if (!gate.allowNextAuthSession) {
+          return {
+            expires: new Date(0).toISOString(),
+            user: {
+              name: null,
+              email: null,
+              image: null
+            }
+          };
+        }
+      }
+
       return session;
     },
     jwt: async ({ token, user, account }) => {

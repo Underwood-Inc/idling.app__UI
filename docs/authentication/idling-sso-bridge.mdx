@@ -96,7 +96,11 @@ On load, when `useSession()` is unauthenticated and SSO is enabled, `AuthClientS
 2. If authenticated, `signIn('idling-sso', { customerId, email: '' })`
 3. NextAuth `authorize` validates `/auth/me`, resolves email via linked Postgres row or `GET /auth/session/nextauth-bridge` on **otp-auth-service**, then links the user
 
-When you are **already signed in on idling.app** but sign out on another `*.idling.app` app, shared `auth_token` cookies are cleared by `POST /auth/logout` on that app. The idling.app tab may still hold a NextAuth JWT until it re-checks SSO. `AuthClientSessionGuard` runs `useIdlingSsoNextAuthSessionReconcile`: on focus, tab visibility, and while authenticated it probes `GET /api/auth-api/auth/me`; if the org session is gone (401/403), it calls `signOut({ redirect: false })` and `router.refresh()` so the UI matches fleet-wide logout.
+**Why reload used to stay signed in:** NextAuth keeps its own `next-auth` session JWT (up to 24h). A full page reload only called `/api/auth/session`, which trusted that JWT and **did not** re-check `auth_token` / `GET /auth/me`. Org logout elsewhere could clear SSO while idling.app still showed “signed in” until the NextAuth cookie expired.
+
+**Fix:** The NextAuth `session` callback runs `gateIdlingSsoNextAuthSession` on every session read (including reload): if `auth_token` is missing or `/auth/me` is 401, the session is returned **without** `user.id`, so the app treats you as logged out immediately.
+
+**Open tabs without reload:** `useIdlingSsoNextAuthSessionReconcile` still probes `/auth/me` on focus/visibility and calls client `signOut` to drop stale NextAuth cookies without requiring a hard refresh.
 
 **short.army** is a different registrable domain: `.idling.app` cookies are not sent there. Use OTP on short.army or the existing `bootstrapShortArmySessionFromIdling()` bridge (see Strixun `SHORT_ARMY_SSO_TRACE.md`).
 
