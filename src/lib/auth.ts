@@ -1,7 +1,11 @@
 import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
+import {
+  emptyGatedNextAuthSession,
+  shouldAllowIdlingSsoNextAuthSession,
+  stripGatedNextAuthJwtToken,
+} from '@lib/idling-sso/applyIdlingSsoNextAuthGate';
 import { buildRequestCookieHeader } from '@lib/idling-sso/buildRequestCookieHeader';
 import { createIdlingSsoCredentialsProvider } from '@lib/idling-sso/idlingSsoCredentialsProvider';
-import { gateIdlingSsoNextAuthSession } from '@lib/idling-sso/gateIdlingSsoNextAuthSession';
 import { createLogger } from '@lib/logging';
 import NextAuth from 'next-auth';
 import { cookies } from 'next/headers';
@@ -64,16 +68,9 @@ export const nextAuth = NextAuth({
       if (token?.databaseId) {
         const cookieStore = await cookies();
         const cookieHeader = buildRequestCookieHeader(cookieStore.getAll());
-        const gate = await gateIdlingSsoNextAuthSession({ cookieHeader });
-        if (!gate.allowNextAuthSession) {
-          return {
-            expires: new Date(0).toISOString(),
-            user: {
-              name: null,
-              email: null,
-              image: null
-            }
-          };
+        const allowed = await shouldAllowIdlingSsoNextAuthSession({ cookieHeader });
+        if (!allowed) {
+          return emptyGatedNextAuthSession();
         }
       }
 
@@ -111,6 +108,15 @@ export const nextAuth = NextAuth({
           providerAccountId: account.providerAccountId
         });
         token.providerAccountId = account.providerAccountId;
+      }
+
+      if (token?.databaseId) {
+        const cookieStore = await cookies();
+        const cookieHeader = buildRequestCookieHeader(cookieStore.getAll());
+        const allowed = await shouldAllowIdlingSsoNextAuthSession({ cookieHeader });
+        if (!allowed) {
+          return stripGatedNextAuthJwtToken(token);
+        }
       }
 
       return token;
