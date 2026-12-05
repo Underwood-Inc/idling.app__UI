@@ -32,6 +32,7 @@ Refresh after OTP UI changes:
 | NextAuth Credentials `idling-sso` bridge | **Done** — cookie `/auth/me` + Postgres link by email |
 | Logout clears auth-api + NextAuth | **Done** — `logoutIdlingAuthSession` + `signOut` |
 | Cookie bootstrap (*.idling.app → NextAuth) | **Done** — `useIdlingSsoNextAuthBootstrap` |
+| Remote logout sync (SSO cleared elsewhere) | **Done** — `useIdlingSsoNextAuthSessionReconcile` |
 | Legacy Google/Twitch providers | Gated — `AUTH_USE_IDLING_SSO=false` |
 
 ## Environment
@@ -94,6 +95,8 @@ On load, when `useSession()` is unauthenticated and SSO is enabled, `AuthClientS
 1. `GET /api/auth-api/auth/me` with `credentials: include`
 2. If authenticated, `signIn('idling-sso', { customerId, email: '' })`
 3. NextAuth `authorize` validates `/auth/me`, resolves email via linked Postgres row or `GET /auth/session/nextauth-bridge` on **otp-auth-service**, then links the user
+
+When you are **already signed in on idling.app** but sign out on another `*.idling.app` app, shared `auth_token` cookies are cleared by `POST /auth/logout` on that app. The idling.app tab may still hold a NextAuth JWT until it re-checks SSO. `AuthClientSessionGuard` runs `useIdlingSsoNextAuthSessionReconcile`: on focus, tab visibility, and while authenticated it probes `GET /api/auth-api/auth/me`; if the org session is gone (401/403), it calls `signOut({ redirect: false })` and `router.refresh()` so the UI matches fleet-wide logout.
 
 **short.army** is a different registrable domain: `.idling.app` cookies are not sent there. Use OTP on short.army or the existing `bootstrapShortArmySessionFromIdling()` bridge (see Strixun `SHORT_ARMY_SSO_TRACE.md`).
 
