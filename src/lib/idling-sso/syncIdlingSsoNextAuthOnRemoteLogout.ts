@@ -1,4 +1,4 @@
-import type { SessionContextValue } from 'next-auth/react';
+import type { SessionContextValue, signOut } from 'next-auth/react';
 import {
   probeIdlingAuthMeFromBrowser,
   shouldClearNextAuthForRemoteIdlingSsoLogout,
@@ -7,7 +7,7 @@ import {
 export interface SyncIdlingSsoNextAuthOnRemoteLogoutDeps {
   nextAuthStatus: SessionContextValue['status'];
   probe?: typeof probeIdlingAuthMeFromBrowser;
-  signOut: (options?: { redirect: boolean }) => Promise<unknown>;
+  signOut: typeof signOut;
   onCleared?: () => void;
 }
 

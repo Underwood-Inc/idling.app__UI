@@ -9,6 +9,7 @@ import { resolveAuthProviderLabel } from '@molecules/i18n/resolveAuthProviderLab
 import { signIn, signOut } from 'next-auth/react';
 import { useMemo, useState } from 'react';
 import { performSecureLogout } from 'src/lib/security/secure-logout';
+import { AUTH_UNLINK_REVOCATION_STEP_KEYS } from '$i18n-source/auth.en';
 import { useAuthCopy } from '../../components/auth/useAuthCopy';
 import { InstantLink } from '../../components/ui/InstantLink';
 import './UnlinkAccountForm.css';
@@ -105,8 +106,8 @@ export function UnlinkAccountForm({
 
           <div className="unlink-account-form__instructions">
             <ol>
-              {instructions.steps.map((instructionStep) => (
-                <li key={instructionStep}>{instructionStep}</li>
+              {AUTH_UNLINK_REVOCATION_STEP_KEYS.map((key) => (
+                <li key={key}>{instructions.steps[key]}</li>
               ))}
             </ol>
           </div>
