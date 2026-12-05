@@ -65,7 +65,7 @@
     "signIn": {
       "loginWithProviderPrefix": "Login with",
       "signOut": "Sign Out",
-      "signOutInProgress": "Signing out…",
+      "signOutInProgress": "Abmelden..",
       "providers": {
         "google": "Google",
         "twitch": "Twitch",
@@ -1952,14 +1952,14 @@
         }
       },
       "radioVolumeSync": {
-        "cardTitle": "Idling Radio volume",
+        "cardTitle": "Funkvolumen im Leerlauf",
         "deviceLocal": {
-          "label": "This device only",
-          "description": "Volume is saved in the browser on each device"
+          "label": "Nur dieses Gerät",
+          "description": "Volume wird auf jedem Gerät im Browser gespeichert"
         },
         "acrossDevices": {
-          "label": "Sync across devices",
-          "description": "Use your account volume on every signed-in device; station and song sync automatically"
+          "label": "Synchronisieren über Geräte hinweg",
+          "description": "Verwenden Sie Ihr Kontovolumen auf jedem angemeldeten Gerät; Station und Song synchronisieren automatisch"
         }
       }
     },
