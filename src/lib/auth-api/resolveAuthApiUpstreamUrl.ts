@@ -33,6 +33,10 @@ export function resolveAuthApiMeServerUrl(): string {
   return `${resolveAuthApiUpstreamUrl()}/auth/me`;
 }
 
+export function resolveAuthApiRefreshServerUrl(): string {
+  return `${resolveAuthApiUpstreamUrl()}/auth/refresh`;
+}
+
 export function resolveAuthApiNextauthBridgeServerUrl(): string {
   return `${resolveAuthApiUpstreamUrl()}/auth/session/nextauth-bridge`;
 }

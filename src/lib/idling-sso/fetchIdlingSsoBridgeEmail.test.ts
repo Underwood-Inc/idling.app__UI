@@ -17,15 +17,21 @@ describe('fetchIdlingSsoBridgeEmail', () => {
   });
 
   test('when bridge returns email and customerId, payload is returned', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ customerId: 'c1', email: 'a@example.com' }),
-    } as Response);
+    vi.mocked(fetch)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ customerId: 'c1', sub: 'c1' }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ customerId: 'c1', email: 'a@example.com' }),
+      } as Response);
 
     const result = await fetchIdlingSsoBridgeEmail({
       cookieHeader: 'auth_token=abc',
     });
 
     expect(result).toEqual({ customerId: 'c1', email: 'a@example.com' });
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 });

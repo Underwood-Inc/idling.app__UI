@@ -1,11 +1,11 @@
 import Credentials from 'next-auth/providers/credentials';
 import type { Pool } from 'pg';
 import type { User } from 'next-auth';
+import { displayNameFromIdlingAuthMe } from './fetchIdlingAuthMe';
 import {
-  displayNameFromIdlingAuthMe,
-  fetchIdlingAuthMe,
-} from './fetchIdlingAuthMe';
-import { fetchIdlingSsoBridgeEmail } from './fetchIdlingSsoBridgeEmail';
+  fetchIdlingSsoBridgeEmailWithSession,
+  resolveIdlingSsoServerSession,
+} from './resolveIdlingSsoServerSession';
 import {
   findLinkedIdlingSsoPostgresUser,
   linkIdlingSsoPostgresUser,
@@ -40,7 +40,7 @@ export async function resolveIdlingSsoBridgeEmail({
     return linked.email;
   }
 
-  const bridge = await fetchIdlingSsoBridgeEmail({ cookieHeader });
+  const bridge = await fetchIdlingSsoBridgeEmailWithSession({ cookieHeader });
   if (!bridge || bridge.customerId !== customerId) {
     return null;
   }
@@ -77,11 +77,12 @@ export function createIdlingSsoCredentialsProvider({
       }
 
       const cookieHeader = request?.headers?.get('cookie');
-      const me = await fetchIdlingAuthMe({ cookieHeader });
-      if (!me) {
+      const session = await resolveIdlingSsoServerSession({ cookieHeader });
+      if (!session) {
         return null;
       }
 
+      const me = session.me;
       const sessionCustomerId = me.customerId || me.sub;
       if (!sessionCustomerId || sessionCustomerId !== parsed.customerId) {
         return null;
@@ -89,7 +90,7 @@ export function createIdlingSsoCredentialsProvider({
 
       const bridgeEmail = await resolveIdlingSsoBridgeEmail({
         pool,
-        cookieHeader,
+        cookieHeader: session.cookieHeader,
         customerId: parsed.customerId,
         credentialEmail: parsed.email,
       });
