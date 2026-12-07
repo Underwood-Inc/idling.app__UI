@@ -40,10 +40,10 @@ describe('bootstrapIdlingNextAuthFromOtpCookie', () => {
     });
   });
 
-  test('when /auth/me is 401, bootstrap does not call signIn', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce({
-      ok: false,
-    } as Response);
+  test('when /auth/me is 401 and refresh fails, bootstrap does not call signIn', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce({ status: 401, ok: false } as Response)
+      .mockResolvedValueOnce({ ok: false, status: 401 } as Response);
 
     const { bootstrapIdlingNextAuthFromOtpCookie } = await import(
       './bootstrapIdlingNextAuthFromOtpCookie'
@@ -53,5 +53,30 @@ describe('bootstrapIdlingNextAuthFromOtpCookie', () => {
 
     expect(ok).toBe(false);
     expect(signInMock).not.toHaveBeenCalled();
+  });
+
+  test('when /auth/me is 401 then refresh succeeds, bootstrap signs in', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce({ status: 401, ok: false } as Response)
+      .mockResolvedValueOnce({ ok: true } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ customerId: 'cust-refresh' }),
+      } as Response);
+
+    signInMock.mockResolvedValue({});
+
+    const { bootstrapIdlingNextAuthFromOtpCookie } = await import(
+      './bootstrapIdlingNextAuthFromOtpCookie'
+    );
+
+    const ok = await bootstrapIdlingNextAuthFromOtpCookie();
+
+    expect(ok).toBe(true);
+    expect(signInMock).toHaveBeenCalledWith('idling-sso', {
+      redirect: false,
+      email: '',
+      customerId: 'cust-refresh',
+    });
   });
 });

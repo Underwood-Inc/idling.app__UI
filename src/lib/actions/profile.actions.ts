@@ -64,7 +64,6 @@ export async function getUserProfileByDatabaseId(
         u.emoji_panel_behavior,
         u.font_preference,
         u.flair_preference,
-        u.radio_volume_sync_across_devices,
         a."providerAccountId"
       FROM users u 
       LEFT JOIN accounts a ON u.id = a."userId"
@@ -94,9 +93,8 @@ export async function getUserProfileByDatabaseId(
       emoji_panel_behavior: user.emoji_panel_behavior || 'close_after_select',
       font_preference: user.font_preference || 'default',
       flair_preference: user.flair_preference || 'auto',
-      radio_volume_sync_across_devices: Boolean(
-        user.radio_volume_sync_across_devices
-      ),
+      // Radio prefs load via radioPlaybackRepository (needs migration 0063 when used).
+      radio_volume_sync_across_devices: false,
     };
   } catch (error) {
     logger.error('Error fetching user profile by database ID', error as Error, {
@@ -138,7 +136,6 @@ export async function getUserProfileById(
         u.emoji_panel_behavior,
         u.font_preference,
         u.flair_preference,
-        u.radio_volume_sync_across_devices,
         a."providerAccountId"
       FROM users u 
       LEFT JOIN accounts a ON u.id = a."userId"
@@ -168,9 +165,7 @@ export async function getUserProfileById(
       emoji_panel_behavior: user.emoji_panel_behavior || 'close_after_select',
       font_preference: user.font_preference || 'default',
       flair_preference: user.flair_preference || 'auto',
-      radio_volume_sync_across_devices: Boolean(
-        user.radio_volume_sync_across_devices
-      ),
+      radio_volume_sync_across_devices: false,
     };
   } catch (error) {
     logger.error('Error fetching user profile by ID', error as Error, {
