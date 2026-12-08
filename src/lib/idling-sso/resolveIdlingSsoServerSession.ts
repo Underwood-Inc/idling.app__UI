@@ -1,7 +1,8 @@
 import { resolveAuthApiNextauthBridgeServerUrl } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
-import { cookieHeaderHasName } from './idlingSsoCookieHeader';
-import { fetchIdlingAuthMeWithCookieHeader } from './fetchIdlingAuthMe';
-import { refreshIdlingAuthSessionServer } from './refreshIdlingAuthSession';
+import {
+  checkIdlingOrgSessionFromCookieHeader,
+  isIdlingOrgSessionAuthenticated,
+} from './checkIdlingOrgSession';
 import type { IdlingAuthMeResponse, IdlingAuthNextauthBridgeResponse } from './types';
 
 export interface ResolveIdlingSsoServerSessionInput {
@@ -13,36 +14,22 @@ export interface ResolveIdlingSsoServerSessionResult {
   cookieHeader: string;
 }
 
+/** Confirmed org session for NextAuth `authorize` (null if logged out or indeterminate). */
 export async function resolveIdlingSsoServerSession(
   input: ResolveIdlingSsoServerSessionInput
 ): Promise<ResolveIdlingSsoServerSessionResult | null> {
-  const trimmed = input.cookieHeader?.trim();
-  if (!trimmed) {
+  const check = await checkIdlingOrgSessionFromCookieHeader(input);
+  if (!isIdlingOrgSessionAuthenticated(check)) {
     return null;
   }
 
-  if (
-    !cookieHeaderHasName(trimmed, 'auth_token') &&
-    !cookieHeaderHasName(trimmed, 'refresh_token')
-  ) {
+  const header =
+    check.cookieHeader?.trim() || input.cookieHeader?.trim() || '';
+  if (!header) {
     return null;
   }
 
-  let headerForUpstream = trimmed;
-  let me = await fetchIdlingAuthMeWithCookieHeader(headerForUpstream);
-  if (!me) {
-    const refresh = await refreshIdlingAuthSessionServer({ cookieHeader: headerForUpstream });
-    if (!refresh.refreshed) {
-      return null;
-    }
-    headerForUpstream = refresh.cookieHeader;
-    me = await fetchIdlingAuthMeWithCookieHeader(headerForUpstream);
-    if (!me) {
-      return null;
-    }
-  }
-
-  return { me, cookieHeader: headerForUpstream };
+  return { me: check.me, cookieHeader: header };
 }
 
 export async function fetchIdlingSsoBridgeEmailWithSession(

@@ -98,9 +98,11 @@ On load, when `useSession()` is unauthenticated and SSO is enabled, `AuthClientS
 
 **Why reload used to stay signed in:** NextAuth keeps its own `next-auth` session JWT (up to 24h). A full page reload only called `/api/auth/session`, which trusted that JWT and **did not** re-check `auth_token` / `GET /auth/me`. Org logout elsewhere could clear SSO while idling.app still showed “signed in” until the NextAuth cookie expired.
 
-**Fix:** The NextAuth `session` callback runs `gateIdlingSsoNextAuthSession` on every session read (including reload): if `auth_token` is missing or `/auth/me` is 401, the session is returned **without** `user.id`, so the app treats you as logged out immediately.
+**Fix:** The NextAuth `session` callback runs `checkIdlingOrgSessionFromCookieHeader` (auth-store parity: `/auth/me` → `/auth/refresh` → `/auth/me`) on every session read. Only **confirmed** org logout (`logged_out`) clears `user.id` or strips the JWT. Auth worker **5xx / network** (`indeterminate`) does **not** sign you out.
 
-**Open tabs without reload:** `useIdlingSsoNextAuthSessionReconcile` still probes `/auth/me` on focus/visibility and calls client `signOut` to drop stale NextAuth cookies without requiring a hard refresh.
+**Open tabs without reload:** `useIdlingSsoNextAuthSessionReconcile` runs the **browser** same check (`/api/auth-api`) on **focus/visibility only** (not every mount). Client `signOut` only when org session is `logged_out`.
+
+**Canonical implementation:** `src/lib/idling-sso/checkIdlingOrgSession.ts` (single port of `@strixun/auth-store` `checkAuth`).
 
 **short.army** is a different registrable domain: `.idling.app` cookies are not sent there. Use OTP on short.army or the existing `bootstrapShortArmySessionFromIdling()` bridge (see Strixun `SHORT_ARMY_SSO_TRACE.md`).
 
@@ -143,6 +145,7 @@ After `ALLOWED_ORIGINS` changes, redeploy **`deploy_otp_auth`** (default `pnpm r
 | OTP + NextAuth bridge UI | `src/app/components/auth-buttons/ClientIdlingSsoSignIn.tsx` |
 | Sign-in page | `src/app/auth/signin/` |
 | Radio account (SSO link) | `RadioPlayerAccountMenu.tsx` |
+| Org session check (auth-store port) | `src/lib/idling-sso/checkIdlingOrgSession.ts` |
 | Cookie → NextAuth bootstrap | `src/lib/idling-sso/useIdlingSsoNextAuthBootstrap.ts` |
 | Credentials provider | `src/lib/idling-sso/idlingSsoCredentialsProvider.ts` |
 | Postgres link | `src/lib/idling-sso/linkIdlingSsoPostgresUser.ts` |

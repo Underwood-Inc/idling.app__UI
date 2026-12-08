@@ -2,10 +2,10 @@ import type { JWT } from 'next-auth/jwt';
 import type { Session } from 'next-auth';
 import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
 import {
-  probeIdlingSsoOrgSessionFromCookieHeader,
-  shouldAllowNextAuthForOrgProbe,
-  shouldStripNextAuthForOrgProbe,
-} from './idlingSsoOrgSessionProbe';
+  checkIdlingOrgSessionFromCookieHeader,
+  shouldAllowNextAuthForOrgCheck,
+  shouldClearNextAuthForOrgCheck,
+} from './checkIdlingOrgSession';
 
 export interface ApplyIdlingSsoNextAuthGateInput {
   cookieHeader: string;
@@ -23,12 +23,12 @@ export async function evaluateIdlingSsoNextAuthGate(
     return { allowSession: true, stripJwt: false };
   }
 
-  const probe = await probeIdlingSsoOrgSessionFromCookieHeader({
+  const check = await checkIdlingOrgSessionFromCookieHeader({
     cookieHeader: input.cookieHeader,
   });
   return {
-    allowSession: shouldAllowNextAuthForOrgProbe(probe),
-    stripJwt: shouldStripNextAuthForOrgProbe(probe),
+    allowSession: shouldAllowNextAuthForOrgCheck(check),
+    stripJwt: shouldClearNextAuthForOrgCheck(check),
   };
 }
 
