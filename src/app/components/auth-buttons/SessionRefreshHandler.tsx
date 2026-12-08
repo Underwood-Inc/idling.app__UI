@@ -2,6 +2,7 @@
 
 /* eslint-disable no-console */
 
+import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { sessionDataAtom } from '@lib/state/atoms';
 import { useAtom } from 'jotai';
 import { signOut, useSession } from 'next-auth/react';
@@ -120,6 +121,9 @@ export function SessionRefreshHandler() {
   const lastValidationRef = useRef<number>(0);
 
   useEffect(() => {
+    if (isIdlingSsoClientEnabled()) {
+      return;
+    }
     if (status !== 'authenticated' || !session?.user?.id) return;
 
     const validationInterval = 30 * 60 * 1000; // 30 minutes
@@ -226,6 +230,9 @@ export function SessionRefreshHandler() {
   // Also set up a global fetch interceptor to catch session invalidation responses
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if (isIdlingSsoClientEnabled()) {
+      return;
+    }
 
     const originalFetch = window.fetch;
 

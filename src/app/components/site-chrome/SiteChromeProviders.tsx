@@ -31,7 +31,7 @@ export function SiteChromeProviders({ children }: SiteChromeProvidersProps) {
     <AmbientStarfieldProvider>
       <AmbientBackgroundWrapper />
       <MicrosoftClarity />
-      <SessionProvider>
+      <SessionProvider refetchOnWindowFocus={false}>
         <AuthClientSessionGuard />
         <ClarityUserIdentifier />
         <IdlingLocaleProvider>

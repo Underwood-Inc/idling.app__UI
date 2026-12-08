@@ -19,7 +19,7 @@ Migration `migrations/0063-radio-playback-cross-device.sql`:
 1. **Mount snapshot** — First `radioPlaybackInfo` per signed-in session seeds station, track line, and volume (if sync on). The engine mounts only after this snapshot is ready (or `/api/version` fails, then local fallback).
 2. **No mid-session steering** — Later envelope updates refresh the Jotai atom (settings, future features) but do not call `setStation` / `setVolume` on the running player.
 3. **Outbound sync** — User-driven station, now playing, and volume changes debounce to PATCH (~450ms).
-4. **Settings** — Behavior → “Idling Radio volume” toggles `radio_volume_sync_across_devices` via `updateUserPreferencesAction`.
+4. **Settings** — Behavior → “Idling Radio volume” toggles `volumeSyncAcrossDevices` via `PATCH /api/user/radio-playback`.
 
 ## Deploy checklist
 

@@ -21,6 +21,7 @@ export interface RadioPlaybackPatchInput {
   stationName?: string;
   nowPlaying?: RadioNowPlayingSnapshot | null;
   volume?: number;
+  volumeSyncAcrossDevices?: boolean;
 }
 
 export interface RadioPlaybackUserRow {
