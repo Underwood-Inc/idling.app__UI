@@ -1,6 +1,5 @@
 import {
   checkIdlingOrgSessionFromBrowser,
-  shouldClearNextAuthForOrgCheck,
   type CheckIdlingOrgSessionResult,
 } from './checkIdlingOrgSession';
 import type { IdlingAuthMeResponse } from './types';
