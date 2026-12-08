@@ -126,7 +126,7 @@ export async function checkIdlingOrgSessionFromCookieHeader(
   }
 
   const refresh = await refreshIdlingAuthSessionServerWithOutcome({ cookieHeader });
-  if (refresh.outcome === 'indeterminate') {
+  if (refresh.outcome === 'unavailable') {
     return { status: 'indeterminate' };
   }
   if (refresh.outcome === 'rejected') {
@@ -144,7 +144,7 @@ export async function checkIdlingOrgSessionFromBrowser(): Promise<CheckIdlingOrg
   }
 
   const refresh = await refreshIdlingAuthSessionFromBrowserWithOutcome();
-  if (refresh === 'indeterminate') {
+  if (refresh === 'unavailable') {
     return { status: 'indeterminate' };
   }
   if (refresh === 'rejected') {
