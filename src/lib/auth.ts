@@ -1,7 +1,7 @@
 import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
 import {
   emptyGatedNextAuthSession,
-  shouldAllowIdlingSsoNextAuthSession,
+  evaluateIdlingSsoNextAuthGate,
   stripGatedNextAuthJwtToken,
 } from '@lib/idling-sso/applyIdlingSsoNextAuthGate';
 import { buildRequestCookieHeader } from '@lib/idling-sso/buildRequestCookieHeader';
@@ -68,8 +68,8 @@ export const nextAuth = NextAuth({
       if (token?.databaseId) {
         const cookieStore = await cookies();
         const cookieHeader = buildRequestCookieHeader(cookieStore.getAll());
-        const allowed = await shouldAllowIdlingSsoNextAuthSession({ cookieHeader });
-        if (!allowed) {
+        const gate = await evaluateIdlingSsoNextAuthGate({ cookieHeader });
+        if (!gate.allowSession) {
           return emptyGatedNextAuthSession();
         }
       }
@@ -113,8 +113,8 @@ export const nextAuth = NextAuth({
       if (token?.databaseId) {
         const cookieStore = await cookies();
         const cookieHeader = buildRequestCookieHeader(cookieStore.getAll());
-        const allowed = await shouldAllowIdlingSsoNextAuthSession({ cookieHeader });
-        if (!allowed) {
+        const gate = await evaluateIdlingSsoNextAuthGate({ cookieHeader });
+        if (gate.stripJwt) {
           return stripGatedNextAuthJwtToken(token);
         }
       }

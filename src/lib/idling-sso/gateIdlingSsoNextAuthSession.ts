@@ -1,5 +1,8 @@
 import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
-import { fetchIdlingAuthMe } from './fetchIdlingAuthMe';
+import {
+  probeIdlingSsoOrgSessionFromCookieHeader,
+  shouldAllowNextAuthForOrgProbe,
+} from './idlingSsoOrgSessionProbe';
 
 export interface GateIdlingSsoNextAuthSessionInput {
   cookieHeader: string;
@@ -11,7 +14,9 @@ export interface GateIdlingSsoNextAuthSessionResult {
 
 /**
  * NextAuth JWT can outlive org SSO logout. Before trusting a NextAuth session,
- * confirm shared auth_token + /auth/me still represent an active org session.
+ * confirm shared auth cookies still represent an active org session.
+ *
+ * Auth worker blips (5xx / network) do not clear NextAuth — only confirmed 401/403 after refresh.
  */
 export async function gateIdlingSsoNextAuthSession(
   input: GateIdlingSsoNextAuthSessionInput
@@ -20,6 +25,8 @@ export async function gateIdlingSsoNextAuthSession(
     return { allowNextAuthSession: true };
   }
 
-  const me = await fetchIdlingAuthMe({ cookieHeader: input.cookieHeader });
-  return { allowNextAuthSession: me !== null };
+  const probe = await probeIdlingSsoOrgSessionFromCookieHeader({
+    cookieHeader: input.cookieHeader,
+  });
+  return { allowNextAuthSession: shouldAllowNextAuthForOrgProbe(probe) };
 }
