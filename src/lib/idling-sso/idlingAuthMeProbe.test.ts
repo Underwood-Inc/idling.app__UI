@@ -8,6 +8,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test('when /auth/me is 502, probe reports unavailable and does not sign out remotely', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({ status: 502, ok: false } as Response)
+  );
+
+  const result = await probeIdlingAuthMeFromBrowser();
+  expect(result.kind).toBe('unavailable');
+  expect(shouldClearNextAuthForRemoteIdlingSsoLogout(result)).toBe(false);
+});
+
 test('when /auth/me is 401, probe reports unauthenticated', async () => {
   vi.stubGlobal(
     'fetch',

@@ -56,7 +56,6 @@ export function useIdlingSsoNextAuthSessionReconcile(): void {
       }
     };
 
-    void reconcile();
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibilityChange);
 

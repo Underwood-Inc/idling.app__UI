@@ -1,53 +1,31 @@
-import { resolveAuthApiPublicBaseUrl } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
-import { refreshIdlingAuthSessionFromBrowser } from './refreshIdlingAuthSession';
+import {
+  checkIdlingOrgSessionFromBrowser,
+  type CheckIdlingOrgSessionResult,
+} from './checkIdlingOrgSession';
 import type { IdlingAuthMeResponse } from './types';
 
+/**
+ * @deprecated Use {@link checkIdlingOrgSessionFromBrowser} — kept for reconcile tests/naming.
+ */
 export type IdlingAuthMeProbeResult =
   | { kind: 'authenticated'; me: IdlingAuthMeResponse }
   | { kind: 'unauthenticated' }
   | { kind: 'unavailable' };
 
-async function readMeFromBrowser(): Promise<IdlingAuthMeProbeResult> {
-  const response = await fetch(`${resolveAuthApiPublicBaseUrl()}/auth/me`, {
-    method: 'GET',
-    credentials: 'include',
-    headers: { accept: 'application/json' },
-    cache: 'no-store',
-  });
-
-  if (response.status === 401 || response.status === 403) {
+function toProbeResult(
+  check: CheckIdlingOrgSessionResult
+): IdlingAuthMeProbeResult {
+  if (check.status === 'authenticated') {
+    return { kind: 'authenticated', me: check.me };
+  }
+  if (check.status === 'logged_out') {
     return { kind: 'unauthenticated' };
   }
-
-  if (!response.ok) {
-    return { kind: 'unavailable' };
-  }
-
-  const payload = (await response.json()) as IdlingAuthMeResponse;
-  const customerId = payload.customerId || payload.sub;
-  if (!customerId) {
-    return { kind: 'unauthenticated' };
-  }
-
-  return { kind: 'authenticated', me: payload };
+  return { kind: 'unavailable' };
 }
 
 export async function probeIdlingAuthMeFromBrowser(): Promise<IdlingAuthMeProbeResult> {
-  try {
-    const first = await readMeFromBrowser();
-    if (first.kind === 'authenticated' || first.kind === 'unavailable') {
-      return first;
-    }
-
-    const refreshed = await refreshIdlingAuthSessionFromBrowser();
-    if (!refreshed) {
-      return { kind: 'unauthenticated' };
-    }
-
-    return readMeFromBrowser();
-  } catch {
-    return { kind: 'unavailable' };
-  }
+  return toProbeResult(await checkIdlingOrgSessionFromBrowser());
 }
 
 export function shouldClearNextAuthForRemoteIdlingSsoLogout(
