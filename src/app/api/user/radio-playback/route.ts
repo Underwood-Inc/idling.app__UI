@@ -11,6 +11,7 @@ export interface PatchRadioPlaybackBody {
   stationName?: string;
   nowPlaying?: RadioNowPlayingSnapshot | null;
   volume?: number;
+  volumeSyncAcrossDevices?: boolean;
 }
 
 function parsePatchBody(raw: unknown): RadioPlaybackPatchInput | null {
@@ -31,6 +32,10 @@ function parsePatchBody(raw: unknown): RadioPlaybackPatchInput | null {
 
   if (typeof body.volume === 'number' && Number.isFinite(body.volume)) {
     patch.volume = body.volume;
+  }
+
+  if (typeof body.volumeSyncAcrossDevices === 'boolean') {
+    patch.volumeSyncAcrossDevices = body.volumeSyncAcrossDevices;
   }
 
   if (Object.keys(patch).length === 0) {

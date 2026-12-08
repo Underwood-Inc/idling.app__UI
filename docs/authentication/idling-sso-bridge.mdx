@@ -32,7 +32,7 @@ Refresh after OTP UI changes:
 | NextAuth Credentials `idling-sso` bridge | **Done** — cookie `/auth/me` + Postgres link by email |
 | Logout clears auth-api + NextAuth | **Done** — `logoutIdlingAuthSession` + `signOut` |
 | Cookie bootstrap (*.idling.app → NextAuth) | **Done** — `useIdlingSsoNextAuthBootstrap` |
-| Remote logout sync (SSO cleared elsewhere) | **Done** — `useIdlingSsoNextAuthSessionReconcile` |
+| Remote logout sync (SSO cleared elsewhere) | **Done** — `useIdlingOrgSsoClientLifecycle` (`checkAuth` parity) |
 | Legacy Google/Twitch providers | Gated — `AUTH_USE_IDLING_SSO=false` |
 
 ## Environment
@@ -98,11 +98,9 @@ On load, when `useSession()` is unauthenticated and SSO is enabled, `AuthClientS
 
 **Why reload used to stay signed in:** NextAuth keeps its own `next-auth` session JWT (up to 24h). A full page reload only called `/api/auth/session`, which trusted that JWT and **did not** re-check `auth_token` / `GET /auth/me`. Org logout elsewhere could clear SSO while idling.app still showed “signed in” until the NextAuth cookie expired.
 
-**Fix:** The NextAuth `session` callback runs `checkIdlingOrgSessionFromCookieHeader` (auth-store parity: `/auth/me` → `/auth/refresh` → `/auth/me`) on every session read. Only **confirmed** org logout (`logged_out`) clears `user.id` or strips the JWT. Auth worker **5xx / network** (`indeterminate`) does **not** sign you out.
+**Org session (same as other `*.idling.app` apps):** `checkIdlingOrgSession` = auth-store `checkAuth` (`GET /auth/me` → `POST /auth/refresh` → `GET /auth/me` on `/api/auth-api`). Client: `useIdlingOrgSsoClientLifecycle` — `checkAuth` when NextAuth is authenticated, 14 min `refreshAuth`, tab wake reschedules refresh (auth-store adapter parity). Server NextAuth does **not** call org SSO on every `auth()`. Drop NextAuth only when `checkAuth` returns **logged_out** after refresh, or the user signs out.
 
-**Open tabs without reload:** `useIdlingSsoNextAuthSessionReconcile` runs the **browser** same check (`/api/auth-api`) on **focus/visibility only** (not every mount). Client `signOut` only when org session is `logged_out`.
-
-**Canonical implementation:** `src/lib/idling-sso/checkIdlingOrgSession.ts` (single port of `@strixun/auth-store` `checkAuth`).
+**Canonical implementation:** `src/lib/idling-sso/checkIdlingOrgSession.ts` + `useIdlingOrgSsoClientLifecycle.ts`.
 
 **short.army** is a different registrable domain: `.idling.app` cookies are not sent there. Use OTP on short.army or the existing `bootstrapShortArmySessionFromIdling()` bridge (see Strixun `SHORT_ARMY_SSO_TRACE.md`).
 

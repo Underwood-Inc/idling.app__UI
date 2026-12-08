@@ -25,10 +25,30 @@ export async function fetchRadioPlaybackInfoForUser(
   return buildRadioPlaybackInfo(rows[0]);
 }
 
+function patchTouchesPlaybackState(patch: RadioPlaybackPatchInput): boolean {
+  return (
+    patch.stationName !== undefined ||
+    patch.nowPlaying !== undefined ||
+    patch.volume !== undefined
+  );
+}
+
 export async function patchRadioPlaybackStateForUser(
   userId: number,
   patch: RadioPlaybackPatchInput
 ): Promise<RadioPlaybackInfo> {
+  if (patch.volumeSyncAcrossDevices !== undefined) {
+    await sql`
+      UPDATE users
+      SET radio_volume_sync_across_devices = ${patch.volumeSyncAcrossDevices}
+      WHERE id = ${userId}
+    `;
+  }
+
+  if (!patchTouchesPlaybackState(patch)) {
+    return fetchRadioPlaybackInfoForUser(userId);
+  }
+
   const rows = await sql<RadioPlaybackUserRow[]>`
     SELECT radio_volume_sync_across_devices, radio_playback_state
     FROM users

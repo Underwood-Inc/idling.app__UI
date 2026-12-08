@@ -1,34 +1,42 @@
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { syncIdlingSsoNextAuthOnRemoteLogout } from './syncIdlingSsoNextAuthOnRemoteLogout';
 
-test('when NextAuth is authenticated but SSO probe is unauthenticated, signOut runs', async () => {
-  const signOut = vi.fn().mockResolvedValue(undefined);
-  const onCleared = vi.fn();
+vi.mock('./checkIdlingOrgSession', () => ({
+  checkIdlingOrgSessionFromBrowser: vi.fn(),
+}));
 
-  const cleared = await syncIdlingSsoNextAuthOnRemoteLogout({
-    nextAuthStatus: 'authenticated',
-    probe: async () => ({ kind: 'unauthenticated' }),
-    signOut,
-    onCleared,
-  });
+import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
 
-  expect(cleared).toBe(true);
-  expect(signOut).toHaveBeenCalledWith({ redirect: false });
-  expect(onCleared).toHaveBeenCalled();
+afterEach(() => {
+  vi.clearAllMocks();
 });
 
-test('when SSO probe is still authenticated, signOut is not called', async () => {
+test('does not signOut when checkAuth is indeterminate', async () => {
+  vi.mocked(checkIdlingOrgSessionFromBrowser).mockResolvedValue({
+    status: 'indeterminate',
+  });
   const signOut = vi.fn();
 
   const cleared = await syncIdlingSsoNextAuthOnRemoteLogout({
     nextAuthStatus: 'authenticated',
-    probe: async () => ({
-      kind: 'authenticated',
-      me: { customerId: 'cust-1' },
-    }),
     signOut,
   });
 
   expect(cleared).toBe(false);
   expect(signOut).not.toHaveBeenCalled();
+});
+
+test('signOut when checkAuth returns logged_out', async () => {
+  vi.mocked(checkIdlingOrgSessionFromBrowser).mockResolvedValue({
+    status: 'logged_out',
+  });
+  const signOut = vi.fn().mockResolvedValue(undefined);
+
+  const cleared = await syncIdlingSsoNextAuthOnRemoteLogout({
+    nextAuthStatus: 'authenticated',
+    signOut,
+  });
+
+  expect(cleared).toBe(true);
+  expect(signOut).toHaveBeenCalledWith({ redirect: false });
 });

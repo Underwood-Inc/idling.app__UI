@@ -1,8 +1,10 @@
 'use client';
 
 import { useRadioPlayer } from '@lib/context/RadioPlayerContext';
-import { updateUserPreferencesAction } from '@lib/actions/profile.actions';
-import { queueRadioPlaybackPatch } from '@lib/radio/radioPlaybackClient';
+import {
+  commitRadioPlaybackPatch,
+  queueRadioPlaybackPatch,
+} from '@lib/radio/radioPlaybackClient';
 import { radioPlaybackInfoAtom } from '@lib/state/radioPlaybackAtom';
 import { useAtom } from 'jotai';
 import { useSession } from 'next-auth/react';
@@ -27,20 +29,17 @@ export function useRadioVolumeSyncAcrossDevices() {
       setIsUpdating(true);
       setError(null);
 
-      const result = await updateUserPreferencesAction(session.user.id, {
-        radio_volume_sync_across_devices: next,
+      const info = await commitRadioPlaybackPatch({
+        volumeSyncAcrossDevices: next,
       });
 
-      if (!result.success) {
-        setError(result.error ?? 'Failed to update radio volume sync');
+      if (!info) {
+        setError('Failed to update radio volume sync');
         setIsUpdating(false);
         return;
       }
 
-      setEnvelope((prev) => ({
-        volumeSyncAcrossDevices: next,
-        state: prev?.state ?? null,
-      }));
+      setEnvelope(info);
 
       if (next && handle) {
         queueRadioPlaybackPatch({ volume: handle.getVolume() });

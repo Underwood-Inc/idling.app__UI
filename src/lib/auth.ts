@@ -1,14 +1,7 @@
 import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
-import {
-  emptyGatedNextAuthSession,
-  evaluateIdlingSsoNextAuthGate,
-  stripGatedNextAuthJwtToken,
-} from '@lib/idling-sso/applyIdlingSsoNextAuthGate';
-import { buildRequestCookieHeader } from '@lib/idling-sso/buildRequestCookieHeader';
 import { createIdlingSsoCredentialsProvider } from '@lib/idling-sso/idlingSsoCredentialsProvider';
 import { createLogger } from '@lib/logging';
 import NextAuth from 'next-auth';
-import { cookies } from 'next/headers';
 import { Pool } from 'pg';
 import { authConfig, buildLegacyOAuthProviders } from '../auth.config';
 import CustomPostgresAdapter from './adapter';
@@ -65,15 +58,6 @@ export const nextAuth = NextAuth({
         };
       }
 
-      if (token?.databaseId) {
-        const cookieStore = await cookies();
-        const cookieHeader = buildRequestCookieHeader(cookieStore.getAll());
-        const gate = await evaluateIdlingSsoNextAuthGate({ cookieHeader });
-        if (!gate.allowSession) {
-          return emptyGatedNextAuthSession();
-        }
-      }
-
       return session;
     },
     jwt: async ({ token, user, account }) => {
@@ -110,14 +94,8 @@ export const nextAuth = NextAuth({
         token.providerAccountId = account.providerAccountId;
       }
 
-      if (token?.databaseId) {
-        const cookieStore = await cookies();
-        const cookieHeader = buildRequestCookieHeader(cookieStore.getAll());
-        const gate = await evaluateIdlingSsoNextAuthGate({ cookieHeader });
-        if (gate.stripJwt) {
-          return stripGatedNextAuthJwtToken(token);
-        }
-      }
+      // Org SSO sync runs on the client (`useIdlingOrgSsoClientLifecycle`) — do not mutate JWT from
+      // server org probes (was persisting stripped tokens → hours-later logout / PWA errors).
 
       return token;
     }

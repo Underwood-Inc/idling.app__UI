@@ -3,7 +3,7 @@ import { auth } from '@lib/auth';
 import type { Session } from 'next-auth';
 import { NAV_SELECTORS } from 'src/lib/test-selectors/components/nav.selectors';
 import { AuthAvatarServer } from '../auth-avatar/AuthAvatarServer';
-import { SignOut } from '../auth-buttons/AuthButtons';
+import { ClientSignOut } from '../auth-buttons/ClientAuthButtons';
 import { NavSignInLink } from './NavSignInLink';
 import { InstantLink } from '../ui/InstantLink';
 import { NavUserProfile } from './NavUserProfile';
@@ -39,7 +39,7 @@ export async function NavAuth({ session: sessionFromNav }: NavAuthProps = {}) {
         </InstantLink>
       </div>
 
-      <SignOut data-testid={NAV_SELECTORS.SIGN_OUT_BUTTON} />
+      <ClientSignOut data-testid={NAV_SELECTORS.SIGN_OUT_BUTTON} />
     </div>
   );
 }

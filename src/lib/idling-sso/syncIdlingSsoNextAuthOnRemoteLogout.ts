@@ -1,19 +1,15 @@
 import type { SessionContextValue, signOut } from 'next-auth/react';
-import {
-  probeIdlingAuthMeFromBrowser,
-  shouldClearNextAuthForRemoteIdlingSsoLogout,
-} from './idlingAuthMeProbe';
+import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
 
 export interface SyncIdlingSsoNextAuthOnRemoteLogoutDeps {
   nextAuthStatus: SessionContextValue['status'];
-  probe?: typeof probeIdlingAuthMeFromBrowser;
   signOut: typeof signOut;
   onCleared?: () => void;
 }
 
 /**
- * When the org SSO cookie was cleared on another *.idling.app tab/app, drop the
- * local NextAuth session so UI matches shared logout.
+ * Drop NextAuth when org `checkAuth` says logged out (me → refresh → me).
+ * Idling-only: on `indeterminate` keep NextAuth (dual session); fleet apps only have org cookies.
  */
 export async function syncIdlingSsoNextAuthOnRemoteLogout(
   deps: SyncIdlingSsoNextAuthOnRemoteLogoutDeps
@@ -22,9 +18,8 @@ export async function syncIdlingSsoNextAuthOnRemoteLogout(
     return false;
   }
 
-  const probe = deps.probe ?? probeIdlingAuthMeFromBrowser;
-  const result = await probe();
-  if (!shouldClearNextAuthForRemoteIdlingSsoLogout(result)) {
+  const check = await checkIdlingOrgSessionFromBrowser();
+  if (check.status !== 'logged_out') {
     return false;
   }
 

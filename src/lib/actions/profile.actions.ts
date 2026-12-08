@@ -93,8 +93,6 @@ export async function getUserProfileByDatabaseId(
       emoji_panel_behavior: user.emoji_panel_behavior || 'close_after_select',
       font_preference: user.font_preference || 'default',
       flair_preference: user.flair_preference || 'auto',
-      // Radio prefs load via radioPlaybackRepository (needs migration 0063 when used).
-      radio_volume_sync_across_devices: false,
     };
   } catch (error) {
     logger.error('Error fetching user profile by database ID', error as Error, {
@@ -165,7 +163,6 @@ export async function getUserProfileById(
       emoji_panel_behavior: user.emoji_panel_behavior || 'close_after_select',
       font_preference: user.font_preference || 'default',
       flair_preference: user.flair_preference || 'auto',
-      radio_volume_sync_across_devices: false,
     };
   } catch (error) {
     logger.error('Error fetching user profile by ID', error as Error, {
@@ -205,7 +202,6 @@ export async function updateUserProfile(
       planets: boolean;
       aurora: boolean;
     };
-    radio_volume_sync_across_devices?: boolean;
   }>
 ): Promise<UserProfileData | null> {
   try {
@@ -262,11 +258,6 @@ export async function updateUserProfile(
       setClauses.push(`background_animation_layers = $${paramIndex++}`);
       values.push(JSON.stringify(updates.background_animation_layers));
     }
-    if (updates.radio_volume_sync_across_devices !== undefined) {
-      setClauses.push(`radio_volume_sync_across_devices = $${paramIndex++}`);
-      values.push(updates.radio_volume_sync_across_devices);
-    }
-
     if (setClauses.length === 0) {
       return getUserProfileById(userId);
     }
@@ -309,7 +300,24 @@ export async function updateUserProfile(
 
     // Get the providerAccountId for the return value
     const userWithAccount = await sql`
-      SELECT u.*, a."providerAccountId"
+      SELECT
+        u.id,
+        u.name,
+        u.email,
+        u.bio,
+        u.location,
+        u.image,
+        u.created_at,
+        u.profile_public,
+        u.spacing_theme,
+        u.pagination_mode,
+        u.emoji_panel_behavior,
+        u.font_preference,
+        u.flair_preference,
+        u.background_movement_direction,
+        u.background_movement_speed,
+        u.background_animation_layers,
+        a."providerAccountId"
       FROM users u 
       LEFT JOIN accounts a ON u.id = a."userId"
       WHERE u.id = ${updatedUser.id}
@@ -345,9 +353,6 @@ export async function updateUserProfile(
         planets: true,
         aurora: true
       },
-      radio_volume_sync_across_devices: Boolean(
-        userRow.radio_volume_sync_across_devices
-      ),
     };
   } catch (error) {
     logger.error('Error updating user profile', error as Error, {
@@ -442,7 +447,6 @@ export async function updateUserPreferencesAction(
       planets: boolean;
       aurora: boolean;
     };
-    radio_volume_sync_across_devices?: boolean;
   }
 ): Promise<{
   success: boolean;
