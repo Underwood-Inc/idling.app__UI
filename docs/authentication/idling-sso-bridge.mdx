@@ -32,7 +32,7 @@ Refresh after OTP UI changes:
 | NextAuth Credentials `idling-sso` bridge | **Done** — cookie `/auth/me` + Postgres link by email |
 | Logout clears auth-api + NextAuth | **Done** — `logoutIdlingAuthSession` + `signOut` |
 | Cookie bootstrap (*.idling.app → NextAuth) | **Done** — `useIdlingSsoNextAuthBootstrap` |
-| Remote logout sync (SSO cleared elsewhere) | **Done** — `useIdlingOrgSsoClientLifecycle` + `confirmIdlingOrgSessionLoggedOut` |
+| Remote logout sync (SSO cleared elsewhere) | **Done** — `useIdlingOrgSsoClientLifecycle` (`checkAuth` parity) |
 | Legacy Google/Twitch providers | Gated — `AUTH_USE_IDLING_SSO=false` |
 
 ## Environment
@@ -98,7 +98,7 @@ On load, when `useSession()` is unauthenticated and SSO is enabled, `AuthClientS
 
 **Why reload used to stay signed in:** NextAuth keeps its own `next-auth` session JWT (up to 24h). A full page reload only called `/api/auth/session`, which trusted that JWT and **did not** re-check `auth_token` / `GET /auth/me`. Org logout elsewhere could clear SSO while idling.app still showed “signed in” until the NextAuth cookie expired.
 
-**Org session (same as other `*.idling.app` apps):** One hook — `useIdlingOrgSsoClientLifecycle` (`checkIdlingOrgSession` + 14 min refresh + PWA wake on `/api/auth-api`). Server NextAuth **never** re-probes org SSO on each `auth()` (that was deleting JWTs hours later). NextAuth `signOut` only if `confirmIdlingOrgSessionLoggedOut` passes **twice** (real fleet logout), or user clicks **Sign out**.
+**Org session (same as other `*.idling.app` apps):** `checkIdlingOrgSession` = auth-store `checkAuth` (`GET /auth/me` → `POST /auth/refresh` → `GET /auth/me` on `/api/auth-api`). Client: `useIdlingOrgSsoClientLifecycle` — `checkAuth` when NextAuth is authenticated, 14 min `refreshAuth`, tab wake reschedules refresh (auth-store adapter parity). Server NextAuth does **not** call org SSO on every `auth()`. Drop NextAuth only when `checkAuth` returns **logged_out** after refresh, or the user signs out.
 
 **Canonical implementation:** `src/lib/idling-sso/checkIdlingOrgSession.ts` + `useIdlingOrgSsoClientLifecycle.ts`.
 

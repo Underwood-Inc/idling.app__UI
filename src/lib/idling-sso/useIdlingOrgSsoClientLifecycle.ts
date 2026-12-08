@@ -1,8 +1,7 @@
 'use client';
 
 /**
- * Org SSO client lifecycle — `@strixun/auth-store` parity on `/api/auth-api`:
- * checkAuth on mount + tab wake, 14min proactive refresh, optional confirmed fleet logout sync.
+ * Org SSO — `@strixun/auth-store` adapter parity (`checkAuth` + 14min `refreshAuth` + visibility timer).
  */
 
 import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';

@@ -1,18 +1,20 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { syncIdlingSsoNextAuthOnRemoteLogout } from './syncIdlingSsoNextAuthOnRemoteLogout';
 
-vi.mock('./confirmIdlingOrgSessionLoggedOut', () => ({
-  confirmIdlingOrgSessionLoggedOutFromBrowser: vi.fn(),
+vi.mock('./checkIdlingOrgSession', () => ({
+  checkIdlingOrgSessionFromBrowser: vi.fn(),
 }));
 
-import { confirmIdlingOrgSessionLoggedOutFromBrowser } from './confirmIdlingOrgSessionLoggedOut';
+import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
 
 afterEach(() => {
   vi.clearAllMocks();
 });
 
-test('does not signOut when org logout is not confirmed', async () => {
-  vi.mocked(confirmIdlingOrgSessionLoggedOutFromBrowser).mockResolvedValue(false);
+test('does not signOut when checkAuth is indeterminate', async () => {
+  vi.mocked(checkIdlingOrgSessionFromBrowser).mockResolvedValue({
+    status: 'indeterminate',
+  });
   const signOut = vi.fn();
 
   const cleared = await syncIdlingSsoNextAuthOnRemoteLogout({
@@ -24,8 +26,10 @@ test('does not signOut when org logout is not confirmed', async () => {
   expect(signOut).not.toHaveBeenCalled();
 });
 
-test('signOut when org logout is confirmed twice', async () => {
-  vi.mocked(confirmIdlingOrgSessionLoggedOutFromBrowser).mockResolvedValue(true);
+test('signOut when checkAuth returns logged_out', async () => {
+  vi.mocked(checkIdlingOrgSessionFromBrowser).mockResolvedValue({
+    status: 'logged_out',
+  });
   const signOut = vi.fn().mockResolvedValue(undefined);
 
   const cleared = await syncIdlingSsoNextAuthOnRemoteLogout({

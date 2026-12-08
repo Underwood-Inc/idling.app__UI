@@ -1,5 +1,5 @@
 import type { SessionContextValue, signOut } from 'next-auth/react';
-import { confirmIdlingOrgSessionLoggedOutFromBrowser } from './confirmIdlingOrgSessionLoggedOut';
+import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
 
 export interface SyncIdlingSsoNextAuthOnRemoteLogoutDeps {
   nextAuthStatus: SessionContextValue['status'];
@@ -8,8 +8,8 @@ export interface SyncIdlingSsoNextAuthOnRemoteLogoutDeps {
 }
 
 /**
- * Drop NextAuth only when org SSO is **confirmed** logged out (double probe).
- * Never on `indeterminate` / one-shot 401 / network errors.
+ * Drop NextAuth when org `checkAuth` says logged out (me → refresh → me).
+ * Idling-only: on `indeterminate` keep NextAuth (dual session); fleet apps only have org cookies.
  */
 export async function syncIdlingSsoNextAuthOnRemoteLogout(
   deps: SyncIdlingSsoNextAuthOnRemoteLogoutDeps
@@ -18,8 +18,8 @@ export async function syncIdlingSsoNextAuthOnRemoteLogout(
     return false;
   }
 
-  const definitelyLoggedOut = await confirmIdlingOrgSessionLoggedOutFromBrowser();
-  if (!definitelyLoggedOut) {
+  const check = await checkIdlingOrgSessionFromBrowser();
+  if (check.status !== 'logged_out') {
     return false;
   }
 
