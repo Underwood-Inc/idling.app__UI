@@ -1,4 +1,5 @@
 import { isRadioPwaStartPath } from './isRadioPwaStartPath';
+import { isRadioShellAuxiliaryPath } from './isRadioShellAuxiliaryPath';
 
 /** Edge proxy: HTML navigations with PWA context cookie must stay on the radio start path. */
 export function shouldRedirectRadioPwaInstalledNavigation(
@@ -10,6 +11,10 @@ export function shouldRedirectRadioPwaInstalledNavigation(
   }
 
   if (pathname.startsWith('/api/')) {
+    return false;
+  }
+
+  if (isRadioShellAuxiliaryPath(pathname)) {
     return false;
   }
 

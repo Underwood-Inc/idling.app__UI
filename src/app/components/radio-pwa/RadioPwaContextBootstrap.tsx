@@ -1,13 +1,16 @@
 'use client';
 
-import { syncRadioPwaDomContext } from '@lib/radio-pwa/radioPwaClientContext';
+import { applyRadioPwaClientSession } from '@lib/radio-pwa/radioPwaClientSession';
+import { usePathname } from 'next/navigation';
 import { useLayoutEffect } from 'react';
 
-/** Sets `data-radio-pwa` on `<html>` after hydration for installed-PWA styling. */
+/** PWA cookie, DOM tags, and start-URL enforcement before interactive chrome mounts. */
 export function RadioPwaContextBootstrap() {
+  const pathname = usePathname();
+
   useLayoutEffect(() => {
-    syncRadioPwaDomContext();
-  }, []);
+    applyRadioPwaClientSession(pathname);
+  }, [pathname]);
 
   return null;
 }

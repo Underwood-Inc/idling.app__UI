@@ -1939,16 +1939,10 @@
     gap: 0.3rem;
   }
 
-  .volume,
-  .player[data-dock-viz-backdrop='true'] .volume,
-  .player[data-visualizer-mode='true'] .volume {
-    flex: 1 1 9rem;
-    min-width: 8.5rem;
-    max-width: 13rem;
-  }
-
-  .volume [data-volume-track] {
-    min-width: 5.5rem;
+  .dockTransport,
+  .dockVolume,
+  .toolsVolumeGap {
+    display: none;
   }
 }
 

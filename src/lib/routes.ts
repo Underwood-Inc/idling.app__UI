@@ -1,5 +1,6 @@
 // Route enum for type safety
 import { RADIO_PWA_MANIFEST_HREF } from './radio-pwa/constants';
+import { isRadioDesktopAppPath } from './radio-pwa/isRadioDesktopAppPath';
 
 export enum ROUTE_KEYS {
   ROOT = 'ROOT',
@@ -155,6 +156,7 @@ export const DISABLED_PATHS = [NAV_PATHS.GAME, NAV_PATHS.COINS];
 
 /** PWA manifest start_url and shell routing. */
 export {
+  IDLING_RADIO_DESKTOP_APP_PATH,
   IDLING_RADIO_PWA_SHELL_HEADER,
   IDLING_RADIO_PWA_START_PATH,
   RADIO_PWA_CONTEXT_COOKIE_NAME,
@@ -214,6 +216,7 @@ export function isPublicApiPath(pathname: string): boolean {
 export function isPublicPagePath(pathname: string): boolean {
   return (
     PUBLIC_ROUTES.includes(pathname) ||
+    isRadioDesktopAppPath(pathname) ||
     pathname.startsWith('/profile/') ||
     pathname.startsWith('/products/') ||
     pathname.startsWith('/auth/')

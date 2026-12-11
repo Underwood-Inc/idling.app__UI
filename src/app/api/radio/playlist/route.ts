@@ -10,7 +10,7 @@ const MAX_PLAYLIST_CHARS = 256 * 1024;
 const FETCH_TIMEOUT_MS = 8000;
 
 async function getHandler(request: NextRequest) {
-  const gate = await requireRadioApiSession();
+  const gate = await requireRadioApiSession(request);
   if (!gate.ok) {
     return gate.response;
   }

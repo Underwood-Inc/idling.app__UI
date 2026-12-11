@@ -5,7 +5,7 @@ import {
   isDocumentFullscreen,
   requestDocumentFullscreen,
 } from '@lib/fullscreen/documentFullscreen';
-import { isStandalonePwa } from '@lib/radio-pwa/isStandalonePwa';
+import { isRadioShellClient } from '@lib/radio-pwa/isRadioShellClient';
 import { usePersistedRadioFullscreenDisplay } from '@lib/hooks/usePersistedRadioFullscreenDisplay';
 import { useWebglVisualizerCapability } from '@lib/hooks/useWebglVisualizerCapability';
 import type { WebglVisualizerCapabilityState } from '@lib/hooks/useWebglVisualizerCapability';
@@ -144,7 +144,7 @@ export function VisualizerModeProvider({ children }: VisualizerModeProviderProps
   const enterVisualizerMode = useCallback(async () => {
     setIsActive(true);
 
-    if (isStandalonePwa()) {
+    if (isRadioShellClient()) {
       return;
     }
 
@@ -177,7 +177,7 @@ export function VisualizerModeProvider({ children }: VisualizerModeProviderProps
   }, [exitFullscreen]);
 
   const exitVisualizerMode = useCallback(async () => {
-    if (isStandalonePwa()) {
+    if (isRadioShellClient()) {
       return;
     }
 

@@ -19,7 +19,7 @@ function resolveStationStreamUrl(station: string, hostname: string): string | nu
 }
 
 async function getHandler(request: NextRequest) {
-  const gate = await requireRadioApiSession();
+  const gate = await requireRadioApiSession(request);
   if (!gate.ok) {
     return gate.response;
   }

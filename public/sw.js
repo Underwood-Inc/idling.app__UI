@@ -258,6 +258,19 @@ function createResponseWithMetadata(response, ttl) {
   });
 }
 
+function isOceObservedApiRequest(request) {
+  try {
+    const pathname = new URL(request.url).pathname;
+    return (
+      pathname.startsWith('/api/') &&
+      !pathname.startsWith('/api/auth/') &&
+      !pathname.startsWith('/api/auth-api/')
+    );
+  } catch {
+    return false;
+  }
+}
+
 function markIdlingSwCacheServed(response) {
   if (!response) {
     return response;
@@ -493,6 +506,8 @@ self.addEventListener('fetch', (event) => {
     event.request.url.includes('/api/auth/') ||
     event.request.url.includes('/api/auth-api/') ||
     event.request.url.includes('/api/radio/now-playing') ||
+    event.request.url.includes('/api/radio/playlist') ||
+    event.request.url.includes('/api/user/radio-playback') ||
     event.request.url.includes('/api/version')
   ) {
     return;
@@ -511,29 +526,25 @@ self.addEventListener('fetch', (event) => {
       
       // Check if we have a valid cached response
       if (cachedResponse && isCacheValid(cachedResponse, ttl)) {
-        // For critical paths, also verify freshness with HEAD request
-        if (
-          event.request.url.includes('/api/') &&
-          !event.request.url.includes('/api/auth/') &&
-          !event.request.url.includes('/api/auth-api/')
-        ) {
+        let serveValidCache = true;
+        // For API routes, verify freshness with HEAD; on network loss, do not mask OCE settlements.
+        if (isOceObservedApiRequest(event.request)) {
           try {
-            const headResponse = await fetch(event.request.url, { 
+            const headResponse = await fetch(event.request.url, {
               method: 'HEAD',
-              cache: 'no-cache'
+              cache: 'no-cache',
             });
-            
+
             const currentVersion = headResponse.headers.get('X-App-Version');
             const cachedVersion = cachedResponse.headers.get('X-App-Version');
-            
+
             if (currentVersion && cachedVersion && currentVersion !== cachedVersion) {
-              logger.info('Version mismatch detected', { 
+              logger.info('Version mismatch detected', {
                 url: event.request.url,
                 cached: cachedVersion,
-                current: currentVersion
+                current: currentVersion,
               });
-              
-              // Version mismatch, fetch fresh
+
               const freshResponse = await fetch(event.request, { cache: 'no-cache' });
               if (freshResponse.ok) {
                 const responseToCache = createResponseWithMetadata(freshResponse.clone(), ttl);
@@ -543,11 +554,13 @@ self.addEventListener('fetch', (event) => {
               return freshResponse;
             }
           } catch {
-            // If version check fails, use cached response
+            serveValidCache = false;
           }
         }
-        
-        return markIdlingSwCacheServed(cachedResponse);
+
+        if (serveValidCache) {
+          return markIdlingSwCacheServed(cachedResponse);
+        }
       }
 
       // Fetch fresh response
@@ -572,14 +585,18 @@ self.addEventListener('fetch', (event) => {
       } catch (error) {
         logger.warn('Fetch failed', { url: event.request.url, error });
         
-        // Return cached response even if expired, or offline page
-        if (cachedResponse) {
+        if (cachedResponse && !isOceObservedApiRequest(event.request)) {
           logger.info('Returning stale cached response due to network error');
           return markIdlingSwCacheServed(cachedResponse);
         }
-        
-        logger.info('Returning offline page');
-        return caches.match('/offline.html') || new Response('Offline', { status: 503 });
+
+        const offlinePage = await caches.match('/offline.html');
+        if (offlinePage) {
+          logger.info('Returning offline page');
+          return offlinePage;
+        }
+
+        return new Response('Offline', { status: 503 });
       }
     })()
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import { createLogger } from '@lib/logging';
+import { isTauriWebviewClient } from '@lib/radio-pwa/isTauriWebviewClient';
 import { enforceOneServiceWorker } from '@lib/utils/service-worker-cleanup';
 import { useEffect } from 'react';
 
@@ -15,6 +16,10 @@ const logger = createLogger({
 
 export function ServiceWorkerRegistration() {
   useEffect(() => {
+    if (isTauriWebviewClient()) {
+      return;
+    }
+
     if ('serviceWorker' in navigator) {
       // Skip service worker registration in development to avoid chunk loading issues
       const isDev = process.env.NODE_ENV !== 'production';

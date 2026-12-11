@@ -7,8 +7,8 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-async function getHandler() {
-  const gate = await requireRadioApiSession();
+async function getHandler(request: NextRequest) {
+  const gate = await requireRadioApiSession(request);
   if (!gate.ok) {
     return gate.response;
   }
@@ -18,7 +18,7 @@ async function getHandler() {
 }
 
 async function putHandler(request: NextRequest) {
-  const gate = await requireRadioApiSession();
+  const gate = await requireRadioApiSession(request);
   if (!gate.ok) {
     return gate.response;
   }
