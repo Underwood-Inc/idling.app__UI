@@ -15,12 +15,18 @@ import {
   type RadioPlayerAccountMenuPlacement,
 } from './radioPlayerAccountMenuPosition';
 import { resolveRadioPlayerAccountMenuPortalRoot } from './radioPlayerAccountMenuPortal';
+import { RadioPlayerVolumeStepper } from './RadioPlayerVolumeStepper';
 import styles from './RadioPlayerAccountMenu.module.css';
 import { useRadioCopy } from './useRadioCopy';
 
 export interface RadioPlayerAccountMenuProps {
   onOpenSavedSongs: () => void;
   onOpenSettings: () => void;
+  volume: number;
+  onVolumeChange: (level: number) => void;
+  onPreviousStation: () => void;
+  onNextStation: () => void;
+  canSkipStations: boolean;
 }
 
 interface RadioPlayerAccountMenuPanelStyle extends CSSProperties {
@@ -31,6 +37,11 @@ interface RadioPlayerAccountMenuPanelStyle extends CSSProperties {
 export function RadioPlayerAccountMenu({
   onOpenSavedSongs,
   onOpenSettings,
+  volume,
+  onVolumeChange,
+  onPreviousStation,
+  onNextStation,
+  canSkipStations,
 }: RadioPlayerAccountMenuProps) {
   const { account, aria } = useRadioCopy();
   const openSignInModal = useSignInModal();
@@ -188,6 +199,45 @@ export function RadioPlayerAccountMenu({
             <div className={styles.divider} />
           </>
         )}
+
+        <div className={styles.mobileOverflow} data-testid="radio-account-mobile-overflow">
+          <p className={styles.sectionLabel}>{aria.stationTransport}</p>
+          <div className={styles.mobileTransportRow}>
+            <button
+              type="button"
+              className={`${styles.menuItem} no-glass`}
+              role="menuitem"
+              disabled={!canSkipStations}
+              data-testid="radio-account-previous-station"
+              onClick={() => {
+                close();
+                onPreviousStation();
+              }}
+            >
+              <SiteIcon id="arrowLeft" sizeRem={0.85} title="" />
+              {aria.previousStation}
+            </button>
+            <button
+              type="button"
+              className={`${styles.menuItem} no-glass`}
+              role="menuitem"
+              disabled={!canSkipStations}
+              data-testid="radio-account-next-station"
+              onClick={() => {
+                close();
+                onNextStation();
+              }}
+            >
+              <SiteIcon id="arrowRight" sizeRem={0.85} title="" />
+              {aria.nextStation}
+            </button>
+          </div>
+          <p className={styles.sectionLabel}>{aria.volume}</p>
+          <div className={styles.mobileVolume}>
+            <RadioPlayerVolumeStepper volume={volume} onChange={onVolumeChange} />
+          </div>
+          <div className={styles.divider} />
+        </div>
 
         <button
           type="button"

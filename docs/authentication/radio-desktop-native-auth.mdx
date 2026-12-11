@@ -1,0 +1,42 @@
+---
+title: Radio desktop — native Bearer auth
+description: OTP and API access for the Idling Radio desktop app without fleet cookie SSO.
+---
+
+# Radio desktop — native Bearer auth
+
+The **Idling Radio desktop** app is a local SPA. It does **not** use NextAuth or `auth_token` cookies on a web origin. It signs in with **email OTP** against the **auth worker**, stores **Bearer tokens** on the device, and calls radio APIs with `Authorization: Bearer`.
+
+## Auth worker contract
+
+Registered native client id: `idling-radio-desktop`.
+
+On `POST /auth/verify-otp`, send either:
+
+- Header `X-Idling-Native-Client: idling-radio-desktop`, or
+- JSON body `client_id` + `token_delivery: "body"`
+
+The worker returns the usual OAuth token JSON (`access_token`, `refresh_token`, …) and **skips** `Set-Cookie` for fleet SSO domains.
+
+Rust desktop clients call the worker with `X-OTP-API-Key` (tenant key). CORS does not apply to native HTTP clients.
+
+## API host (idling.app Next API)
+
+Radio routes use `requireRadioCustomerSession`:
+
+1. **Browser / PWA** — existing NextAuth session → Postgres `userId`.
+2. **Desktop** — `Authorization: Bearer` → `/auth/me` + optional `/auth/session/nextauth-bridge` for email → link `idling-sso` account → same Postgres `userId`.
+
+`GET /api/radio/session` returns `{ userId, customerId, displayName }` for the desktop session provider.
+
+Implementations: `src/lib/radio/requireRadioCustomerSession.ts`, `src/lib/radio/resolveRadioBearerUserId.ts`, `src/lib/radio/isRadioBearerApiPath.ts` (Next.js `src/proxy.ts` passthrough for Bearer on radio routes).
+
+## Shipping (existing CI/CD — no manual deploy guesswork)
+
+| Piece | Repository | What runs on merge |
+| ----- | ---------- | ------------------ |
+| **OTP auth worker** (`auth.idling.app`) | `strixun-stream-suite-git` | `.github/workflows/deploy-manager.yml` on **`master` push** (and `workflow_dispatch`); PRs run **`pr-health-check.yml`** (includes `serverless/otp-auth-service` dry-run). Native client code: `serverless/otp-auth-service/shared/native-clients.ts`, `verify-otp.ts`, `session-bridge.ts`, `refresh.ts`. |
+| **Radio API + proxy** | `idling.app__UI` | `.github/workflows/quality-assurance.yml` on PRs; **`.github/workflows/deploy.yml` on `master` push** (SSH deploy to app server). |
+| **Desktop shell** | `apps/idling-radio-desktop` | Separate repo — release/build outside the idling.app UI deploy workflow. |
+
+Open **separate PRs** in each repo that owns the code; nothing in this doc implies a cross-repo merge.

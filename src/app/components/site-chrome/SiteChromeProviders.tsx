@@ -12,10 +12,12 @@ import { ClarityUserIdentifier, MicrosoftClarity } from '@lib/observability';
 import { SessionProvider } from 'next-auth/react';
 import { ToastViewport } from '@molecules/toast/ToastViewport';
 import type { ReactNode } from 'react';
+import type { SiteChromeSurface } from './siteChromeSurface';
 import { AuthClientSessionGuard } from '../auth/AuthClientSessionGuard';
 import { AmbientStarfieldProvider } from '../ambient-background';
 import { IdlingLocaleProvider } from '../locale/IdlingLocaleProvider';
 import { RadioPlayerMountWrapper } from '../radio-player/RadioPlayerMountWrapper';
+import { RadioPwaStandaloneRedirect } from '../radio-pwa/RadioPwaStandaloneRedirect';
 import { RadioPwaStandaloneVisualizerBootstrap } from '../radio-pwa/RadioPwaStandaloneVisualizerBootstrap';
 import { ServiceWorkerRegistration } from '../service-worker/ServiceWorkerRegistration';
 import { AmbientBackgroundWrapper } from '../ui/ClientWrappers';
@@ -23,17 +25,23 @@ import { VisualizerModeGate } from '../visualizer-mode/VisualizerModeGate';
 
 export interface SiteChromeProvidersProps {
   children: ReactNode;
+  surface?: SiteChromeSurface;
 }
 
-export function SiteChromeProviders({ children }: SiteChromeProvidersProps) {
+export function SiteChromeProviders({
+  children,
+  surface = 'marketing-site',
+}: SiteChromeProvidersProps) {
+  const radioApp = surface === 'radio-app';
+
   return (
     <OceProvider>
     <AmbientStarfieldProvider>
       <AmbientBackgroundWrapper />
-      <MicrosoftClarity />
+      {!radioApp ? <MicrosoftClarity /> : null}
       <SessionProvider refetchOnWindowFocus={false}>
         <AuthClientSessionGuard />
-        <ClarityUserIdentifier />
+        {!radioApp ? <ClarityUserIdentifier /> : null}
         <IdlingLocaleProvider>
         <UserPreferencesProvider>
           <OverlayProvider>
@@ -42,6 +50,7 @@ export function SiteChromeProviders({ children }: SiteChromeProvidersProps) {
                 <UserDataBatchProvider>
                   <RadioPlayerProvider>
                     <VisualizerModeProvider>
+                      <RadioPwaStandaloneRedirect />
                       <RadioPwaStandaloneVisualizerBootstrap />
                       {children}
                       <div data-visualizer-layout>

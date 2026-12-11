@@ -1,3 +1,14 @@
+import { applyRadioDesktopShellRequestHeaders } from '@lib/radio-pwa/applyRadioDesktopShellRequest';
+import {
+  hasBearerAuthorizationHeader,
+  isRadioBearerApiPath,
+} from '@lib/radio/isRadioBearerApiPath';
+import { IDLING_RADIO_PWA_START_PATH } from '@lib/radio-pwa/constants';
+import { isRadioDesktopAppPath } from '@lib/radio-pwa/isRadioDesktopAppPath';
+import { isRadioPwaStartPath } from '@lib/radio-pwa/isRadioPwaStartPath';
+import { isRadioShellAuxiliaryPath } from '@lib/radio-pwa/isRadioShellAuxiliaryPath';
+import { hasRadioPwaContextCookie } from '@lib/radio-pwa/radioPwaContextCookie';
+import { shouldRedirectRadioPwaInstalledNavigation } from '@lib/radio-pwa/radioPwaNavigationPolicy';
 import {
   isPublicApiPath,
   isPublicInfraPath,
@@ -40,6 +51,20 @@ export default auth(async (req: NextRequest & { auth: any }) => {
       // Full database validation will happen in the actual API routes
 
       if (!session) {
+        const bearerForRadio =
+          isRadioBearerApiPath(nextUrl.pathname) &&
+          hasBearerAuthorizationHeader(req.headers.get('authorization'));
+
+        if (bearerForRadio) {
+          const response = NextResponse.next();
+          const secureHeaders = getSecureCacheBustingHeaders();
+          Object.entries(secureHeaders).forEach(([key, value]) => {
+            response.headers.set(key, value);
+          });
+          response.headers.set('X-Radio-Bearer-Passthrough', 'true');
+          return response;
+        }
+
         const response = NextResponse.json(
           {
             error: 'Authentication required',
@@ -77,6 +102,31 @@ export default auth(async (req: NextRequest & { auth: any }) => {
 
     // Continue to API route for public routes
     return NextResponse.next();
+  }
+
+  const hasPwaContextCookie = hasRadioPwaContextCookie(req);
+
+  if (
+    !nextUrl.pathname.startsWith('/api/') &&
+    hasPwaContextCookie &&
+    shouldRedirectRadioPwaInstalledNavigation(nextUrl.pathname, true) &&
+    !isRadioShellAuxiliaryPath(nextUrl.pathname)
+  ) {
+    const redirectUrl = new URL(IDLING_RADIO_PWA_START_PATH, nextUrl);
+    redirectUrl.search = nextUrl.search;
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  // Standalone radio app surface — lean SSR shell, same auth/API stack as the main site.
+  if (
+    isRadioDesktopAppPath(nextUrl.pathname) ||
+    (hasPwaContextCookie && isRadioPwaStartPath(nextUrl.pathname))
+  ) {
+    return NextResponse.next({
+      request: {
+        headers: applyRadioDesktopShellRequestHeaders(req.headers),
+      },
+    });
   }
 
   // Handle page route authentication with universal security checking

@@ -17,6 +17,7 @@ description: 'Living catalog of shipped and offered products with repo paths, hu
 | overlane | `scs-telemetry-overlay` | `/products/showcase/overlane` | 2026-11-26 | `tauri.conf.json`, `src/lib.rs`, `src/main.rs` |
 | mappy | `apps/mappy` | `/products/showcase/mappy` | 2026-11-26 | `package.json`, `src-tauri/tauri.conf.json` |
 | hello-desktop | `apps/hello-desktop` | `/products/ensemble/hello-desktop` | 2026-11-26 | `package.json`, `src-tauri/tauri.conf.json` |
+| idling-radio-desktop | `apps/idling-radio-desktop` | `/products/ensemble/idling-radio-desktop` | 2026-12-08 | `package.json`, `src-tauri/tauri.conf.json` |
 | astral-hearth | `astral-hearth/typescript-version` | `/products/ensemble/astral-hearth` | 2026-11-26 | `package.json`, `src/server.ts` |
 | astral-hearth-desktop | `apps/astral-hearth-desktop` | `/products/ensemble/astral-hearth-desktop` | 2026-11-26 | `package.json`, `src-tauri/tauri.conf.json` |
 | mappy-maps-cdn | `mappy-public` + `apps/mappy/scripts` | `/products/ensemble/mappy-maps-cdn` | 2026-11-26 | `catalog.json`, `official-maps-r2.mjs` |

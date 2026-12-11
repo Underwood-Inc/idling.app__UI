@@ -14,7 +14,7 @@ description: 'Radio install manifest, service worker caching, and standalone she
 | Files | `public/manifest.json`, `public/idling-radio.webmanifest` (same payload) |
 | `id` | `/idling-radio` |
 | `display` | `standalone` |
-| `start_url` | `/` |
+| `start_url` | `/radio/desktop` |
 | `scope` | `/` |
 | `theme_color` / `background_color` | `#0a0a0e` (`RADIO_PWA_THEME_COLOR`) |
 | Icons | `192`, `512` maskable PNG + `180` apple-touch |

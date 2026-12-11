@@ -7,7 +7,11 @@ describe('shouldRedirectRadioPwaInstalledNavigation', () => {
   });
 
   test('when PWA cookie is set on start path, does not redirect', () => {
-    expect(shouldRedirectRadioPwaInstalledNavigation('/', true)).toBe(false);
+    expect(shouldRedirectRadioPwaInstalledNavigation('/radio/desktop', true)).toBe(false);
+  });
+
+  test('when PWA cookie is set on marketing home, redirects to radio start', () => {
+    expect(shouldRedirectRadioPwaInstalledNavigation('/', true)).toBe(true);
   });
 
   test('when PWA cookie is set off start path, redirects', () => {
@@ -18,5 +22,9 @@ describe('shouldRedirectRadioPwaInstalledNavigation', () => {
     expect(shouldRedirectRadioPwaInstalledNavigation('/api/radio/playlist', true)).toBe(
       false
     );
+  });
+
+  test('when PWA cookie is set on auth callback path, does not redirect', () => {
+    expect(shouldRedirectRadioPwaInstalledNavigation('/auth/callback', true)).toBe(false);
   });
 });

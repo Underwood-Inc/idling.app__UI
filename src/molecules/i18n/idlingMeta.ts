@@ -78,6 +78,14 @@ export function buildHomePageMetadata(): Metadata {
   };
 }
 
+export function buildRadioDesktopPageMetadata(): Metadata {
+  const site = resolveMetaCopy().site;
+  return {
+    title: 'Idling Radio',
+    description: site.description,
+  };
+}
+
 export function buildPortfolioPageMetadata(): Metadata {
   const meta = resolveMetaCopy();
   return {

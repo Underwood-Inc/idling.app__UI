@@ -1,8 +1,8 @@
-import { isStandalonePwa } from './isStandalonePwa';
+import { isRadioShellClient } from './isRadioShellClient';
 
-/** Tags `<html>` for standalone PWA styles only — no cookies, reloads, or redirects. */
+/** Tags `<html>` for radio-only shell styles (PWA, Tauri, or context cookie). */
 export function syncRadioPwaDomContext(): void {
-  if (isStandalonePwa()) {
+  if (isRadioShellClient()) {
     document.documentElement.dataset.radioPwa = 'standalone';
     return;
   }

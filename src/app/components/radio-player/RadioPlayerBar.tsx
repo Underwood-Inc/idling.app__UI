@@ -1,7 +1,7 @@
 'use client';
 
 import { useRadioPlayer } from '@lib/context/RadioPlayerContext';
-import { isStandalonePwa } from '@lib/radio-pwa/isStandalonePwa';
+import { isRadioShellClient } from '@lib/radio-pwa/isRadioShellClient';
 import { useVisualizerMode } from '@lib/context/VisualizerModeContext';
 import { useRadioDockLayoutMetrics } from '@lib/hooks/useRadioDockLayoutMetrics';
 import { useRadioDockInlineVisualizer } from '@lib/hooks/useRadioDockInlineVisualizer';
@@ -101,14 +101,17 @@ import { RadioPlayerEqualizerPanel } from './RadioPlayerEqualizerPanel';
 import { RadioPlayerLocaleSection } from './RadioPlayerLocaleSection';
 import { RadioPlayerPanelResizeHandle } from './RadioPlayerPanelResizeHandle';
 import { RadioPlayerSettingSwitch } from './RadioPlayerSettingSwitch';
-import { RadioPlayerVolumeFader } from './RadioPlayerVolumeFader';
 import { RadioPlayerTrackTitleTip } from './RadioPlayerTrackTitleTip';
 import { RadioPlayerOverflowText } from './RadioPlayerOverflowText';
 import { RadioPlayerTrackSearchButton } from './RadioPlayerTrackSearchButton';
 import { RadioPlayerSongSaveButton } from './RadioPlayerSongSaveButton';
 import { RadioPlayerSavedSongsPanel } from './RadioPlayerSavedSongsPanel';
 import { RadioPlayerAccountMenu } from './RadioPlayerAccountMenu';
+import { RadioPlayerVolumeStepper } from './RadioPlayerVolumeStepper';
 import { useSignInModal } from '../auth/useSignInModal';
+
+export { RadioPlayerVolumeStepper } from './RadioPlayerVolumeStepper';
+export type { RadioPlayerVolumeStepperProps } from './RadioPlayerVolumeStepper';
 
 export interface RadioPlayerBarPlaybackState {
   isPlaying: boolean;
@@ -124,38 +127,7 @@ export interface RadioPlayerBarProps {
   handle?: RadioPlayerHandle | null;
 }
 
-export interface RadioPlayerVolumeStepperProps {
-  volume: number;
-  onChange: (level: number) => void;
-}
-
 const DENSITY_OPTIONS: BarVisualizerDensity[] = ['compact', 'normal', 'wide'];
-
-export function RadioPlayerVolumeStepper({ volume, onChange }: RadioPlayerVolumeStepperProps) {
-  const { aria } = useRadioCopy();
-  const pct = Math.round(volume * 100);
-  const isMuted = volume === 0;
-
-  return (
-    <div className={styles.volume} data-volume={pct}>
-      <button
-        type="button"
-        className={`${styles.volume__mute} no-glass`}
-        aria-label={isMuted ? aria.unmute : aria.mute}
-        title={isMuted ? aria.unmute : aria.mute}
-        onClick={() => {
-          onChange(isMuted ? 0.85 : 0);
-        }}
-      >
-        <SiteIcon id={isMuted ? 'ban' : 'megaphone'} sizeRem={0.9} title="" />
-      </button>
-      <RadioPlayerVolumeFader volume={volume} onChange={onChange} />
-      <span className={styles.volume__pct} aria-hidden="true">
-        {pct}
-      </span>
-    </div>
-  );
-}
 
 export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   const openSignInModal = useSignInModal();
@@ -1746,7 +1718,10 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
             />
           </button>
 
-          <div className={styles.transport} aria-label={radioAria.stationTransport}>
+          <div
+            className={`${styles.transport} ${styles.dockTransport}`}
+            aria-label={radioAria.stationTransport}
+          >
             <button
               type="button"
               className={`${styles.transportBtn} no-glass`}
@@ -1905,13 +1880,15 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
         ) : null}
 
         <div className={styles.tools}>
-          <RadioPlayerVolumeStepper
-            volume={playback.volume}
-            onChange={(level) => {
-              handle.setVolume(level);
-              setPlayback((current) => (current ? { ...current, volume: level } : current));
-            }}
-          />
+          <div className={styles.dockVolume}>
+            <RadioPlayerVolumeStepper
+              volume={playback.volume}
+              onChange={(level) => {
+                handle.setVolume(level);
+                setPlayback((current) => (current ? { ...current, volume: level } : current));
+              }}
+            />
+          </div>
 
           <span className={styles.toolsVolumeGap} aria-hidden="true" />
 
@@ -1921,7 +1898,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
             </div>
           ) : null}
 
-          {isStandalonePwa() ? (
+          {isRadioShellClient() ? (
             <button
               type="button"
               className={`${styles.toolIconBtn} no-glass`}
@@ -1963,6 +1940,18 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
           <span className={styles.toolsDivider} aria-hidden="true" />
 
           <RadioPlayerAccountMenu
+            volume={playback.volume}
+            onVolumeChange={(level) => {
+              handle.setVolume(level);
+              setPlayback((current) => (current ? { ...current, volume: level } : current));
+            }}
+            canSkipStations={canSkipStations}
+            onPreviousStation={() => {
+              skipStation('previous');
+            }}
+            onNextStation={() => {
+              skipStation('next');
+            }}
             onOpenSavedSongs={() => {
               togglePanel('savedSongs');
             }}

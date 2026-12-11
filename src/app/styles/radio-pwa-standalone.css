@@ -15,3 +15,19 @@ html[data-radio-pwa='standalone'] body.has-radio-player {
 }
 
 /* Inner radial/canvas sizing lives in VisualizerMode.module.css inside the portaled overlay shell. */
+
+html[data-radio-pwa='standalone'] .radio-desktop-app-surface {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+html[data-radio-pwa='standalone'] .idling-toast-viewport {
+  z-index: 10010;
+}
+
+html[data-radio-pwa='standalone'] .idling-toast-viewport--top-right,
+html[data-radio-pwa='standalone'] .idling-toast-viewport--top-left {
+  top: max(0.75rem, env(safe-area-inset-top));
+}

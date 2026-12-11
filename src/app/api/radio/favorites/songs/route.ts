@@ -15,8 +15,8 @@ function isDraft(value: unknown): value is RadioSongFavoriteDraft {
   return typeof draft.display === 'string' && typeof draft.stationName === 'string';
 }
 
-async function getHandler() {
-  const gate = await requireRadioApiSession();
+async function getHandler(request: NextRequest) {
+  const gate = await requireRadioApiSession(request);
   if (!gate.ok) {
     return gate.response;
   }
@@ -26,7 +26,7 @@ async function getHandler() {
 }
 
 async function putHandler(request: NextRequest) {
-  const gate = await requireRadioApiSession();
+  const gate = await requireRadioApiSession(request);
   if (!gate.ok) {
     return gate.response;
   }

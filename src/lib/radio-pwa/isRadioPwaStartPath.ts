@@ -6,8 +6,5 @@ export function isRadioPwaStartPath(pathname: string): boolean {
     return true;
   }
 
-  return (
-    IDLING_RADIO_PWA_START_PATH !== '/' &&
-    pathname === `${IDLING_RADIO_PWA_START_PATH}/`
-  );
+  return pathname === `${IDLING_RADIO_PWA_START_PATH}/`;
 }

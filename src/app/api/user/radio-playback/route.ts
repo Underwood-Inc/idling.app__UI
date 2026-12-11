@@ -1,5 +1,5 @@
-import { auth } from '@lib/auth';
 import { withUniversalEnhancements } from '@lib/api/withUniversalEnhancements';
+import { requireRadioCustomerSession } from '@lib/radio/requireRadioCustomerSession';
 import { patchRadioPlaybackStateForUser } from '@lib/radio/radioPlaybackRepository';
 import type {
   RadioNowPlayingSnapshot,
@@ -46,16 +46,11 @@ function parsePatchBody(raw: unknown): RadioPlaybackPatchInput | null {
 }
 
 async function patchHandler(req: NextRequest): Promise<NextResponse> {
-  const session = await auth();
-  const userIdRaw = session?.user?.id;
-  if (!userIdRaw) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const gate = await requireRadioCustomerSession(req);
+  if (!gate.ok) {
+    return gate.response;
   }
-
-  const userId = parseInt(String(userIdRaw), 10);
-  if (Number.isNaN(userId)) {
-    return NextResponse.json({ error: 'Invalid session' }, { status: 401 });
-  }
+  const userId = gate.userId;
 
   let json: unknown;
   try {
