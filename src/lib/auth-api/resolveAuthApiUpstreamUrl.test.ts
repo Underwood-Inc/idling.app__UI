@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   IDLING_AUTH_API_DEFAULT_UPSTREAM,
-  isIdlingSsoAuthEnabled,
   resolveAuthApiMeServerUrl,
   resolveAuthApiNextauthBridgeServerUrl,
   resolveAuthApiPublicBaseUrl,
@@ -13,7 +12,6 @@ const ENV_KEYS = [
   'NEXTAUTH_URL',
   'NEXT_PUBLIC_AUTH_API_URL',
   'NEXT_PUBLIC_AUTH_API_PROXY_PATH',
-  'AUTH_USE_IDLING_SSO',
 ] as const;
 
 function clearAuthEnv(): void {
@@ -38,12 +36,6 @@ describe('resolveAuthApiUpstreamUrl', () => {
 
   test('resolveAuthApiPublicBaseUrl defaults to same-origin proxy', () => {
     expect(resolveAuthApiPublicBaseUrl()).toBe('/api/auth-api');
-  });
-
-  test('isIdlingSsoAuthEnabled is on unless AUTH_USE_IDLING_SSO=false', () => {
-    expect(isIdlingSsoAuthEnabled()).toBe(true);
-    process.env.AUTH_USE_IDLING_SSO = 'false';
-    expect(isIdlingSsoAuthEnabled()).toBe(false);
   });
 
   test('resolveAuthApiMeServerUrl hits auth worker directly even when NEXTAUTH_URL is set', () => {

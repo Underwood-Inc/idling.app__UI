@@ -382,8 +382,8 @@ const SmartCacheStatus: React.FC = () => {
         className="cache-status__refresh"
         onClick={handleRefreshCurrentPage}
         disabled={isRefreshing || isClearing}
-        title="Refresh current page cache (hard refresh)"
-        aria-label="Empty cache and hard refresh current page"
+        title="Re-probe cache metadata (no page reload)"
+        aria-label="Re-probe cache metadata without reloading the page"
       >
         {isRefreshing ? '⟳' : '↻'}
       </button>
@@ -445,7 +445,7 @@ const SmartCacheStatus: React.FC = () => {
 
           <div className="cache-status__detail-item">
             <strong>Actions:</strong>
-            <div>↻ Hard refresh current page</div>
+            <div>↻ Re-probe cache (no reload)</div>
             <div>🧹 Logout + clear all + restart SW</div>
           </div>
         </div>

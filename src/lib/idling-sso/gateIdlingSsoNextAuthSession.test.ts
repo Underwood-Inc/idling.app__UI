@@ -7,7 +7,6 @@ afterEach(() => {
 });
 
 test('when SSO is enabled and org cookies are absent, NextAuth session is not allowed', async () => {
-  vi.stubEnv('AUTH_USE_IDLING_SSO', 'true');
 
   const result = await gateIdlingSsoNextAuthSession({
     cookieHeader: 'next-auth.session-token=abc',
@@ -17,7 +16,6 @@ test('when SSO is enabled and org cookies are absent, NextAuth session is not al
 });
 
 test('when access cookie expired but refresh succeeds, NextAuth session is allowed', async () => {
-  vi.stubEnv('AUTH_USE_IDLING_SSO', 'true');
 
   const fetchMock = vi
     .fn()
@@ -44,7 +42,6 @@ test('when access cookie expired but refresh succeeds, NextAuth session is allow
 });
 
 test('when SSO is enabled and /auth/me succeeds, NextAuth session is allowed', async () => {
-  vi.stubEnv('AUTH_USE_IDLING_SSO', 'true');
 
   vi.stubGlobal(
     'fetch',

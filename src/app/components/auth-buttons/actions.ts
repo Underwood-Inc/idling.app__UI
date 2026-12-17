@@ -1,18 +1,8 @@
 'use server';
 
-import { signIn, signOut } from 'src/lib/auth';
+import { signOut } from 'src/lib/auth';
 import { NAV_PATHS } from 'src/lib/routes';
 import { getSecureCacheBustingHeaders } from 'src/lib/security/secure-logout';
-import { SignInProviders } from './types';
-
-export async function signInAction(
-  provider: SignInProviders,
-  redirectTo?: string
-) {
-  await signIn(provider, {
-    redirectTo: redirectTo || NAV_PATHS.ROOT
-  });
-}
 
 /**
  * SECURITY CRITICAL: Server-side secure logout action

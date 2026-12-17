@@ -17,7 +17,7 @@ const NoCacheStatus: React.FC = () => {
     try {
       await resetOperatorSiteCaches();
     } catch {
-      // reload is the success path; errors are non-fatal for operator UI
+      // errors are non-fatal for operator UI
     } finally {
       setIsClearing(false);
     }
@@ -33,7 +33,7 @@ const NoCacheStatus: React.FC = () => {
         className="cache-status__refresh"
         onClick={clearAllCaches}
         disabled={isClearing}
-        title="Sign out, clear site data and service workers, then reload"
+        title="Sign out and clear site data and service workers (no page reload)"
         aria-label="Sign out and clear all site data"
       >
         {isClearing ? '⟳' : '🧹'}

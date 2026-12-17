@@ -53,17 +53,6 @@ function CallbackOAuthConflict({ provider }: { provider?: string }) {
           </div>
 
           <div className="callback__solution-option">
-            <h4>{conflict.option2Title}</h4>
-            <p>{interpolateCatalogCopy(conflict.option2Description, vars)}</p>
-            <InstantLink
-              href={`/auth/unlink-account?provider=${provider || 'oauth'}`}
-              className="callback__button callback__button--secondary"
-            >
-              {conflict.option2Button}
-            </InstantLink>
-          </div>
-
-          <div className="callback__solution-option">
             <h4>{conflict.option3Title}</h4>
             <p>{conflict.option3Description}</p>
             <InstantLink

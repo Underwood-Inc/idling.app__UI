@@ -216,31 +216,14 @@ export const OCE = {
   },
 
   /**
-   * Same-origin `/api` `fetch` with auth redirect handling (401 → sign-in, 403 → home).
+   * Same-origin `/api` `fetch`. Returns 401/403 responses for callers to handle in React
+   * (sign-in modal, `useSession`, etc.) — never `location.href` or storage wipes here.
    */
   async apiFetch(endpoint: string, init?: OCEFetchInit): Promise<Response> {
     const path = endpoint.startsWith('/api')
       ? endpoint
       : `/api${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
-    const response = await OCE.noCacheFetch(path, init);
-
-    if (response.status === 401) {
-      if (typeof window !== 'undefined') {
-        sessionStorage.clear();
-        localStorage.clear();
-        window.location.href = '/api/auth/signin';
-      }
-      throw new Error('Authentication required');
-    }
-    if (response.status === 403) {
-      if (typeof window !== 'undefined') {
-        sessionStorage.clear();
-        localStorage.clear();
-        window.location.href = '/';
-      }
-      throw new Error('Access denied');
-    }
-    return response;
+    return OCE.noCacheFetch(path, init);
   },
 
   /**

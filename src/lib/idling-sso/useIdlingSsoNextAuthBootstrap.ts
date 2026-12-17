@@ -1,6 +1,5 @@
 'use client';
 
-import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { shouldSuppressIdlingSsoBootstrap } from '@lib/idling-sso/idlingSsoBootstrapSuppression';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef } from 'react';
@@ -17,9 +16,6 @@ export function useIdlingSsoNextAuthBootstrap(): void {
   const bootstrapAttemptedRef = useRef(false);
 
   useEffect(() => {
-    if (!isIdlingSsoClientEnabled()) {
-      return;
-    }
     if (status !== 'unauthenticated') {
       return;
     }

@@ -6,7 +6,6 @@
  * No visibility-change listener — tab focus must not trigger org checkAuth.
  */
 
-import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef } from 'react';
 import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
@@ -34,10 +33,6 @@ export function useIdlingOrgSsoClientLifecycle(): void {
   statusRef.current = status;
 
   useEffect(() => {
-    if (!isIdlingSsoClientEnabled()) {
-      return;
-    }
-
     const clearRefreshTimer = () => {
       if (refreshTimerRef.current !== null) {
         clearTimeout(refreshTimerRef.current);

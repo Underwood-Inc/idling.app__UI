@@ -22,8 +22,8 @@ Default export enhanced footer combining Cache API inspection, service worker me
 ## UI
 
 - Indicator classes: live / cached / **stale** (`isStale`).
-- ↻ `handleRefreshCurrentPage` — `window.location.reload()`.
-- 🧹 `handleClearAllCache` — storage + IndexedDB (preserved radio DBs) + SW REFRESH_CACHE + unregister + delete caches + re-register `/sw.js` + navigate `/` (no NextAuth sign-out in this handler).
+- ↻ `handleRefreshCurrentPage` — re-probes metadata + `cache-updated` event (no document reload).
+- 🧹 `handleClearAllCache` — `resetOperatorSiteCaches()` (secure sign-out, purge user storage, SW/cache wipe; no document reload).
 
 Details panel: page version, TTL minutes, stale flag, SW stats when available.
 

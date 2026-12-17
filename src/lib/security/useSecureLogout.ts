@@ -8,7 +8,6 @@
  */
 
 import { beginIdlingSsoLogoutSuppression } from '@lib/idling-sso/idlingSsoBootstrapSuppression';
-import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { logoutIdlingAuthSession } from '@lib/idling-sso/logoutIdlingAuthSession';
 import { useCallback, useState } from 'react';
 import { purgeUserScopedClientStorage } from './purgeUserScopedClientStorage';
@@ -39,9 +38,7 @@ export function useSecureLogout(): UseSecureLogoutState {
       beginIdlingSsoLogoutSuppression();
 
       try {
-        if (isIdlingSsoClientEnabled()) {
-          await logoutIdlingAuthSession();
-        }
+        await logoutIdlingAuthSession();
 
         try {
           const { signOut } = await import('next-auth/react');
