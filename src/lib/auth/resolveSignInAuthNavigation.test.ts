@@ -4,9 +4,9 @@ import { resolveSignInAuthNavigation } from './resolveSignInAuthNavigation';
 
 describe('resolveSignInAuthNavigation', () => {
   /**
-   * @description In-modal sign-in should refresh the session without route navigation (radio PWA).
+   * @description In-modal sign-in stays on the current route (radio PWA); no RSC refresh.
    */
-  test('[FR-AUTH-002] modal mode stays on current route and refreshes session', () => {
+  test('[FR-AUTH-002] modal mode stays on current route', () => {
     const result = resolveSignInAuthNavigation({
       mode: 'modal',
       redirectTo: '/game',
@@ -15,7 +15,6 @@ describe('resolveSignInAuthNavigation', () => {
     expect(result).toEqual({
       shouldNavigate: false,
       targetPath: null,
-      shouldRefreshSession: true,
     });
   });
 
@@ -28,13 +27,11 @@ describe('resolveSignInAuthNavigation', () => {
     ).toEqual({
       shouldNavigate: true,
       targetPath: '/coins',
-      shouldRefreshSession: true,
     });
 
     expect(resolveSignInAuthNavigation({ mode: 'page' })).toEqual({
       shouldNavigate: true,
       targetPath: NAV_PATHS.ROOT,
-      shouldRefreshSession: true,
     });
   });
 });

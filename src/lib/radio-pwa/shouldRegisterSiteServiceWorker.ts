@@ -1,21 +1,6 @@
 import { isStandalonePwa } from './isStandalonePwa';
 import { isTauriWebviewClient } from './isTauriWebviewClient';
 
-/** One-time reload after evicting a controlling worker on a mobile browser tab (legacy SW cannot release mid-session). */
-export const MOBILE_BROWSER_SW_EVICT_RELOAD_STORAGE_KEY =
-  'idling-mobile-browser-sw-evict-reload-v1';
-
-export interface ShouldReloadAfterMobileBrowserSwEvictInput {
-  readonly hadController: boolean;
-  readonly unregisteredCount: number;
-}
-
-export function shouldReloadAfterMobileBrowserSwEvict(
-  input: ShouldReloadAfterMobileBrowserSwEvictInput
-): boolean {
-  return input.hadController || input.unregisteredCount > 0;
-}
-
 /** Mobile browser tabs keep a legacy aggressive worker from pre-#415 deploys; evict instead of registering. */
 export function shouldRegisterSiteServiceWorker(): boolean {
   if (typeof navigator === 'undefined') {

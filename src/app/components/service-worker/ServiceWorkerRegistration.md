@@ -7,7 +7,7 @@ description: Production service worker lifecycle and cache hygiene
 
 Client `useEffect` after `window` `load` (skipped in development and in Tauri):
 
-1. **Mobile browser tabs** — `shouldRegisterSiteServiceWorker()` is false: `evictSiteServiceWorkers()`, then an optional one-time reload if a legacy worker was controlling the page (see `shouldReloadAfterMobileBrowserSwEvict`).
+1. **Mobile browser tabs** — `shouldRegisterSiteServiceWorker()` is false: `evictSiteServiceWorkers()` only (no document reload).
 2. **Standalone PWA / desktop** — register `/sw.js` once (`scope: '/'`, `updateViaCache: 'none'`). No visibility/focus hooks.
 
 Uses structured logging via `createLogger` (disabled by default).

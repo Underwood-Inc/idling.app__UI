@@ -1,18 +1,17 @@
 'use client';
 
 import { resolveAuthApiPublicBaseUrl } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
-import { NAV_PATHS } from '@lib/routes';
-import { OtpLogin } from '@strixun/otp-login/dist/react';
-import type { LoginSuccessData } from '@strixun/otp-login/dist/react';
-import '@strixun/otp-login/dist/react/otp-login.css';
-import { signIn } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { buildIdlingOtpLoginUiCopy } from '@lib/idling-sso/buildIdlingOtpLoginUiCopy';
-import { endIdlingSsoLogoutSuppression } from '@lib/idling-sso/idlingSsoBootstrapSuppression';
 import {
   resolveSignInAuthNavigation,
   type SignInAuthNavigationMode,
 } from '@lib/auth/resolveSignInAuthNavigation';
+import { buildIdlingOtpLoginUiCopy } from '@lib/idling-sso/buildIdlingOtpLoginUiCopy';
+import { endIdlingSsoLogoutSuppression } from '@lib/idling-sso/idlingSsoBootstrapSuppression';
+import { OtpLogin } from '@strixun/otp-login/dist/react';
+import type { LoginSuccessData } from '@strixun/otp-login/dist/react';
+import '@strixun/otp-login/dist/react/otp-login.css';
+import { signIn, useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { useAuthCopy } from '../auth/useAuthCopy';
 import { useIdlingLocale } from '../locale/IdlingLocaleProvider';
@@ -34,6 +33,7 @@ export function ClientIdlingSsoSignIn({
   onAuthenticated,
 }: ClientIdlingSsoSignInProps) {
   const router = useRouter();
+  const { update: updateSession } = useSession();
   const { localeId } = useIdlingLocale();
   const auth = useAuthCopy();
   const otpUiCopy = useMemo(
@@ -60,6 +60,7 @@ export function ClientIdlingSsoSignIn({
         }
 
         endIdlingSsoLogoutSuppression();
+        await updateSession();
 
         const navigation = resolveSignInAuthNavigation({
           mode: navigationMode,
@@ -67,9 +68,6 @@ export function ClientIdlingSsoSignIn({
         });
         if (navigation.shouldNavigate && navigation.targetPath) {
           router.push(navigation.targetPath);
-        }
-        if (navigation.shouldRefreshSession) {
-          router.refresh();
         }
         onAuthenticated?.();
       } catch {
@@ -82,6 +80,7 @@ export function ClientIdlingSsoSignIn({
       onAuthenticated,
       redirectTo,
       router,
+      updateSession,
     ]
   );
 
