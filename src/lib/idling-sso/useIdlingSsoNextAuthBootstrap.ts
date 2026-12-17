@@ -6,13 +6,14 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useRef } from 'react';
 import { bootstrapIdlingNextAuthFromOtpCookie } from './bootstrapIdlingNextAuthFromOtpCookie';
 import { fetchIdlingAuthMeFromBrowser } from './fetchIdlingAuthMeFromBrowser';
+import { refetchIdlingClientAuthSession } from './refetchIdlingClientAuthSession';
 
 /**
  * When the user has a valid org OTP cookie (from mods.idling.app, flags, etc.)
  * but no NextAuth session on idling.app, create the session once on load.
  */
 export function useIdlingSsoNextAuthBootstrap(): void {
-  const { status } = useSession();
+  const { status, update } = useSession();
   const bootstrapAttemptedRef = useRef(false);
 
   useEffect(() => {
@@ -38,7 +39,10 @@ export function useIdlingSsoNextAuthBootstrap(): void {
         return;
       }
       bootstrapAttemptedRef.current = true;
-      await bootstrapIdlingNextAuthFromOtpCookie();
+      const bridged = await bootstrapIdlingNextAuthFromOtpCookie();
+      if (bridged) {
+        await refetchIdlingClientAuthSession({ update });
+      }
     })();
-  }, [status]);
+  }, [status, update]);
 }

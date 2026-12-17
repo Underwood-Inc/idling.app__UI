@@ -1,6 +1,6 @@
 'use client';
 
-import { getSession, signIn } from 'next-auth/react';
+import { signIn } from 'next-auth/react';
 import { fetchIdlingAuthMeFromBrowser } from './fetchIdlingAuthMeFromBrowser';
 
 /** Bridge an existing *.idling.app OTP cookie into a NextAuth session (no second OTP). */
@@ -21,10 +21,5 @@ export async function bootstrapIdlingNextAuthFromOtpCookie(): Promise<boolean> {
     customerId: String(customerId),
   });
 
-  if (result?.error) {
-    return false;
-  }
-
-  await getSession();
-  return true;
+  return !result?.error;
 }
