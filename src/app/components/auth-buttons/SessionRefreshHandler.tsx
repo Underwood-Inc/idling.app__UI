@@ -106,16 +106,10 @@ function SessionRefreshHandlerInternal() {
 }
 
 /**
- * SessionRefreshHandler - Handles OAuth callback session refresh and session validation
- *
- * This component detects when a user returns from OAuth provider
- * and forces a session refresh to ensure the UI reflects the new
- * authentication state without requiring a hard refresh.
- *
- * Session validation is now handled via the session atom that gets updated
- * automatically from API wrapper responses instead of making separate API calls.
+ * Legacy OAuth/session validation handler — not mounted in site chrome.
+ * Idling org SSO uses `AuthClientSessionGuard` instead; this renders nothing when SSO is enabled.
  */
-export function SessionRefreshHandler() {
+function SessionRefreshHandlerLegacy() {
   const { data: session, status } = useSession();
   const [sessionData] = useAtom(sessionDataAtom);
   const lastValidationRef = useRef<number>(0);
@@ -341,4 +335,13 @@ export function SessionRefreshHandler() {
       <SessionRefreshHandlerInternal />
     </Suspense>
   );
+}
+
+/** @deprecated Not mounted in production chrome; kept for legacy OAuth stacks only. */
+export function SessionRefreshHandler() {
+  if (isIdlingSsoClientEnabled()) {
+    return null;
+  }
+
+  return <SessionRefreshHandlerLegacy />;
 }

@@ -6,6 +6,10 @@
  */
 
 import { createLogger } from '@lib/logging';
+import {
+  evictSiteServiceWorkers,
+  shouldRegisterSiteServiceWorker,
+} from '@lib/radio-pwa/shouldRegisterSiteServiceWorker';
 import { deleteNonPreservedIndexedDatabases } from '@widgets/radio-player/radioPlayerPersistence';
 
 // Create logger for cache management
@@ -408,6 +412,14 @@ export function isCacheExpired(timestamp: number): boolean {
 export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) {
     logger.warn('Service workers not supported');
+    return null;
+  }
+
+  if (!shouldRegisterSiteServiceWorker()) {
+    logger.info(
+      'Skipping service worker registration on mobile browser tab; evicting legacy workers'
+    );
+    await evictSiteServiceWorkers();
     return null;
   }
 
