@@ -1,23 +1,33 @@
 'use client';
 
 /**
- * Org SSO — `@strixun/auth-store` adapter parity (`checkAuth` + 14min `refreshAuth` + visibility timer).
+ * Org SSO client session: one `checkAuth` when NextAuth becomes authenticated,
+ * then proactive `refreshAuth` every 14 minutes while the document stays visible.
+ * No visibility-change listener — mobile tab focus must not trigger network or RSC refresh.
  */
 
 import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
 import { refreshIdlingAuthSessionFromBrowser } from './refreshIdlingAuthSession';
-import { syncIdlingSsoNextAuthOnRemoteLogout } from './syncIdlingSsoNextAuthOnRemoteLogout';
 
 const PROACTIVE_REFRESH_MS = 14 * 60 * 1000;
 
+function sessionUserId(session: ReturnType<typeof useSession>['data']): string | null {
+  const raw = session?.user?.id;
+  if (raw == null) {
+    return null;
+  }
+  const text = String(raw).trim();
+  return text.length > 0 ? text : null;
+}
+
 export function useIdlingOrgSsoClientLifecycle(): void {
-  const router = useRouter();
-  const { status } = useSession();
+  const { data: session, status } = useSession();
+  const userId = sessionUserId(session);
   const checkInFlightRef = useRef(false);
+  const orgCheckDoneForUserIdRef = useRef<string | null>(null);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const statusRef = useRef(status);
   statusRef.current = status;
@@ -45,6 +55,7 @@ export function useIdlingOrgSsoClientLifecycle(): void {
       refreshTimerRef.current = setTimeout(() => {
         refreshTimerRef.current = null;
         if (document.visibilityState !== 'visible' || statusRef.current !== 'authenticated') {
+          scheduleProactiveRefresh();
           return;
         }
         void refreshIdlingAuthSessionFromBrowser().finally(() => {
@@ -65,13 +76,7 @@ export function useIdlingOrgSsoClientLifecycle(): void {
         const check = await checkIdlingOrgSessionFromBrowser();
         if (check.status === 'logged_out') {
           const { signOut } = await import('next-auth/react');
-          const cleared = await syncIdlingSsoNextAuthOnRemoteLogout({
-            nextAuthStatus: 'authenticated',
-            signOut,
-          });
-          if (cleared) {
-            router.refresh();
-          }
+          await signOut({ redirect: false });
           clearRefreshTimer();
           return;
         }
@@ -88,24 +93,31 @@ export function useIdlingOrgSsoClientLifecycle(): void {
       }
     };
 
-    const onVisibility = () => {
-      if (document.hidden) {
-        clearRefreshTimer();
-      } else {
-        void runOrgCheckAuth();
-      }
-    };
-
-    if (status === 'authenticated') {
-      void runOrgCheckAuth();
-    } else {
+    if (status === 'unauthenticated') {
+      orgCheckDoneForUserIdRef.current = null;
       clearRefreshTimer();
+      return () => {
+        clearRefreshTimer();
+      };
     }
 
-    document.addEventListener('visibilitychange', onVisibility);
+    if (status !== 'authenticated' || !userId) {
+      return () => {
+        clearRefreshTimer();
+      };
+    }
+
+    if (orgCheckDoneForUserIdRef.current === userId) {
+      return () => {
+        clearRefreshTimer();
+      };
+    }
+
+    orgCheckDoneForUserIdRef.current = userId;
+    void runOrgCheckAuth();
+
     return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
       clearRefreshTimer();
     };
-  }, [router, status]);
+  }, [status, userId]);
 }

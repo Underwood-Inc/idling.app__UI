@@ -5,14 +5,13 @@ description: Production service worker lifecycle and cache hygiene
 
 # ServiceWorkerRegistration
 
-Client `useEffect` (skipped when `NODE_ENV !== 'production'`):
+Client `useEffect` after `window` `load` (skipped in development and in Tauri):
 
-1. `enforceOneServiceWorker()` — remove duplicate registrations.
-2. Clear all `caches` entries before registering `/sw.js`.
-3. Register with `navigator.serviceWorker.register`, handle updates, `controllerchange`, and `message` events for skip-waiting / hard-reset coordination.
+1. **Mobile browser tabs** — `shouldRegisterSiteServiceWorker()` is false: `evictSiteServiceWorkers()`, then an optional one-time reload if a legacy worker was controlling the page (see `shouldReloadAfterMobileBrowserSwEvict`).
+2. **Standalone PWA / desktop** — register `/sw.js` once (`scope: '/'`, `updateViaCache: 'none'`). No visibility/focus hooks.
 
 Uses structured logging via `createLogger` (disabled by default).
 
 ---
 
-**Sources:** `src/app/components/service-worker/ServiceWorkerRegistration.tsx`, `@lib/utils/service-worker-cleanup`
+**Sources:** `src/app/components/service-worker/ServiceWorkerRegistration.tsx`, `@lib/radio-pwa/shouldRegisterSiteServiceWorker`

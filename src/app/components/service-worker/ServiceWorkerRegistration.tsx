@@ -2,6 +2,12 @@
 
 import { createLogger } from '@lib/logging';
 import { isTauriWebviewClient } from '@lib/radio-pwa/isTauriWebviewClient';
+import {
+  evictSiteServiceWorkers,
+  MOBILE_BROWSER_SW_EVICT_RELOAD_STORAGE_KEY,
+  shouldRegisterSiteServiceWorker,
+  shouldReloadAfterMobileBrowserSwEvict,
+} from '@lib/radio-pwa/shouldRegisterSiteServiceWorker';
 import { useEffect } from 'react';
 
 const logger = createLogger({
@@ -32,6 +38,38 @@ export function ServiceWorkerRegistration() {
     }
 
     const onLoad = () => {
+      if (!shouldRegisterSiteServiceWorker()) {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        void evictSiteServiceWorkers().then((count) => {
+          if (count > 0) {
+            logger.info('Unregistered legacy service workers on mobile browser tab', {
+              count,
+            });
+          }
+
+          if (
+            !shouldReloadAfterMobileBrowserSwEvict({
+              hadController,
+              unregisteredCount: count,
+            })
+          ) {
+            return;
+          }
+
+          try {
+            if (localStorage.getItem(MOBILE_BROWSER_SW_EVICT_RELOAD_STORAGE_KEY)) {
+              return;
+            }
+            localStorage.setItem(MOBILE_BROWSER_SW_EVICT_RELOAD_STORAGE_KEY, '1');
+          } catch {
+            return;
+          }
+
+          window.location.reload();
+        });
+        return;
+      }
+
       void navigator.serviceWorker
         .register('/sw.js', {
           scope: '/',

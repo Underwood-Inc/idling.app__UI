@@ -586,8 +586,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   // Handle skip waiting message
   if (event.data && event.data.type === 'SKIP_WAITING') {
-    logger.info('Skipping waiting and activating immediately');
-    self.skipWaiting();
+    logger.info('Ignoring SKIP_WAITING (no mid-session worker takeover)');
     return;
   }
   
