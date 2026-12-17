@@ -1,7 +1,7 @@
 'use client';
 
 import { createLogger } from '@lib/logging';
-import { deleteNonPreservedIndexedDatabases } from '@widgets/radio-player/radioPlayerPersistence';
+import { resetOperatorSiteCaches } from '@lib/site-cache/resetOperatorSiteCaches';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useCommonCopy } from '../common/useCommonCopy';
 import { TimestampWithTooltip } from '../ui/TimestampWithTooltip';
@@ -316,102 +316,8 @@ const SmartCacheStatus: React.FC = () => {
     setIsClearing(true);
 
     try {
-      // 1. Clear all browser storage
-      localStorage.clear();
-      sessionStorage.clear();
-
-      // 2. Clear IndexedDB (preserves user-added radio streams)
-      if ('indexedDB' in window) {
-        try {
-          await deleteNonPreservedIndexedDatabases();
-        } catch (e) {
-          // Silent error handling
-        }
-      }
-
-      // 3. Clear WebSQL (deprecated but still present in some browsers)
-      if ('webkitStorageInfo' in window) {
-        try {
-          const webkitStorageInfo = (window as any).webkitStorageInfo;
-          if (webkitStorageInfo && webkitStorageInfo.requestQuota) {
-            webkitStorageInfo.requestQuota(
-              0,
-              0,
-              () => {},
-              () => {}
-            );
-          }
-        } catch (e) {
-          // Silent error handling
-        }
-      }
-
-      // 4. Send message to service worker to clear all caches
-      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-        try {
-          const messageChannel = new MessageChannel();
-
-          const clearPromise = new Promise((resolve, reject) => {
-            messageChannel.port1.onmessage = (event) => {
-              if (event.data.success) {
-                resolve(event.data);
-              } else {
-                reject(new Error(event.data.error));
-              }
-            };
-          });
-
-          navigator.serviceWorker.controller.postMessage(
-            { type: 'REFRESH_CACHE' }, // No URL = clear all
-            [messageChannel.port2]
-          );
-
-          await clearPromise;
-        } catch (e) {
-          // Silent error handling
-        }
-      }
-
-      // 5. Unregister ALL service workers
-      if ('serviceWorker' in navigator) {
-        try {
-          const registrations =
-            await navigator.serviceWorker.getRegistrations();
-          await Promise.all(
-            registrations.map((registration) => registration.unregister())
-          );
-        } catch (e) {
-          // Silent error handling
-        }
-      }
-
-      // 6. Clear browser caches if available
-      if ('caches' in window) {
-        try {
-          const cacheNames = await caches.keys();
-          await Promise.all(
-            cacheNames.map((cacheName) => caches.delete(cacheName))
-          );
-        } catch (e) {
-          // Silent error handling
-        }
-      }
-
-      // 7. Re-register service worker with fresh state
-      if ('serviceWorker' in navigator) {
-        try {
-          await navigator.serviceWorker.register('/sw.js', {
-            scope: '/',
-            updateViaCache: 'none'
-          });
-        } catch (e) {
-          // Silent error handling
-        }
-      }
-
-      // 8. Force hard refresh to complete the reset
-      window.location.href = '/';
-    } catch (error) {
+      await resetOperatorSiteCaches();
+    } catch {
       // Silent error handling
     } finally {
       setIsClearing(false);

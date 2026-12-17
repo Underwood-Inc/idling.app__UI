@@ -6,19 +6,18 @@
 
 import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
 import { refreshIdlingAuthSessionFromBrowser } from './refreshIdlingAuthSession';
-import { syncIdlingSsoNextAuthOnRemoteLogout } from './syncIdlingSsoNextAuthOnRemoteLogout';
-
 const PROACTIVE_REFRESH_MS = 14 * 60 * 1000;
+/** Avoid org `checkAuth` + session churn on every mobile tab focus. */
+const VISIBILITY_CHECK_COOLDOWN_MS = 60 * 1000;
 
 export function useIdlingOrgSsoClientLifecycle(): void {
-  const router = useRouter();
   const { status } = useSession();
   const checkInFlightRef = useRef(false);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastVisibilityCheckAtRef = useRef(0);
   const statusRef = useRef(status);
   statusRef.current = status;
 
@@ -65,13 +64,7 @@ export function useIdlingOrgSsoClientLifecycle(): void {
         const check = await checkIdlingOrgSessionFromBrowser();
         if (check.status === 'logged_out') {
           const { signOut } = await import('next-auth/react');
-          const cleared = await syncIdlingSsoNextAuthOnRemoteLogout({
-            nextAuthStatus: 'authenticated',
-            signOut,
-          });
-          if (cleared) {
-            router.refresh();
-          }
+          await signOut({ redirect: false });
           clearRefreshTimer();
           return;
         }
@@ -91,12 +84,19 @@ export function useIdlingOrgSsoClientLifecycle(): void {
     const onVisibility = () => {
       if (document.hidden) {
         clearRefreshTimer();
-      } else {
-        void runOrgCheckAuth();
+        return;
       }
+
+      const now = Date.now();
+      if (now - lastVisibilityCheckAtRef.current < VISIBILITY_CHECK_COOLDOWN_MS) {
+        return;
+      }
+      lastVisibilityCheckAtRef.current = now;
+      void runOrgCheckAuth();
     };
 
     if (status === 'authenticated') {
+      lastVisibilityCheckAtRef.current = Date.now();
       void runOrgCheckAuth();
     } else {
       clearRefreshTimer();
@@ -107,5 +107,5 @@ export function useIdlingOrgSsoClientLifecycle(): void {
       document.removeEventListener('visibilitychange', onVisibility);
       clearRefreshTimer();
     };
-  }, [router, status]);
+  }, [status]);
 }
