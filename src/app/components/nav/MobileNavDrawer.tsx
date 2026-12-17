@@ -12,6 +12,10 @@ import { IDLING_PRODUCT_NAME } from '@molecules/i18n/idlingProductName';
 import { useIdlingLocale } from '../locale/IdlingLocaleProvider';
 import { LocalizedUserSearch } from './LocalizedUserSearch';
 import { MobileNavAuth } from './MobileNavAuth';
+import {
+  navClientSessionHasUser,
+  resolveNavClientSession,
+} from './resolveNavClientSession';
 
 interface MobileNavDrawerProps {
   isOpen: boolean;
@@ -23,7 +27,12 @@ interface MobileNavContentProps {
 }
 
 function MobileNavContent({ onClose }: MobileNavContentProps) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const effectiveSession = resolveNavClientSession({
+    status,
+    session,
+    initialSession: null,
+  });
   const { ll } = useIdlingLocale();
   const currentPath = usePathname();
   const searchParams = useSearchParams();
@@ -52,7 +61,7 @@ function MobileNavContent({ onClose }: MobileNavContentProps) {
         </button>
       </div>
 
-      {session ? (
+      {navClientSessionHasUser({ session: effectiveSession }) ? (
         <div className="mobile-nav-drawer__search">
           <LocalizedUserSearch />
         </div>

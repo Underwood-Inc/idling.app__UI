@@ -6,15 +6,24 @@ import { ClientSignOut } from '../auth-buttons/ClientAuthButtons';
 import { InstantLink } from '../ui/InstantLink';
 import { NavSignInLink } from './NavSignInLink';
 import { NavUserProfile } from './NavUserProfile';
+import {
+  navClientSessionHasUser,
+  resolveNavClientSession,
+} from './resolveNavClientSession';
 
 interface MobileNavAuthProps {
   onClose?: () => void;
 }
 
 export function MobileNavAuth({ onClose }: MobileNavAuthProps) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const effectiveSession = resolveNavClientSession({
+    status,
+    session,
+    initialSession: null,
+  });
 
-  if (!session) {
+  if (!navClientSessionHasUser({ session: effectiveSession })) {
     return (
       <div className="nav__auth-links">
         <NavSignInLink onClick={onClose} />
@@ -22,9 +31,8 @@ export function MobileNavAuth({ onClose }: MobileNavAuthProps) {
     );
   }
 
-  const profileUrl = session.user?.id
-    ? `/profile/${session.user.id}`
-    : '/profile/unknown';
+  const user = effectiveSession!.user!;
+  const profileUrl = user.id ? `/profile/${user.id}` : '/profile/unknown';
 
   return (
     <div className="nav__auth">
@@ -35,7 +43,7 @@ export function MobileNavAuth({ onClose }: MobileNavAuthProps) {
           onClick={onClose}
         >
           <div className="nav__user-profile">
-            <NavUserProfile initialSession={session} />
+            <NavUserProfile />
           </div>
         </InstantLink>
       </div>
