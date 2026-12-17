@@ -308,7 +308,7 @@ const SmartCacheStatus: React.FC = () => {
   };
 
   /**
-   * Clear all cache - logout user, unregister service workers, clear all caches, and re-register
+   * Clear all cache — sign out, wipe secure storage/SW caches, reload (no SW re-register).
    */
   const handleClearAllCache = async () => {
     if (isClearing) return;

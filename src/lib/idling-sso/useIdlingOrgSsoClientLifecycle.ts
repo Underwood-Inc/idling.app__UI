@@ -14,9 +14,20 @@ import { refreshIdlingAuthSessionFromBrowser } from './refreshIdlingAuthSession'
 
 const PROACTIVE_REFRESH_MS = 14 * 60 * 1000;
 
+function sessionUserId(session: ReturnType<typeof useSession>['data']): string | null {
+  const raw = session?.user?.id;
+  if (raw == null) {
+    return null;
+  }
+  const text = String(raw).trim();
+  return text.length > 0 ? text : null;
+}
+
 export function useIdlingOrgSsoClientLifecycle(): void {
-  const { status } = useSession();
+  const { data: session, status } = useSession();
+  const userId = sessionUserId(session);
   const checkInFlightRef = useRef(false);
+  const orgCheckDoneForUserIdRef = useRef<string | null>(null);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const statusRef = useRef(status);
   statusRef.current = status;
@@ -82,14 +93,31 @@ export function useIdlingOrgSsoClientLifecycle(): void {
       }
     };
 
-    if (status === 'authenticated') {
-      void runOrgCheckAuth();
-    } else {
+    if (status === 'unauthenticated') {
+      orgCheckDoneForUserIdRef.current = null;
       clearRefreshTimer();
+      return () => {
+        clearRefreshTimer();
+      };
     }
+
+    if (status !== 'authenticated' || !userId) {
+      return () => {
+        clearRefreshTimer();
+      };
+    }
+
+    if (orgCheckDoneForUserIdRef.current === userId) {
+      return () => {
+        clearRefreshTimer();
+      };
+    }
+
+    orgCheckDoneForUserIdRef.current = userId;
+    void runOrgCheckAuth();
 
     return () => {
       clearRefreshTimer();
     };
-  }, [status]);
+  }, [status, userId]);
 }
