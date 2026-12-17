@@ -1,8 +1,7 @@
-import {
-  IDLING_RADIO_PWA_START_PATH,
-} from './constants';
+import { IDLING_RADIO_PWA_START_PATH } from './constants';
 import { isStandalonePwa } from './isStandalonePwa';
 import { isRadioPwaStartPath } from './isRadioPwaStartPath';
+import { isRadioShellAuxiliaryPath } from './isRadioShellAuxiliaryPath';
 import {
   buildClearRadioPwaContextCookieAttribute,
   buildRadioPwaContextCookieAttribute,
@@ -35,7 +34,10 @@ export function redirectRadioPwaToStartIfNeeded(pathname?: string): boolean {
   }
 
   const currentPath = pathname ?? window.location.pathname;
-  if (isRadioPwaStartPath(currentPath)) {
+  if (
+    isRadioPwaStartPath(currentPath) ||
+    isRadioShellAuxiliaryPath(currentPath)
+  ) {
     return false;
   }
 
