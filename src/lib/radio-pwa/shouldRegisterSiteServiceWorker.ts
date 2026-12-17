@@ -45,5 +45,5 @@ export async function evictSiteServiceWorkers(): Promise<number> {
     })
   );
 
-  return results.reduce((sum, value) => sum + value, 0);
+  return results.reduce<number>((sum, value) => sum + value, 0);
 }
