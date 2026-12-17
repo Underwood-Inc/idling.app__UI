@@ -1,7 +1,9 @@
 'use client';
 
 /**
- * Org SSO — `@strixun/auth-store` adapter parity (`checkAuth` + 14min `refreshAuth` + visibility timer).
+ * Org SSO client session: one `checkAuth` when NextAuth becomes authenticated,
+ * then proactive `refreshAuth` every 14 minutes while the document stays visible.
+ * No visibility-change listener — mobile tab focus must not trigger network or RSC refresh.
  */
 
 import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
@@ -9,15 +11,13 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useRef } from 'react';
 import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
 import { refreshIdlingAuthSessionFromBrowser } from './refreshIdlingAuthSession';
+
 const PROACTIVE_REFRESH_MS = 14 * 60 * 1000;
-/** Avoid org `checkAuth` + session churn on every mobile tab focus. */
-const VISIBILITY_CHECK_COOLDOWN_MS = 60 * 1000;
 
 export function useIdlingOrgSsoClientLifecycle(): void {
   const { status } = useSession();
   const checkInFlightRef = useRef(false);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastVisibilityCheckAtRef = useRef(0);
   const statusRef = useRef(status);
   statusRef.current = status;
 
@@ -44,6 +44,7 @@ export function useIdlingOrgSsoClientLifecycle(): void {
       refreshTimerRef.current = setTimeout(() => {
         refreshTimerRef.current = null;
         if (document.visibilityState !== 'visible' || statusRef.current !== 'authenticated') {
+          scheduleProactiveRefresh();
           return;
         }
         void refreshIdlingAuthSessionFromBrowser().finally(() => {
@@ -81,30 +82,13 @@ export function useIdlingOrgSsoClientLifecycle(): void {
       }
     };
 
-    const onVisibility = () => {
-      if (document.hidden) {
-        clearRefreshTimer();
-        return;
-      }
-
-      const now = Date.now();
-      if (now - lastVisibilityCheckAtRef.current < VISIBILITY_CHECK_COOLDOWN_MS) {
-        return;
-      }
-      lastVisibilityCheckAtRef.current = now;
-      void runOrgCheckAuth();
-    };
-
     if (status === 'authenticated') {
-      lastVisibilityCheckAtRef.current = Date.now();
       void runOrgCheckAuth();
     } else {
       clearRefreshTimer();
     }
 
-    document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
       clearRefreshTimer();
     };
   }, [status]);

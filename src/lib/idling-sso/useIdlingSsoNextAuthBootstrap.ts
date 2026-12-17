@@ -3,7 +3,6 @@
 import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { shouldSuppressIdlingSsoBootstrap } from '@lib/idling-sso/idlingSsoBootstrapSuppression';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { bootstrapIdlingNextAuthFromOtpCookie } from './bootstrapIdlingNextAuthFromOtpCookie';
 import { fetchIdlingAuthMeFromBrowser } from './fetchIdlingAuthMeFromBrowser';
@@ -13,7 +12,6 @@ import { fetchIdlingAuthMeFromBrowser } from './fetchIdlingAuthMeFromBrowser';
  * but no NextAuth session on idling.app, create the session once on load.
  */
 export function useIdlingSsoNextAuthBootstrap(): void {
-  const router = useRouter();
   const { status } = useSession();
   const bootstrapAttemptedRef = useRef(false);
 
@@ -40,11 +38,7 @@ export function useIdlingSsoNextAuthBootstrap(): void {
         return;
       }
       bootstrapAttemptedRef.current = true;
-      await bootstrapIdlingNextAuthFromOtpCookie({
-        onSessionSynced: () => {
-          router.refresh();
-        },
-      });
+      await bootstrapIdlingNextAuthFromOtpCookie();
     })();
-  }, [status, router]);
+  }, [status]);
 }
