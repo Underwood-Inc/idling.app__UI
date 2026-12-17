@@ -2,6 +2,10 @@
 
 import { createLogger } from '@lib/logging';
 import { isTauriWebviewClient } from '@lib/radio-pwa/isTauriWebviewClient';
+import {
+  evictSiteServiceWorkers,
+  shouldRegisterSiteServiceWorker,
+} from '@lib/radio-pwa/shouldRegisterSiteServiceWorker';
 import { useEffect } from 'react';
 
 const logger = createLogger({
@@ -32,6 +36,17 @@ export function ServiceWorkerRegistration() {
     }
 
     const onLoad = () => {
+      if (!shouldRegisterSiteServiceWorker()) {
+        void evictSiteServiceWorkers().then((count) => {
+          if (count > 0) {
+            logger.info('Unregistered legacy service workers on mobile browser tab', {
+              count,
+            });
+          }
+        });
+        return;
+      }
+
       void navigator.serviceWorker
         .register('/sw.js', {
           scope: '/',
