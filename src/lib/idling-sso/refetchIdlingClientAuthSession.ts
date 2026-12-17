@@ -6,7 +6,7 @@ export interface RefetchIdlingClientAuthSessionInput {
 }
 
 /**
- * After `signIn(..., { redirect: false })`, wake `useSession()` consumers (radio chrome,
+ * After `signIn(..., { redirect: false })`, notify `useSession()` subscribers (radio chrome,
  * account menu, sync hooks) without `router.refresh()` or `location.reload()`.
  */
 export async function refetchIdlingClientAuthSession(
