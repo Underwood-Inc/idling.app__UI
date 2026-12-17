@@ -86,7 +86,7 @@ export function ClientSignOut({
       // Fallback to basic NextAuth logout if secure logout fails
       await signOut({
         callbackUrl: NAV_PATHS.ROOT,
-        redirect: true
+        redirect: false,
       });
     }
   };

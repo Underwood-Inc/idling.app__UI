@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { signIn, signOut } from 'src/lib/auth';
 import { NAV_PATHS } from 'src/lib/routes';
 import { getSecureCacheBustingHeaders } from 'src/lib/security/secure-logout';
@@ -13,9 +12,6 @@ export async function signInAction(
   await signIn(provider, {
     redirectTo: redirectTo || NAV_PATHS.ROOT
   });
-
-  // Revalidate all paths to clear auth-related caches
-  revalidatePath('/', 'layout');
 }
 
 /**
@@ -35,9 +31,6 @@ export async function signOutAction() {
     await signOut({
       redirectTo: NAV_PATHS.ROOT
     });
-
-    // Revalidate all paths to clear server-side auth-related caches
-    revalidatePath('/', 'layout');
 
     // eslint-disable-next-line no-console -- Security audit logging
     console.log('✅ SERVER SECURITY: Server-side logout completed');

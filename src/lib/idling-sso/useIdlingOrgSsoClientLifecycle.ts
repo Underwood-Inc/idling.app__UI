@@ -3,7 +3,7 @@
 /**
  * Org SSO client session: one `checkAuth` when NextAuth becomes authenticated,
  * then proactive `refreshAuth` every 14 minutes while the document stays visible.
- * No visibility-change listener — mobile tab focus must not trigger network or RSC refresh.
+ * No visibility-change listener — tab focus must not trigger org checkAuth.
  */
 
 import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';

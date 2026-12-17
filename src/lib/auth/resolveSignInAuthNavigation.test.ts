@@ -4,7 +4,7 @@ import { resolveSignInAuthNavigation } from './resolveSignInAuthNavigation';
 
 describe('resolveSignInAuthNavigation', () => {
   /**
-   * @description In-modal sign-in stays on the current route (radio PWA); no RSC refresh.
+   * @description In-modal sign-in stays on the current route without navigation.
    */
   test('[FR-AUTH-002] modal mode stays on current route', () => {
     const result = resolveSignInAuthNavigation({

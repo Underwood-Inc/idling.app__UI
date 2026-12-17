@@ -10,7 +10,7 @@ import { endIdlingSsoLogoutSuppression } from '@lib/idling-sso/idlingSsoBootstra
 import { OtpLogin } from '@strixun/otp-login/dist/react';
 import type { LoginSuccessData } from '@strixun/otp-login/dist/react';
 import '@strixun/otp-login/dist/react/otp-login.css';
-import { signIn, useSession } from 'next-auth/react';
+import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { useAuthCopy } from '../auth/useAuthCopy';
@@ -33,7 +33,6 @@ export function ClientIdlingSsoSignIn({
   onAuthenticated,
 }: ClientIdlingSsoSignInProps) {
   const router = useRouter();
-  const { update: updateSession } = useSession();
   const { localeId } = useIdlingLocale();
   const auth = useAuthCopy();
   const otpUiCopy = useMemo(
@@ -60,7 +59,6 @@ export function ClientIdlingSsoSignIn({
         }
 
         endIdlingSsoLogoutSuppression();
-        await updateSession();
 
         const navigation = resolveSignInAuthNavigation({
           mode: navigationMode,
@@ -80,7 +78,6 @@ export function ClientIdlingSsoSignIn({
       onAuthenticated,
       redirectTo,
       router,
-      updateSession,
     ]
   );
 

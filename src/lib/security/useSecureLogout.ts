@@ -55,13 +55,11 @@ export function useSecureLogout(): UseSecureLogoutState {
           );
         }
 
-        const result = await performSecureLogout(options);
-
-        window.location.replace('/');
-        return result;
+        return await performSecureLogout(options);
       } catch (error) {
-        setIsLoggingOut(false);
         throw error;
+      } finally {
+        setIsLoggingOut(false);
       }
     },
     []
