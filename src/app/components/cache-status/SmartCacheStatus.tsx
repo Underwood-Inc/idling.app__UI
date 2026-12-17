@@ -293,14 +293,14 @@ const SmartCacheStatus: React.FC = () => {
   }, [getCacheMetadata, getServiceWorkerCacheInfo]);
 
   /**
-   * Refresh current page cache - equivalent to "Empty cache and hard refresh"
+   * Re-probe cache metadata without reloading the document (mobile-safe).
    */
   const handleRefreshCurrentPage = async () => {
     setIsRefreshing(true);
     try {
-      // Force a hard refresh of the current page
-      window.location.reload();
-    } catch (error) {
+      await checkCacheStatus();
+      window.dispatchEvent(new CustomEvent('cache-updated'));
+    } catch {
       // Silent error handling
     } finally {
       setIsRefreshing(false);
@@ -308,7 +308,7 @@ const SmartCacheStatus: React.FC = () => {
   };
 
   /**
-   * Clear all cache — sign out, wipe secure storage/SW caches, reload (no SW re-register).
+   * Clear all cache — sign out and wipe secure storage/SW caches (no document reload).
    */
   const handleClearAllCache = async () => {
     if (isClearing) return;
@@ -382,8 +382,8 @@ const SmartCacheStatus: React.FC = () => {
         className="cache-status__refresh"
         onClick={handleRefreshCurrentPage}
         disabled={isRefreshing || isClearing}
-        title="Refresh current page cache (hard refresh)"
-        aria-label="Empty cache and hard refresh current page"
+        title="Re-probe cache metadata (no page reload)"
+        aria-label="Re-probe cache metadata without reloading the page"
       >
         {isRefreshing ? '⟳' : '↻'}
       </button>
@@ -445,7 +445,7 @@ const SmartCacheStatus: React.FC = () => {
 
           <div className="cache-status__detail-item">
             <strong>Actions:</strong>
-            <div>↻ Hard refresh current page</div>
+            <div>↻ Re-probe cache (no reload)</div>
             <div>🧹 Logout + clear all + restart SW</div>
           </div>
         </div>

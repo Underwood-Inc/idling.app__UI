@@ -168,13 +168,7 @@ Before running the app, make sure:
 | `NEXTAUTH_URL` | Your app's URL | ✅ Yes |
 | `NEXTAUTH_SECRET` | Secret for encrypting tokens | ✅ Yes |
 | `AUTH_TRUST_HOST` | Trust the host header | ✅ Yes |
-| `AUTH_API_URL` | Upstream Idling auth worker | ✅ Yes (SSO default) |
-| `AUTH_USE_IDLING_SSO` | Set `false` to use Twitch/Google OAuth | ⚠️ Optional (default on) |
-| `NEXT_PUBLIC_AUTH_USE_IDLING_SSO` | Client mirror of SSO flag | ⚠️ Optional |
-| `AUTH_TWITCH_ID` | Twitch OAuth Client ID | Legacy OAuth only |
-| `AUTH_TWITCH_SECRET` | Twitch OAuth Client Secret | Legacy OAuth only |
-| `GOOGLE_CLIENT_ID` | Google OAuth Client ID | Legacy OAuth only |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret | Legacy OAuth only |
+| `AUTH_API_URL` | Upstream Idling auth worker | ✅ Yes |
 | `NODE_ENV` | Environment mode | ✅ Yes |
 | `IS_DOCKERIZED` | Running in Docker? | ✅ Yes |
 
@@ -182,7 +176,7 @@ Before running the app, make sure:
 
 ## 🎉 You're Ready!
 
-By default the app uses **Idling OTP SSO** (`auth.idling.app` via `/api/auth-api`). Set `AUTH_USE_IDLING_SSO=false` only if you still need Twitch/Google OAuth locally.
+Sign-in is **Idling OTP SSO** only (`auth.idling.app` via `/api/auth-api`).
 
 Happy coding! 🚀
 

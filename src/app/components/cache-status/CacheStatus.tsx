@@ -222,15 +222,8 @@ const CacheStatus: React.FC = () => {
         // Update cache info after successful refresh
         await checkCacheStatus();
 
-        // Dispatch event to notify other components
         window.dispatchEvent(new CustomEvent('cache-updated'));
-
-        // Small delay to show the updated cache status before reload
-        setTimeout(() => {
-          window.location.reload();
-        }, 500);
       } else {
-        // Fallback to manual cache refresh
         const response = await OCE.fetch(window.location.href, {
           cache: 'no-cache',
           headers: {
@@ -239,22 +232,12 @@ const CacheStatus: React.FC = () => {
         });
 
         if (response.ok) {
-          // Update cache status to show it's now fresh
           await checkCacheStatus();
-
-          // Dispatch event to notify other components
           window.dispatchEvent(new CustomEvent('cache-updated'));
-
-          // Small delay to show the updated status
-          setTimeout(() => {
-            window.location.reload();
-          }, 500);
         }
       }
     } catch (error) {
       console.error('Failed to refresh cache:', error);
-      // Fallback: hard reload
-      window.location.reload();
     } finally {
       setIsRefreshing(false);
     }

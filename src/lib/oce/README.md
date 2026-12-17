@@ -206,7 +206,7 @@ Do **not** skip requests when `useOceUnavailable()` is true — that stops autom
 | --- | ---- |
 | **`OCE.fetch`** | Default — updates the network signal |
 | **`OCE.noCacheFetch`** | Force a fresh request (admin, polling) |
-| **`OCE.apiFetch`** | `/api` paths plus sign-in redirect on 401/403 |
+| **`OCE.apiFetch`** | `/api` paths via `noCacheFetch` — 401/403 returned to callers (no `location.href`) |
 | **`OCE.apiFetchJson`** | JSON helper — throws on failure (read the error message) |
 
 ---

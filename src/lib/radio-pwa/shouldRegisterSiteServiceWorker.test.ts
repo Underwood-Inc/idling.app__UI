@@ -49,32 +49,3 @@ describe('shouldRegisterSiteServiceWorker', () => {
     expect(shouldRegisterSiteServiceWorker()).toBe(true);
   });
 });
-
-describe('shouldReloadAfterMobileBrowserSwEvict', () => {
-  test('when a controller was active or workers were unregistered, requests one-time reload', async () => {
-    const { shouldReloadAfterMobileBrowserSwEvict } = await import(
-      './shouldRegisterSiteServiceWorker'
-    );
-
-    expect(
-      shouldReloadAfterMobileBrowserSwEvict({
-        hadController: true,
-        unregisteredCount: 0,
-      })
-    ).toBe(true);
-
-    expect(
-      shouldReloadAfterMobileBrowserSwEvict({
-        hadController: false,
-        unregisteredCount: 1,
-      })
-    ).toBe(true);
-
-    expect(
-      shouldReloadAfterMobileBrowserSwEvict({
-        hadController: false,
-        unregisteredCount: 0,
-      })
-    ).toBe(false);
-  });
-});

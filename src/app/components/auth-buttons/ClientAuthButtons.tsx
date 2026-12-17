@@ -1,45 +1,13 @@
 'use client';
 
 import { AUTH_EN } from '$i18n-source/auth.en';
-import { resolveAuthProviderLabel } from '@molecules/i18n/resolveAuthProviderLabel';
 import { resolveCatalogFromLl } from '@molecules/i18n/resolveEnCatalog';
 import { useIdlingLocale } from '../locale/IdlingLocaleProvider';
 import { NAV_PATHS } from '@lib/routes';
 import { useSecureLogout } from '@lib/security/useSecureLogout';
 import { AUTH_BUTTON_SELECTORS } from '@lib/test-selectors/components/auth-buttons.selectors';
-import { signIn, signOut } from 'next-auth/react';
+import { signOut } from 'next-auth/react';
 import './AuthButtons.css';
-import { SignInProviders } from './types';
-
-export function ClientSignIn({
-  provider,
-  redirectTo
-}: Readonly<{
-  provider: SignInProviders;
-  redirectTo?: string;
-}>) {
-  const { ll } = useIdlingLocale();
-  const auth = resolveCatalogFromLl(AUTH_EN, ll.auth as Record<string, unknown>);
-
-  const handleSignIn = async () => {
-    await signIn(provider, {
-      callbackUrl: redirectTo || NAV_PATHS.ROOT,
-      redirect: true
-    });
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={handleSignIn}
-      className="auth-button"
-      data-testid={AUTH_BUTTON_SELECTORS.SIGN_IN}
-    >
-      {auth.signIn.loginWithProviderPrefix}{' '}
-      {resolveAuthProviderLabel(auth.signIn.providers, provider)}
-    </button>
-  );
-}
 
 export function ClientSignOut({
   'data-testid': dataTestId
@@ -86,7 +54,7 @@ export function ClientSignOut({
       // Fallback to basic NextAuth logout if secure logout fails
       await signOut({
         callbackUrl: NAV_PATHS.ROOT,
-        redirect: true
+        redirect: false,
       });
     }
   };
@@ -98,13 +66,18 @@ export function ClientSignOut({
   return (
     <button
       style={{
-        top: '0.25rem',
-        position: 'relative'
+        background: 'none',
+        border: 'none',
+        padding: 0,
+        font: 'inherit',
+        cursor: isLoggingOut ? 'not-allowed' : 'pointer',
+        color: 'inherit',
+        opacity: isLoggingOut ? 0.6 : 1
       }}
       type="button"
       onClick={handleSignOut}
       disabled={isLoggingOut}
-      aria-busy={isLoggingOut}
+      className="auth-button"
       data-testid={dataTestId || AUTH_BUTTON_SELECTORS.SIGN_OUT}
     >
       {signOutLabel}

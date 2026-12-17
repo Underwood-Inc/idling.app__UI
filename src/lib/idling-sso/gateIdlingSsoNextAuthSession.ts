@@ -1,4 +1,3 @@
-import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
 import {
   checkIdlingOrgSessionFromCookieHeader,
   shouldAllowNextAuthForOrgCheck,
@@ -15,10 +14,6 @@ export interface GateIdlingSsoNextAuthSessionResult {
 export async function gateIdlingSsoNextAuthSession(
   input: GateIdlingSsoNextAuthSessionInput
 ): Promise<GateIdlingSsoNextAuthSessionResult> {
-  if (!isIdlingSsoAuthEnabled()) {
-    return { allowNextAuthSession: true };
-  }
-
   const check = await checkIdlingOrgSessionFromCookieHeader({
     cookieHeader: input.cookieHeader,
   });

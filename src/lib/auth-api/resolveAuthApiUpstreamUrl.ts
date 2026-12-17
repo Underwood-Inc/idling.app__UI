@@ -19,11 +19,6 @@ export function resolveAuthApiPublicBaseUrl(): string {
   return '/api/auth-api';
 }
 
-/** SSO is primary unless explicitly disabled (`AUTH_USE_IDLING_SSO=false`). */
-export function isIdlingSsoAuthEnabled(): boolean {
-  return process.env.AUTH_USE_IDLING_SSO !== 'false';
-}
-
 /**
  * Server-side auth worker paths (NextAuth `authorize`, logout helpers).
  * Always call `auth.idling.app` directly — forwarding the browser `Cookie` header.

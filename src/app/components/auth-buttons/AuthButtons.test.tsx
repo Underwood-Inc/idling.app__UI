@@ -1,53 +1,15 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { AUTH_BUTTON_SELECTORS } from 'src/lib/test-selectors/components/auth-buttons.selectors';
-import { SignIn, SignInProviders, SignOut } from './AuthButtons';
-import { signInAction, signOutAction } from './actions';
+import { SignOut } from './AuthButtons';
+import { signOutAction } from './actions';
 
 vi.mock('./actions', () => ({
-  signInAction: vi.fn(),
   signOutAction: vi.fn()
-}));
-
-vi.mock('next/navigation', () => ({
-  useRouter: vi.fn(() => ({
-    push: vi.fn(),
-    replace: vi.fn(),
-    refresh: vi.fn()
-  }))
 }));
 
 describe('AuthButtons', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  describe('SignIn component', () => {
-    it.each([
-      ['twitch' as SignInProviders, 'Login with twitch'],
-      ['google' as SignInProviders, 'Login with google']
-    ])(
-      'renders button with correct text for %s provider',
-      (provider, expectedText) => {
-        render(<SignIn provider={provider} />);
-        expect(
-          screen.getByTestId(AUTH_BUTTON_SELECTORS.SIGN_IN)
-        ).toHaveTextContent(expectedText);
-      }
-    );
-
-    it.each(['twitch', 'google'] as SignInProviders[])(
-      'calls signInAction with %s provider when clicked',
-      async (provider) => {
-        render(<SignIn provider={provider} />);
-
-        await act(async () => {
-          fireEvent.click(screen.getByTestId(AUTH_BUTTON_SELECTORS.SIGN_IN));
-        });
-
-        expect(signInAction).toHaveBeenCalled();
-        expect(vi.mocked(signInAction).mock.calls[0][0]).toBe(provider);
-      }
-    );
   });
 
   describe('SignOut component', () => {

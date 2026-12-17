@@ -6,10 +6,6 @@ import { useIdlingOrgSsoClientLifecycle } from './useIdlingOrgSsoClientLifecycle
 const checkAuthMock = vi.fn();
 const refreshAuthMock = vi.fn();
 
-vi.mock('@lib/idling-sso/isIdlingSsoClientEnabled', () => ({
-  isIdlingSsoClientEnabled: () => true,
-}));
-
 vi.mock('next-auth/react', () => ({
   useSession: vi.fn(),
 }));

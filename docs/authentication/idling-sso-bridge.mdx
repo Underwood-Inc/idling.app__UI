@@ -9,7 +9,7 @@ description: How idling.app uses auth.idling.app OTP with NextAuth Credentials a
 
 ## What we are doing
 
-Sign-in uses **Idling OTP** (same desk as Flags Admin and Mods Hub). The app **keeps NextAuth** for `useSession`, middleware, and Postgres `users.id` + `PermissionsService`. Legacy **Google/Twitch** OAuth is available only when SSO is explicitly turned off.
+Sign-in uses **Idling OTP** (same desk as Flags Admin and Mods Hub). The app **keeps NextAuth** for `useSession`, middleware, and Postgres `users.id` + `PermissionsService`. Site auth is **Idling SSO only** (`idling-sso` credentials provider).
 
 ## Vendoring and Git
 
@@ -33,15 +33,11 @@ Refresh after OTP UI changes:
 | Logout clears auth-api + NextAuth | **Done** — `logoutIdlingAuthSession` + `signOut` |
 | Cookie bootstrap (*.idling.app → NextAuth) | **Done** — `useIdlingSsoNextAuthBootstrap` |
 | Remote logout sync (SSO cleared elsewhere) | **Done** — `useIdlingOrgSsoClientLifecycle` (`checkAuth` parity) |
-| Legacy Google/Twitch providers | Gated — `AUTH_USE_IDLING_SSO=false` |
-
 ## Environment
 
 | Variable | Purpose |
 |----------|---------|
 | `AUTH_API_URL` | Upstream worker (default `https://auth.idling.app`) |
-| `AUTH_USE_IDLING_SSO` | Server: Idling SSO **on** unless `false` |
-| `NEXT_PUBLIC_AUTH_USE_IDLING_SSO` | Client: mirror server unless `false` |
 | `NEXT_PUBLIC_AUTH_API_PROXY_PATH` | Optional override for browser OTP base (default `/api/auth-api`) |
 | `NEXTAUTH_*`, `POSTGRES_*` | Unchanged |
 
@@ -64,8 +60,6 @@ Wired in `ClientIdlingSsoSignIn.tsx` with `apiUrl` from `resolveAuthApiPublicBas
 1. `pnpm install` in `idling.app__UI` (resolves vendored `file:` package).
 2. Set `AUTH_API_URL`, `NEXTAUTH_*`, Postgres in `.env.local`.
 3. Ensure `ALLOWED_ORIGINS` on `otp-auth-service` includes your dev origin.
-4. Legacy OAuth: `AUTH_USE_IDLING_SSO=false` and `NEXT_PUBLIC_AUTH_USE_IDLING_SSO=false`.
-
 ## Flow
 
 ```mermaid

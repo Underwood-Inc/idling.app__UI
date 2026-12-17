@@ -3,14 +3,14 @@
 /**
  * Org SSO client session: one `checkAuth` when NextAuth becomes authenticated,
  * then proactive `refreshAuth` every 14 minutes while the document stays visible.
- * No visibility-change listener — mobile tab focus must not trigger network or RSC refresh.
+ * No visibility-change listener — tab focus must not trigger org checkAuth.
  */
 
-import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef } from 'react';
 import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
 import { refreshIdlingAuthSessionFromBrowser } from './refreshIdlingAuthSession';
+import { syncIdlingSsoNextAuthOnRemoteLogout } from './syncIdlingSsoNextAuthOnRemoteLogout';
 
 const PROACTIVE_REFRESH_MS = 14 * 60 * 1000;
 
@@ -33,10 +33,6 @@ export function useIdlingOrgSsoClientLifecycle(): void {
   statusRef.current = status;
 
   useEffect(() => {
-    if (!isIdlingSsoClientEnabled()) {
-      return;
-    }
-
     const clearRefreshTimer = () => {
       if (refreshTimerRef.current !== null) {
         clearTimeout(refreshTimerRef.current);
@@ -76,8 +72,14 @@ export function useIdlingOrgSsoClientLifecycle(): void {
         const check = await checkIdlingOrgSessionFromBrowser();
         if (check.status === 'logged_out') {
           const { signOut } = await import('next-auth/react');
-          await signOut({ redirect: false });
-          clearRefreshTimer();
+          await syncIdlingSsoNextAuthOnRemoteLogout({
+            deps: {
+              nextAuthStatus: statusRef.current,
+              signOut,
+              onCleared: clearRefreshTimer,
+            },
+            orgCheck: check,
+          });
           return;
         }
         if (check.status === 'authenticated') {

@@ -1,10 +1,6 @@
-import { isIdlingSsoAuthEnabled } from '@lib/auth-api/resolveAuthApiUpstreamUrl';
 import type { NextAuthConfig, Session } from 'next-auth';
 import { User } from 'next-auth';
 import { JWT } from 'next-auth/jwt';
-import google from 'next-auth/providers/google';
-import twitch from 'next-auth/providers/twitch';
-import type { Provider } from 'next-auth/providers';
 
 declare module 'next-auth' {
   interface Session {
@@ -46,22 +42,9 @@ export interface JWTWithProviderAccountId extends JWT {
   pagination_mode?: 'traditional' | 'infinite';
 }
 
-export function buildLegacyOAuthProviders(): Provider[] {
-  return [
-    twitch({
-      clientId: process.env.AUTH_TWITCH_ID!,
-      clientSecret: process.env.AUTH_TWITCH_SECRET!,
-    }),
-    google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    }),
-  ];
-}
-
 // Notice this is only an object, not a full Auth.js instance
 export const authConfig: NextAuthConfig = {
-  providers: isIdlingSsoAuthEnabled() ? [] : buildLegacyOAuthProviders(),
+  providers: [],
   pages: {
     error: '/auth/callback',
     signIn: '/auth/signin',

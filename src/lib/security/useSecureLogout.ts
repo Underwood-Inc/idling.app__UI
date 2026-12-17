@@ -8,9 +8,9 @@
  */
 
 import { beginIdlingSsoLogoutSuppression } from '@lib/idling-sso/idlingSsoBootstrapSuppression';
-import { isIdlingSsoClientEnabled } from '@lib/idling-sso/isIdlingSsoClientEnabled';
 import { logoutIdlingAuthSession } from '@lib/idling-sso/logoutIdlingAuthSession';
 import { useCallback, useState } from 'react';
+import { purgeUserScopedClientStorage } from './purgeUserScopedClientStorage';
 import { performSecureLogout } from './secure-logout';
 
 export interface UseSecureLogoutState {
@@ -38,9 +38,7 @@ export function useSecureLogout(): UseSecureLogoutState {
       beginIdlingSsoLogoutSuppression();
 
       try {
-        if (isIdlingSsoClientEnabled()) {
-          await logoutIdlingAuthSession();
-        }
+        await logoutIdlingAuthSession();
 
         try {
           const { signOut } = await import('next-auth/react');
@@ -48,6 +46,7 @@ export function useSecureLogout(): UseSecureLogoutState {
             redirect: false,
             callbackUrl: '/',
           });
+          await purgeUserScopedClientStorage('sign-out');
         } catch (error) {
           console.warn(
             'NextAuth signOut failed, proceeding with manual logout:',
@@ -55,13 +54,11 @@ export function useSecureLogout(): UseSecureLogoutState {
           );
         }
 
-        const result = await performSecureLogout(options);
-
-        window.location.replace('/');
-        return result;
+        return await performSecureLogout(options);
       } catch (error) {
-        setIsLoggingOut(false);
         throw error;
+      } finally {
+        setIsLoggingOut(false);
       }
     },
     []

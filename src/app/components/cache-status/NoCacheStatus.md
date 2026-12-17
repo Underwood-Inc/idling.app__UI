@@ -1,24 +1,11 @@
 ---
 title: NoCacheStatus
-description: Aggressive site-data wipe, NextAuth sign-out, and SW re-register
+description: Operator footer control that clears site data via resetOperatorSiteCaches
 ---
 
 # NoCacheStatus
 
-Default export “No Cache” footer control with a single 🧹 action that performs full client reset (no page-cache inspection).
-
-## `clearAllCaches` sequence
-
-1. `signOut({ redirect: false, callbackUrl: '/' })` — continues on failure.
-2. Optional `navigator.storage.estimate()` logging.
-3. Unregister all service workers.
-4. `caches.delete` for every cache name.
-5. `localStorage.clear()`, `sessionStorage.clear()`.
-6. Clear all cookies for current host/path variants.
-7. `deleteNonPreservedIndexedDatabases()` — preserves user radio custom sources.
-8. Best-effort WebSQL / `applicationCache` cleanup.
-9. Re-register `/sw.js` with `updateViaCache: 'none'`, wait for `active`.
-10. `window.location.replace('/')` after 1s (error path same fallback).
+Default export “No Cache” footer with a single 🧹 action — delegates to `resetOperatorSiteCaches()` (secure sign-out, purge, SW/cache wipe; **no document reload**).
 
 ## UI
 
@@ -26,12 +13,8 @@ Shows “No Cache” with live indicator; button disabled while `isClearing`.
 
 ## Auth
 
-Uses `next-auth/react` `signOut` only (not `performSecureLogout` from security module). Complementary to dev/support tooling, not the production secure logout path.
-
-## Exports
-
-`export default NoCacheStatus`.
+Same path as `SmartCacheStatus` clear action: `signOut({ redirect: false })`, `purgeUserScopedClientStorage`, `performSecureLogout`.
 
 ---
 
-**Sources:** `src/app/components/cache-status/NoCacheStatus.tsx`
+**Sources:** `src/app/components/cache-status/NoCacheStatus.tsx`, `src/lib/site-cache/resetOperatorSiteCaches.ts`

@@ -11,7 +11,6 @@ export interface ResolveSignInAuthNavigationInput {
 export interface SignInAuthNavigationResult {
   shouldNavigate: boolean;
   targetPath: string | null;
-  shouldRefreshSession: boolean;
 }
 
 export function resolveSignInAuthNavigation({
@@ -23,13 +22,11 @@ export function resolveSignInAuthNavigation({
     return {
       shouldNavigate: false,
       targetPath: null,
-      shouldRefreshSession: true,
     };
   }
 
   return {
     shouldNavigate: true,
     targetPath: redirectTo || fallbackPath,
-    shouldRefreshSession: true,
   };
 }
