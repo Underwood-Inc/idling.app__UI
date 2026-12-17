@@ -271,6 +271,42 @@ function isOceObservedApiRequest(request) {
   }
 }
 
+/** Next.js App Router + HTML navigations must not be cached — stale RSC shells crash mobile tabs. */
+function shouldDeferToNetworkOnly(request) {
+  try {
+    if (request.headers.get('RSC') === '1') {
+      return true;
+    }
+    if (request.headers.get('Next-Router-Prefetch') === '1') {
+      return true;
+    }
+    if (request.headers.get('Next-Url')) {
+      return true;
+    }
+    if (request.mode === 'navigate') {
+      return true;
+    }
+
+    const pathname = new URL(request.url).pathname;
+
+    if (pathname.startsWith('/_next/') && !pathname.startsWith('/_next/static/')) {
+      return true;
+    }
+
+    const looksLikeDocument =
+      !pathname.includes('.') ||
+      pathname.endsWith('/') ||
+      pathname.endsWith('.html');
+    if (looksLikeDocument && pathname !== '/offline.html') {
+      return true;
+    }
+
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 function markIdlingSwCacheServed(response) {
   if (!response) {
     return response;
@@ -514,6 +550,10 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (event.request.headers.get('x-idling-connectivity-probe') === '1') {
+    return;
+  }
+
+  if (shouldDeferToNetworkOnly(event.request)) {
     return;
   }
 

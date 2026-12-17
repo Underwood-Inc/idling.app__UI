@@ -35,42 +35,17 @@ export function ServiceWorkerRegistration() {
           logger.debug('Enforcing single service worker');
           await enforceOneServiceWorker();
 
-          // Step 2: Clear all caches before registering new service worker
-          logger.debug('Clearing all caches');
-          if ('caches' in window) {
-            try {
-              const cacheNames = await caches.keys();
-              await Promise.all(
-                cacheNames.map(async (cacheName) => {
-                  try {
-                    await caches.delete(cacheName);
-                    logger.debug('Cache deleted successfully', { cacheName });
-                  } catch (e) {
-                    logger.warn('Failed to delete cache', {
-                      cacheName,
-                      errorMessage: e instanceof Error ? e.message : String(e)
-                    });
-                  }
-                })
-              );
-            } catch (e) {
-              logger.warn('Failed to clear caches', {
-                errorMessage: e instanceof Error ? e.message : String(e)
-              });
-            }
-          }
-
-          // Step 3: Wait for the page to be fully loaded
+          // Step 2: Wait for the page to be fully loaded
           if (document.readyState !== 'complete') {
             await new Promise((resolve) => {
               window.addEventListener('load', resolve, { once: true });
             });
           }
 
-          // Step 4: Final check before registration
+          // Step 3: Final check before registration
           await enforceOneServiceWorker();
 
-          // Step 5: Register new service worker with aggressive cache control
+          // Step 4: Register service worker
           logger.debug('Registering new service worker');
           const registration = await navigator.serviceWorker.register(
             '/sw.js',
@@ -84,7 +59,8 @@ export function ServiceWorkerRegistration() {
             scope: registration.scope
           });
 
-          // Step 6: Handle service worker updates
+          // Step 5: Handle service worker updates (do not skip-wait mid-session — avoids
+          // mobile reload loops during OTP entry and radio playback chunk mismatch).
           registration.addEventListener('updatefound', () => {
             const newWorker = registration.installing;
             if (newWorker) {
@@ -95,29 +71,15 @@ export function ServiceWorkerRegistration() {
                   state: newWorker.state
                 });
 
-                if (newWorker.state === 'installed') {
-                  if (navigator.serviceWorker.controller) {
-                    // New service worker is available, activate immediately
-                    logger.debug(
-                      'New service worker available, activating immediately'
-                    );
-                    newWorker.postMessage({ type: 'SKIP_WAITING' });
-                  } else {
-                    // First time installation
-                    logger.debug('Service worker installed for the first time');
-                  }
-                }
-
                 if (newWorker.state === 'activated') {
                   logger.debug('New service worker activated');
-                  // Enforce single service worker after activation
                   setTimeout(() => enforceOneServiceWorker(), 1000);
                 }
               });
             }
           });
 
-          // Step 7: Listen for service worker messages
+          // Step 6: Listen for service worker messages
           navigator.serviceWorker.addEventListener('message', (event) => {
             if (event.data && event.data.type === 'SW_UPDATED') {
               logger.debug('Service worker updated', {
@@ -127,14 +89,14 @@ export function ServiceWorkerRegistration() {
             }
           });
 
-          // Step 8: Handle service worker controller changes
+          // Step 7: Handle service worker controller changes
           navigator.serviceWorker.addEventListener('controllerchange', () => {
             logger.debug('Service worker controller changed');
             // Enforce single service worker on controller change
             setTimeout(() => enforceOneServiceWorker(), 500);
           });
 
-          // Step 9: Aggressive periodic cleanup (every 5 minutes instead of 1 hour)
+          // Step 8: Periodic duplicate SW cleanup
           const cleanupInterval = setInterval(
             async () => {
               await enforceOneServiceWorker();
@@ -142,7 +104,7 @@ export function ServiceWorkerRegistration() {
             5 * 60 * 1000
           ); // Every 5 minutes
 
-          // Step 10: Cleanup on visibility change (when user returns to tab)
+          // Step 9: Cleanup on visibility change (when user returns to tab)
           const handleVisibilityChange = async () => {
             if (document.visibilityState === 'visible') {
               logger.debug(
@@ -154,7 +116,7 @@ export function ServiceWorkerRegistration() {
 
           document.addEventListener('visibilitychange', handleVisibilityChange);
 
-          // Step 11: Cleanup on page focus (when user clicks on window)
+          // Step 10: Cleanup on page focus (when user clicks on window)
           const handleFocus = async () => {
             logger.debug('Page focused: checking for multiple service workers');
             await enforceOneServiceWorker();
