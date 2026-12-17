@@ -1,19 +1,17 @@
 ---
 title: NavAuth
-description: Desktop nav session controls
+description: Server auth for desktop nav with client reactive layer
 ---
 
 # NavAuth
 
-Async server component. Optional `session` prop avoids a second `auth()` call when parent `Nav` already fetched the session.
+Async **server** component: `auth()` (or `session` from parent `Nav`) on every request.
 
-| State | UI |
-|-------|-----|
-| Signed out | `NavSignInLink` |
-| Signed in | Profile `InstantLink` with `NavUserProfile` + `AuthAvatarServer`, then `SignOut` |
+Renders **`NavAuthReactive`** with `initialSession` so first paint matches SSR and OTP/modal sign-in updates via `useSession` without `router.refresh()` or document reload.
 
-Profile href: `/profile/{user.id}` or `/profile/unknown`.
+| Layer | Role |
+|-------|------|
+| `NavAuth` (server) | `await auth()` — security + correct HTML on first load |
+| `NavAuthReactive` (client) | `resolveNavClientSession` — subscribes after hydration |
 
----
-
-**Sources:** `src/app/components/nav/NavAuth.tsx`, `src/app/components/nav/NavSignInLink.tsx`
+**Sources:** `NavAuth.tsx`, `NavAuthReactive.tsx`, `resolveNavClientSession.ts`
