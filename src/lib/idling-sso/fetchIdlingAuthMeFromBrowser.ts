@@ -1,10 +1,10 @@
+import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
 import type { IdlingAuthMeResponse } from './types';
-import { probeIdlingAuthMeFromBrowser } from './idlingAuthMeProbe';
 
 export async function fetchIdlingAuthMeFromBrowser(): Promise<IdlingAuthMeResponse | null> {
-  const probe = await probeIdlingAuthMeFromBrowser();
-  if (probe.kind !== 'authenticated') {
+  const check = await checkIdlingOrgSessionFromBrowser();
+  if (check.status !== 'authenticated') {
     return null;
   }
-  return probe.me;
+  return check.me;
 }

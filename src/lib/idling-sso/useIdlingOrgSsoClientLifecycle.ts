@@ -11,6 +11,7 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useRef } from 'react';
 import { checkIdlingOrgSessionFromBrowser } from './checkIdlingOrgSession';
 import { refreshIdlingAuthSessionFromBrowser } from './refreshIdlingAuthSession';
+import { syncIdlingSsoNextAuthOnRemoteLogout } from './syncIdlingSsoNextAuthOnRemoteLogout';
 
 const PROACTIVE_REFRESH_MS = 14 * 60 * 1000;
 
@@ -76,8 +77,14 @@ export function useIdlingOrgSsoClientLifecycle(): void {
         const check = await checkIdlingOrgSessionFromBrowser();
         if (check.status === 'logged_out') {
           const { signOut } = await import('next-auth/react');
-          await signOut({ redirect: false });
-          clearRefreshTimer();
+          await syncIdlingSsoNextAuthOnRemoteLogout({
+            deps: {
+              nextAuthStatus: statusRef.current,
+              signOut,
+              onCleared: clearRefreshTimer,
+            },
+            orgCheck: check,
+          });
           return;
         }
         if (check.status === 'authenticated') {
