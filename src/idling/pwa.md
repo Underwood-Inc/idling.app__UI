@@ -33,9 +33,10 @@ Root layout wires manifest + theme color:
 | `RADIO_PWA_CONTEXT_COOKIE_NAME` (`idling-radio-pwa`) | Server detects PWA display mode |
 | `RADIO_PWA_CONTEXT_COOKIE_VALUE` (`standalone`) | Cookie value when installed |
 | `IDLING_RADIO_PWA_SHELL_HEADER` (`x-idling-radio-shell`) | Request header for shell routing |
-| `RADIO_PWA_BOOT_GUARD_KEY` / `RADIO_PWA_BROWSER_RESTORE_KEY` | `sessionStorage` guards against reload loops |
+| `radioPwaNavigationPolicy.ts` | Single allowlist for installed-shell paths (start + `/auth/*`) |
+| `RadioPwaStandaloneRedirect` | **Only** component that hard-navigates off allowlist |
 
-Components: `RadioPwaContextBootstrap`, `RadioPwaShellBody`, `RadioPwaStandaloneRedirect`, `RadioPwaStandaloneVisualizerBootstrap` under `src/app/components/radio-pwa/`. Client detection: `isStandalonePwa` (`src/lib/radio-pwa/isStandalonePwa.ts`).
+Components: `RadioPwaContextBootstrap` (cookie/DOM only), `RadioPwaShellBody`, `RadioPwaStandaloneRedirect`, `RadioPwaStandaloneVisualizerBootstrap` under `src/app/components/radio-pwa/`. Installed detection: `isRadioShellClient()` → `isStandalonePwa` or Tauri (not the context cookie).
 
 `ServiceWorkerRegistration` mounts from `SiteChromeProviders` and `RadioPwaShellBody`.
 
@@ -43,9 +44,8 @@ Components: `RadioPwaContextBootstrap`, `RadioPwaShellBody`, `RadioPwaStandalone
 
 **Registration** (`ServiceWorkerRegistration.tsx`):
 
-1. **Skipped** when `NODE_ENV !== 'production'`.
-2. `enforceOneServiceWorker()` before register (drops duplicate registrations).
-3. Clears all `caches` keys, waits for `window` `load`, registers `/sw.js` with `scope: '/'`, `updateViaCache: 'none'`.
+1. **Skipped** when `NODE_ENV !== 'production'` or in Tauri webview.
+2. After `window` `load`, registers `/sw.js` once (`scope: '/'`, `updateViaCache: 'none'`). No visibility/focus cache nukes in the app shell.
 
 **Cache versioning** (`public/sw.js`):
 
@@ -53,7 +53,9 @@ Components: `RadioPwaContextBootstrap`, `RadioPwaShellBody`, `RadioPwaStandalone
 - Cache names: `idling-app-cache-${CACHE_VERSION}` and metadata sibling.
 - **Hard cap:** `MAX_CACHE_AGE` = 12 hours; per-request TTL buckets (static 6h, pages 1h, API 30m, etc., all clamped to max).
 
-**Precache on install:** `/`, favicons, both manifests, `offline.html`, PWA icon set.
+**Precache on install:** favicons, manifests, `offline.html`, PWA icons (not `/` or App Router documents).
+
+**Fetch handler:** only `/_next/static/*`, fonts, images, and `offline.html` — HTML, RSC, and API bypass the worker.
 
 **Build hooks** (`package.json`):
 
@@ -71,7 +73,7 @@ Components: `RadioPwaContextBootstrap`, `RadioPwaShellBody`, `RadioPwaStandalone
 | Multiple stuck SWs | `src/lib/utils/service-worker-cleanup.ts` (`enforceOneServiceWorker`, `nukeAllServiceWorkers`) |
 | Stale assets after deploy | `CACHE_VERSION` must change each release (`prebuild` hook) |
 | Install shows wrong name | `public/idling-radio.webmanifest` `name` / `short_name` |
-| Standalone shell redirect loop | Cookie boot guard keys in `src/lib/radio-pwa/constants.ts` |
+| Standalone shell redirect loop | Ensure only `RadioPwaStandaloneRedirect` calls `location.replace`; stale cookies must not set `isRadioShellClient` |
 
 ## Related
 

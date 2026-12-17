@@ -1,30 +1,29 @@
 import { describe, expect, test } from 'vitest';
-import { shouldRedirectRadioPwaInstalledNavigation } from './radioPwaNavigationPolicy';
+import {
+  isRadioShellAllowedPath,
+  shouldHardNavigateToRadioShellStart,
+} from './radioPwaNavigationPolicy';
 
-describe('shouldRedirectRadioPwaInstalledNavigation', () => {
-  test('when PWA cookie is absent, does not redirect', () => {
-    expect(shouldRedirectRadioPwaInstalledNavigation('/portfolio', false)).toBe(false);
+describe('radioPwaNavigationPolicy', () => {
+  test('when path is radio start or auth callback, shell allows the document', () => {
+    expect(isRadioShellAllowedPath('/radio/desktop')).toBe(true);
+    expect(isRadioShellAllowedPath('/radio/desktop/')).toBe(true);
+    expect(isRadioShellAllowedPath('/auth/signin')).toBe(true);
+    expect(isRadioShellAllowedPath('/auth/callback')).toBe(true);
   });
 
-  test('when PWA cookie is set on start path, does not redirect', () => {
-    expect(shouldRedirectRadioPwaInstalledNavigation('/radio/desktop', true)).toBe(false);
+  test('when path is marketing or settings, shell is not allowed without navigation', () => {
+    expect(isRadioShellAllowedPath('/')).toBe(false);
+    expect(isRadioShellAllowedPath('/settings')).toBe(false);
   });
 
-  test('when PWA cookie is set on marketing home, redirects to radio start', () => {
-    expect(shouldRedirectRadioPwaInstalledNavigation('/', true)).toBe(true);
+  test('when path is outside shell allowlist, installed shell should hard-navigate to start', () => {
+    expect(shouldHardNavigateToRadioShellStart('/portfolio')).toBe(true);
+    expect(shouldHardNavigateToRadioShellStart('/')).toBe(true);
   });
 
-  test('when PWA cookie is set off start path, redirects', () => {
-    expect(shouldRedirectRadioPwaInstalledNavigation('/settings', true)).toBe(true);
-  });
-
-  test('when PWA cookie is set on API paths, does not redirect', () => {
-    expect(shouldRedirectRadioPwaInstalledNavigation('/api/radio/playlist', true)).toBe(
-      false
-    );
-  });
-
-  test('when PWA cookie is set on auth callback path, does not redirect', () => {
-    expect(shouldRedirectRadioPwaInstalledNavigation('/auth/callback', true)).toBe(false);
+  test('when path is auth or start URL, installed shell should not hard-navigate', () => {
+    expect(shouldHardNavigateToRadioShellStart('/auth/signin')).toBe(false);
+    expect(shouldHardNavigateToRadioShellStart('/radio/desktop')).toBe(false);
   });
 });

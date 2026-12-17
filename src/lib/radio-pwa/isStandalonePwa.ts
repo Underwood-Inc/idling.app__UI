@@ -12,9 +12,5 @@ export function isStandalonePwa(): boolean {
     return true;
   }
 
-  if (document.referrer.includes('android-app://')) {
-    return true;
-  }
-
   return false;
 }

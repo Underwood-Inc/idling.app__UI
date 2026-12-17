@@ -1,12 +1,12 @@
 'use client';
 
-import { isRadioShellAuxiliaryPath } from '@lib/radio-pwa/isRadioShellAuxiliaryPath';
+import { IDLING_RADIO_PWA_START_PATH } from '@lib/radio-pwa/constants';
 import { isRadioShellClient } from '@lib/radio-pwa/isRadioShellClient';
-import { resolveRadioShellEntryPath } from '@lib/radio-pwa/resolveRadioShellEntryPath';
+import { shouldHardNavigateToRadioShellStart } from '@lib/radio-pwa/radioPwaNavigationPolicy';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
-/** Installed PWA and Tauri desktop stay on their shell entry URL (auth paths excepted). */
+/** Sole owner of installed-shell hard navigations to the manifest start URL. */
 export function RadioPwaStandaloneRedirect() {
   const pathname = usePathname();
 
@@ -15,13 +15,11 @@ export function RadioPwaStandaloneRedirect() {
       return;
     }
 
-    const entryPath = resolveRadioShellEntryPath();
-
-    if (pathname === entryPath || isRadioShellAuxiliaryPath(pathname)) {
+    if (!shouldHardNavigateToRadioShellStart(pathname)) {
       return;
     }
 
-    const target = `${entryPath}${window.location.search}${window.location.hash}`;
+    const target = `${IDLING_RADIO_PWA_START_PATH}${window.location.search}${window.location.hash}`;
     window.location.replace(target);
   }, [pathname]);
 
