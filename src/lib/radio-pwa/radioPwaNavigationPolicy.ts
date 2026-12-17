@@ -1,22 +1,17 @@
 import { isRadioPwaStartPath } from './isRadioPwaStartPath';
 import { isRadioShellAuxiliaryPath } from './isRadioShellAuxiliaryPath';
 
-/** Edge proxy: HTML navigations with PWA context cookie must stay on the radio start path. */
-export function shouldRedirectRadioPwaInstalledNavigation(
-  pathname: string,
-  hasPwaContextCookie: boolean
-): boolean {
-  if (!hasPwaContextCookie) {
-    return false;
-  }
+/**
+ * Single policy for installed radio shell routing (PWA / Tauri).
+ * Start URL plus auth/OAuth callbacks — everything else hard-navigates to start.
+ */
+export function isRadioShellAllowedPath(pathname: string): boolean {
+  return (
+    isRadioPwaStartPath(pathname) || isRadioShellAuxiliaryPath(pathname)
+  );
+}
 
-  if (pathname.startsWith('/api/')) {
-    return false;
-  }
-
-  if (isRadioShellAuxiliaryPath(pathname)) {
-    return false;
-  }
-
-  return !isRadioPwaStartPath(pathname);
+/** When true, the installed shell should `location.replace` to the manifest start URL. */
+export function shouldHardNavigateToRadioShellStart(pathname: string): boolean {
+  return !isRadioShellAllowedPath(pathname);
 }

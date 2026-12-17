@@ -6,9 +6,7 @@ import {
 import { IDLING_RADIO_PWA_START_PATH } from '@lib/radio-pwa/constants';
 import { isRadioDesktopAppPath } from '@lib/radio-pwa/isRadioDesktopAppPath';
 import { isRadioPwaStartPath } from '@lib/radio-pwa/isRadioPwaStartPath';
-import { isRadioShellAuxiliaryPath } from '@lib/radio-pwa/isRadioShellAuxiliaryPath';
 import { hasRadioPwaContextCookie } from '@lib/radio-pwa/radioPwaContextCookie';
-import { shouldRedirectRadioPwaInstalledNavigation } from '@lib/radio-pwa/radioPwaNavigationPolicy';
 import {
   isPublicApiPath,
   isPublicInfraPath,
@@ -105,17 +103,6 @@ export default auth(async (req: NextRequest & { auth: any }) => {
   }
 
   const hasPwaContextCookie = hasRadioPwaContextCookie(req);
-
-  if (
-    !nextUrl.pathname.startsWith('/api/') &&
-    hasPwaContextCookie &&
-    shouldRedirectRadioPwaInstalledNavigation(nextUrl.pathname, true) &&
-    !isRadioShellAuxiliaryPath(nextUrl.pathname)
-  ) {
-    const redirectUrl = new URL(IDLING_RADIO_PWA_START_PATH, nextUrl);
-    redirectUrl.search = nextUrl.search;
-    return NextResponse.redirect(redirectUrl);
-  }
 
   // Standalone radio app surface — lean SSR shell, same auth/API stack as the main site.
   if (

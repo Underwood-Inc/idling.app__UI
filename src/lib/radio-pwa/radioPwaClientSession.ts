@@ -1,7 +1,4 @@
-import { IDLING_RADIO_PWA_START_PATH } from './constants';
 import { isStandalonePwa } from './isStandalonePwa';
-import { isRadioPwaStartPath } from './isRadioPwaStartPath';
-import { isRadioShellAuxiliaryPath } from './isRadioShellAuxiliaryPath';
 import {
   buildClearRadioPwaContextCookieAttribute,
   buildRadioPwaContextCookieAttribute,
@@ -27,32 +24,11 @@ export function clearRadioPwaContextClientCookie(): void {
   writeDocumentCookie(buildClearRadioPwaContextCookieAttribute());
 }
 
-/** Hard navigation — required when SW or SSR already rendered a non-radio document. */
-export function redirectRadioPwaToStartIfNeeded(pathname?: string): boolean {
-  if (typeof window === 'undefined' || !isStandalonePwa()) {
-    return false;
-  }
-
-  const currentPath = pathname ?? window.location.pathname;
-  if (
-    isRadioPwaStartPath(currentPath) ||
-    isRadioShellAuxiliaryPath(currentPath)
-  ) {
-    return false;
-  }
-
-  const target =
-    IDLING_RADIO_PWA_START_PATH + window.location.search + window.location.hash;
-
-  window.location.replace(target);
-  return true;
-}
-
 /**
- * Standalone display mode: tag DOM, persist PWA cookie, enforce start URL.
- * Browser tab: strip PWA cookie so the site does not server-redirect normal visits.
+ * Sync PWA context cookie + `data-radio-pwa` with display mode only.
+ * Navigation enforcement lives in {@link RadioPwaStandaloneRedirect} (one owner).
  */
-export function applyRadioPwaClientSession(pathname?: string): void {
+export function applyRadioPwaClientSession(): void {
   if (typeof document === 'undefined') {
     return;
   }
@@ -60,11 +36,6 @@ export function applyRadioPwaClientSession(pathname?: string): void {
   if (isStandalonePwa()) {
     document.documentElement.dataset.radioPwa = 'standalone';
     setRadioPwaContextClientCookie();
-
-    if (redirectRadioPwaToStartIfNeeded(pathname)) {
-      return;
-    }
-
     return;
   }
 
