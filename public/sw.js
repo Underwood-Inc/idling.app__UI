@@ -174,7 +174,6 @@ const CACHE_TTLS = {
 
 // Static assets to cache on install
 const STATIC_ASSETS = [
-  '/',
   '/favicon.ico',
   '/manifest.json',
   '/idling-radio.webmanifest',
@@ -271,39 +270,19 @@ function isOceObservedApiRequest(request) {
   }
 }
 
-/** Next.js App Router + HTML navigations must not be cached — stale RSC shells crash mobile tabs. */
-function shouldDeferToNetworkOnly(request) {
+/** Only versioned build assets and install icons — never HTML, RSC, or API. */
+function isStaticCacheableRequest(request) {
   try {
-    if (request.headers.get('RSC') === '1') {
-      return true;
-    }
-    if (request.headers.get('Next-Router-Prefetch') === '1') {
-      return true;
-    }
-    if (request.headers.get('Next-Url')) {
-      return true;
-    }
-    if (request.mode === 'navigate') {
-      return true;
-    }
-
     const pathname = new URL(request.url).pathname;
-
-    if (pathname.startsWith('/_next/') && !pathname.startsWith('/_next/static/')) {
+    if (pathname.startsWith('/_next/static/')) {
       return true;
     }
-
-    const looksLikeDocument =
-      !pathname.includes('.') ||
-      pathname.endsWith('/') ||
-      pathname.endsWith('.html');
-    if (looksLikeDocument && pathname !== '/offline.html') {
+    if (pathname === '/offline.html') {
       return true;
     }
-
-    return false;
+    return /\.(woff2?|ttf|otf|eot|png|jpe?g|gif|svg|webp|ico|json)$/i.test(pathname);
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -440,23 +419,8 @@ self.addEventListener('install', (event) => {
       logger.group('Service Worker Install');
       logger.registration('install', { version: CACHE_VERSION });
       
-      // Immediately clean up old service workers and caches
-      await cleanupOldServiceWorkers();
-      
       const cache = await caches.open(CACHE_NAME);
       const now = Date.now();
-      
-      // Check if daily refresh is needed
-      const needsDailyRefresh = shouldPerformDailyRefresh();
-      if (needsDailyRefresh) {
-        logger.info('Daily refresh required - clearing all caches');
-        
-        // Clear current cache for fresh start
-        const keys = await cache.keys();
-        await Promise.all(keys.map(key => cache.delete(key)));
-        
-        markDailyRefreshCompleted();
-      }
       
       // Cache static assets with timestamp
       const cachePromises = STATIC_ASSETS.map(async (url) => {
@@ -488,9 +452,6 @@ self.addEventListener('install', (event) => {
       
       logger.info('Service worker installation complete');
       logger.groupEnd();
-      
-      // Skip waiting to activate immediately and take control
-      self.skipWaiting();
     })()
   );
 });
@@ -502,23 +463,14 @@ self.addEventListener('activate', (event) => {
       logger.group('Service Worker Activate');
       logger.registration('activate', { version: CACHE_VERSION });
       
-      // Perform another cleanup during activation
-      await cleanupOldServiceWorkers();
-      
-      // Immediately take control of all clients
-      logger.info('Taking control of all clients');
-      await self.clients.claim();
-      
-      // Notify all clients of the new service worker
-      const clients = await self.clients.matchAll();
-      clients.forEach(client => {
-        client.postMessage({
-          type: 'SW_UPDATED',
-          version: CACHE_VERSION,
-          timestamp: Date.now()
-        });
-      });
-      
+      const cacheNames = await caches.keys();
+      const currentCaches = [CACHE_NAME, CACHE_METADATA_NAME];
+      await Promise.all(
+        cacheNames
+          .filter((name) => !currentCaches.includes(name))
+          .map((name) => caches.delete(name))
+      );
+
       logger.info('Service worker activation complete');
       logger.groupEnd();
     })()
@@ -537,23 +489,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Auth, live radio, OCE health: never cache or serve stale offline copies
-  if (
-    event.request.url.includes('/api/auth/') ||
-    event.request.url.includes('/api/auth-api/') ||
-    event.request.url.includes('/api/radio/now-playing') ||
-    event.request.url.includes('/api/radio/playlist') ||
-    event.request.url.includes('/api/user/radio-playback') ||
-    event.request.url.includes('/api/version')
-  ) {
+  if (!isStaticCacheableRequest(event.request)) {
     return;
   }
 
   if (event.request.headers.get('x-idling-connectivity-probe') === '1') {
-    return;
-  }
-
-  if (shouldDeferToNetworkOnly(event.request)) {
     return;
   }
 
