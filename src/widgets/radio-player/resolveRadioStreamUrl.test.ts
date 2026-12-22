@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   browserPlaylistRequestUrl,
   playlistFetchUsesAppProxy,
@@ -6,6 +6,26 @@ import {
 } from './resolveRadioStreamUrl';
 
 describe('resolveRadioStreamUrl', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  test('when a playlist is resolved without a custom fetcher, it uses window fetch', async () => {
+    const fetchSpy = vi.fn(
+      async () =>
+        new Response('[playlist]\nFile1=https://stream.example.com/live.mp3\n', { status: 200 })
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const result = await resolveRadioStreamUrl({
+      url: 'https://www.wefunkradio.com/play/radio.pls',
+    });
+
+    expect(fetchSpy).toHaveBeenCalled();
+    expect(result.sourceUrl).toBe('https://stream.example.com/live.mp3');
+  });
+
   test('when the browser resolves a playlist, the fetch stays on this origin', () => {
     expect(browserPlaylistRequestUrl('https://www.wefunkradio.com/play/radio.pls')).toBe(
       '/api/radio/playlist?url=https%3A%2F%2Fwww.wefunkradio.com%2Fplay%2Fradio.pls'
