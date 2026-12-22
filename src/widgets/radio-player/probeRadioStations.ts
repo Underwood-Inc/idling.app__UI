@@ -29,7 +29,7 @@ export interface ProbeRadioStationsOptions {
   maxRetries?: number;
 }
 
-const DEFAULT_PROBE_TIMEOUT_MS = 8000;
+const DEFAULT_PROBE_TIMEOUT_MS = 5000;
 
 type ProbeStreamFn = (
   url: string,
@@ -48,6 +48,8 @@ export interface RunStationAvailabilityChecksOptions {
   concurrency?: number;
   maxRetries?: number;
   probeStream?: ProbeStreamFn;
+  /** Do not open a second connection to the station that is already playing. */
+  skipStationName?: () => string | null;
   onUpdate: (update: RadioStationAvailabilityState) => void;
 }
 
@@ -190,6 +192,7 @@ async function probeStationCatalogEntries(
     maxRetries: number;
     probeStream: ProbeStreamFn;
     cancelled: () => boolean;
+    skipStationName?: () => string | null;
     onUpdate: (update: RadioStationAvailabilityState) => void;
     markPending?: boolean;
   }
@@ -206,6 +209,15 @@ async function probeStationCatalogEntries(
 
   await mapWithConcurrency(entries, options.concurrency, async ([name, url]) => {
     if (options.cancelled()) {
+      return;
+    }
+
+    if (options.skipStationName?.() === name) {
+      options.onUpdate({
+        name,
+        url,
+        status: 'available',
+      });
       return;
     }
 
@@ -322,6 +334,7 @@ export function runStationAvailabilityChecks(
     maxRetries,
     probeStream,
     cancelled: isCancelled,
+    skipStationName: options.skipStationName,
     onUpdate: options.onUpdate,
     markPending: true,
   });
@@ -351,6 +364,7 @@ export function rerunStationAvailabilityChecks(
     maxRetries,
     probeStream,
     cancelled: isCancelled,
+    skipStationName: options.skipStationName,
     onUpdate: options.onUpdate,
     markPending: true,
   });

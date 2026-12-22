@@ -101,11 +101,16 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       return undefined;
     }
 
-    const stopProbe = runStationAvailabilityChecks(catalogToProbe, {
-      onUpdate: applyStationAvailabilityUpdate,
-    });
+    let stopProbe: () => void = () => {};
+    const startId = window.setTimeout(() => {
+      stopProbe = runStationAvailabilityChecks(catalogToProbe, {
+        onUpdate: applyStationAvailabilityUpdate,
+        skipStationName: () => handleRef.current?.getStation() ?? null,
+      });
+    }, 0);
 
     return () => {
+      window.clearTimeout(startId);
       stopProbe();
     };
   }, [applyStationAvailabilityUpdate]);
@@ -126,6 +131,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
 
     rerunStationAvailabilityChecks(catalog, {
       onUpdate: applyStationAvailabilityUpdate,
+      skipStationName: () => handleRef.current?.getStation() ?? null,
     });
   }, [applyStationAvailabilityUpdate]);
 
@@ -138,6 +144,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
 
     rerunStationAvailabilityChecks(catalog, {
       onUpdate: applyStationAvailabilityUpdate,
+      skipStationName: () => handleRef.current?.getStation() ?? null,
     });
   }, [applyStationAvailabilityUpdate]);
 

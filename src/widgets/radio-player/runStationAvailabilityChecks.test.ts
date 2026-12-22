@@ -76,6 +76,40 @@ describe('runStationAvailabilityChecks', () => {
 
     cancel();
   });
+
+  test('when a station is already playing, that row is not probed', async () => {
+    const probed: string[] = [];
+    const updates: string[] = [];
+    const probeStream = vi.fn(async (url: string) => {
+      probed.push(url);
+      return { ok: true };
+    });
+
+    const cancel = runStationAvailabilityChecks(
+      {
+        'Nightride FM': 'https://example.com/nightride.mp3',
+        KEXP: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+      },
+      {
+        concurrency: 1,
+        maxRetries: 0,
+        probeStream,
+        skipStationName: () => 'Nightride FM',
+        onUpdate: (update) => {
+          updates.push(`${update.name}:${update.status}`);
+        },
+      }
+    );
+
+    await vi.waitFor(() => {
+      expect(updates).toContain('Nightride FM:available');
+      expect(updates).toContain('KEXP:available');
+    });
+
+    expect(probed).toEqual(['https://kexp-mp3-128.streamguys1.com/kexp128.mp3']);
+
+    cancel();
+  });
 });
 
 describe('mergeStationAvailabilityUpdate', () => {
