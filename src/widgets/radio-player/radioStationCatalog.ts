@@ -11,7 +11,7 @@ import type { RadioStationCatalog, RadioStationDefinition } from './radioPlayer.
  * (e.g. SomaFM ToS), creator-only catalogs (Chillhop/Lofi Girl livestreams),
  * YouTube-only delivery, and streams that omit CORS, stay on HTTP, or never connect.
  *
- * Runtime reachability is probed in the visitor's browser when the station list opens
+ * Runtime reachability is probed in the visitor's browser when the radio UI mounts
  * (two CORS Audio probes at a time). Equalizer CORS in GitHub Actions is a catalog
  * flag only — not a live listener check.
  */

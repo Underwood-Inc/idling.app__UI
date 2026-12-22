@@ -38,7 +38,6 @@ export interface RadioPlayerContextValue {
   stationAvailabilityByName: RadioStationAvailabilityMap;
   retryStationAvailability: (stationNames: string[]) => void;
   retryUnreachableStations: () => void;
-  ensureStationAvailabilityChecks: () => void;
 }
 
 const RadioPlayerContext = createContext<RadioPlayerContextValue | null>(null);
@@ -73,7 +72,6 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     useState<RadioStationAvailabilityMap>({});
   const availabilityByNameRef = useRef(stationAvailabilityByName);
   const handleRef = useRef(handle);
-  const probesStartedRef = useRef(false);
   const stopProbeRef = useRef<() => void>(() => {});
   const pendingUpdatesRef = useRef<RadioStationAvailabilityState[]>([]);
   const flushRafRef = useRef(0);
@@ -107,37 +105,37 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     });
   }, []);
 
-  const ensureStationAvailabilityChecks = useCallback(() => {
-    if (probesStartedRef.current) {
-      return;
-    }
-
-    probesStartedRef.current = true;
+  useEffect(() => {
     const mergedCatalog = buildProbeCatalog();
     const { nextMap, catalogToProbe } = syncStationAvailabilityWithCatalog(
       availabilityByNameRef.current,
       mergedCatalog
     );
-    setStationAvailabilityByName(nextMap);
+
+    const mapChanged =
+      Object.keys(catalogToProbe).length > 0 ||
+      Object.keys(nextMap).length !== Object.keys(availabilityByNameRef.current).length;
+
+    if (mapChanged) {
+      setStationAvailabilityByName(nextMap);
+    }
 
     if (Object.keys(catalogToProbe).length === 0) {
-      return;
+      return undefined;
     }
 
     stopProbeRef.current = runStationAvailabilityChecks(catalogToProbe, {
       onUpdate: applyStationAvailabilityUpdate,
       skipStationName: () => handleRef.current?.getStation() ?? null,
     });
-  }, [applyStationAvailabilityUpdate]);
 
-  useEffect(() => {
     return () => {
       if (flushRafRef.current && typeof window.cancelAnimationFrame === 'function') {
         window.cancelAnimationFrame(flushRafRef.current);
       }
       stopProbeRef.current();
     };
-  }, []);
+  }, [applyStationAvailabilityUpdate]);
 
   const retryStationAvailability = useCallback((stationNames: string[]) => {
     const catalog: RadioStationCatalog = {};
@@ -190,7 +188,6 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       stationAvailabilityByName,
       retryStationAvailability,
       retryUnreachableStations,
-      ensureStationAvailabilityChecks,
     }),
     [
       handle,
@@ -199,7 +196,6 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       stationAvailabilityByName,
       retryStationAvailability,
       retryUnreachableStations,
-      ensureStationAvailabilityChecks,
     ]
   );
 
