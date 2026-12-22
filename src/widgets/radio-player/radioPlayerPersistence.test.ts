@@ -4,6 +4,7 @@ import {
   PRESERVED_RADIO_LOCAL_STORAGE_KEYS,
   restorePreservedRadioLocalStorage,
   snapshotPreservedRadioLocalStorage,
+  readPersistedRadioStationName,
 } from './radioPlayerPersistence';
 import { RADIO_PLAYER_STORAGE_KEY } from './radio-player';
 import { RADIO_PLAYER_VOLUME_STORAGE_KEY } from './radioPlayerVolumePersistence';
@@ -12,6 +13,11 @@ describe('radioPlayerPersistence', () => {
   test('preserves the radio player IndexedDB database during cache clears', () => {
     expect(isPreservedRadioIndexedDb('idling-radio-player')).toBe(true);
     expect(isPreservedRadioIndexedDb('some-other-db')).toBe(false);
+  });
+
+  test('when a station is saved locally, mount probes can skip that name before the player exists', () => {
+    localStorage.setItem(RADIO_PLAYER_STORAGE_KEY, 'Nightride FM');
+    expect(readPersistedRadioStationName()).toBe('Nightride FM');
   });
 
   test('snapshots and restores radio localStorage keys', () => {

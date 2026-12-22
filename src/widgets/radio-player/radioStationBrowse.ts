@@ -93,6 +93,13 @@ export function getRadioStationAvailabilityStatus(
   return availabilityByName[stationName]?.status ?? 'pending';
 }
 
+export function canSelectProbedRadioStation(
+  status: RadioStationAvailabilityStatus,
+  isActiveStation: boolean
+): boolean {
+  return status !== 'unreachable' || isActiveStation;
+}
+
 export function buildRadioStationProbeFailureMap(
   failures: RadioStationProbeFailure[]
 ): Map<string, RadioStationProbeFailure> {

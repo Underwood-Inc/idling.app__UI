@@ -29,12 +29,23 @@ export interface ProbeRadioStationsOptions {
   maxRetries?: number;
 }
 
-const DEFAULT_PROBE_TIMEOUT_MS = 8000;
+const DEFAULT_PROBE_TIMEOUT_MS = 5000;
 
 type ProbeStreamFn = (
   url: string,
   options?: ProbeRadioStreamOptions
 ) => Promise<ProbeRadioStreamResult>;
+
+interface ProbeStationAttemptSuccess {
+  ok: true;
+}
+
+interface ProbeStationAttemptFailure {
+  ok: false;
+  reason: string;
+}
+
+type ProbeStationAttemptResult = ProbeStationAttemptSuccess | ProbeStationAttemptFailure;
 
 export interface ProbeRadioStationCatalogOptions {
   timeoutMs?: number;
@@ -48,6 +59,8 @@ export interface RunStationAvailabilityChecksOptions {
   concurrency?: number;
   maxRetries?: number;
   probeStream?: ProbeStreamFn;
+  /** Do not open a second connection to the station that is already playing. */
+  skipStationName?: () => string | null;
   onUpdate: (update: RadioStationAvailabilityState) => void;
 }
 
@@ -96,6 +109,30 @@ export function createInitialStationAvailabilityMap(
   return availability;
 }
 
+/** Playing audio is proof the station is available — never overwrite it as unreachable. */
+export function mergeStationAvailabilityUpdate(
+  current: Record<string, RadioStationAvailabilityState>,
+  update: RadioStationAvailabilityState,
+  playingStationName: string | null
+): Record<string, RadioStationAvailabilityState> {
+  if (update.status === 'unreachable' && playingStationName === update.name) {
+    const existing = current[update.name];
+    if (existing && existing.status !== 'unreachable') {
+      return current;
+    }
+
+    return {
+      ...current,
+      [update.name]: { name: update.name, url: update.url, status: 'available' },
+    };
+  }
+
+  return {
+    ...current,
+    [update.name]: update,
+  };
+}
+
 export interface SyncStationAvailabilityWithCatalogResult {
   nextMap: Record<string, RadioStationAvailabilityState>;
   catalogToProbe: RadioStationCatalog;
@@ -135,12 +172,17 @@ async function probeSingleStationWithRetry(
   url: string,
   timeoutMs: number,
   maxRetries: number,
-  probeStream: ProbeStreamFn
-): Promise<{ ok: true } | { ok: false; reason: string }> {
+  probeStream: ProbeStreamFn,
+  signal?: AbortSignal
+): Promise<ProbeStationAttemptResult> {
   let lastReason = 'Stream failed to load';
 
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-    const result = await probeStream(url, { timeoutMs });
+    if (signal?.aborted) {
+      return { ok: false, reason: 'aborted' };
+    }
+
+    const result = await probeStream(url, { timeoutMs, signal });
 
     if (result.ok) {
       return { ok: true };
@@ -166,6 +208,8 @@ async function probeStationCatalogEntries(
     maxRetries: number;
     probeStream: ProbeStreamFn;
     cancelled: () => boolean;
+    skipStationName?: () => string | null;
+    signal?: AbortSignal;
     onUpdate: (update: RadioStationAvailabilityState) => void;
     markPending?: boolean;
   }
@@ -185,18 +229,7 @@ async function probeStationCatalogEntries(
       return;
     }
 
-    const result = await probeSingleStationWithRetry(
-      url,
-      options.timeoutMs,
-      options.maxRetries,
-      options.probeStream
-    );
-
-    if (options.cancelled()) {
-      return;
-    }
-
-    if (result.ok) {
+    if (options.skipStationName?.() === name) {
       options.onUpdate({
         name,
         url,
@@ -205,12 +238,37 @@ async function probeStationCatalogEntries(
       return;
     }
 
-    failures.set(name, url);
+    const result = await probeSingleStationWithRetry(
+      url,
+      options.timeoutMs,
+      options.maxRetries,
+      options.probeStream,
+      options.signal
+    );
+
+    if (options.cancelled()) {
+      return;
+    }
+
+    if (!result.ok) {
+      if (result.reason === 'aborted') {
+        return;
+      }
+
+      failures.set(name, url);
+      options.onUpdate({
+        name,
+        url,
+        status: 'unreachable',
+        reason: result.reason,
+      });
+      return;
+    }
+
     options.onUpdate({
       name,
       url,
-      status: 'unreachable',
-      reason: result.reason,
+      status: 'available',
     });
   });
 
@@ -284,8 +342,9 @@ export function runStationAvailabilityChecks(
   options: RunStationAvailabilityChecksOptions
 ): () => void {
   let cancelled = false;
+  const controller = new AbortController();
   const entries = Object.entries(catalog);
-  const isCancelled = () => cancelled;
+  const isCancelled = () => cancelled || controller.signal.aborted;
 
   const timeoutMs = options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
   const concurrency = options.concurrency ?? RADIO_PROBE_CONCURRENCY;
@@ -298,12 +357,15 @@ export function runStationAvailabilityChecks(
     maxRetries,
     probeStream,
     cancelled: isCancelled,
+    skipStationName: options.skipStationName,
+    signal: controller.signal,
     onUpdate: options.onUpdate,
     markPending: true,
   });
 
   return () => {
     cancelled = true;
+    controller.abort();
   };
 }
 
@@ -313,8 +375,9 @@ export function rerunStationAvailabilityChecks(
   options: RunStationAvailabilityChecksOptions
 ): () => void {
   let cancelled = false;
+  const controller = new AbortController();
   const entries = Object.entries(catalog);
-  const isCancelled = () => cancelled;
+  const isCancelled = () => cancelled || controller.signal.aborted;
 
   const timeoutMs = options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
   const concurrency = options.concurrency ?? RADIO_PROBE_CONCURRENCY;
@@ -327,12 +390,15 @@ export function rerunStationAvailabilityChecks(
     maxRetries,
     probeStream,
     cancelled: isCancelled,
+    skipStationName: options.skipStationName,
+    signal: controller.signal,
     onUpdate: options.onUpdate,
     markPending: true,
   });
 
   return () => {
     cancelled = true;
+    controller.abort();
   };
 }
 

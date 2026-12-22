@@ -34,7 +34,7 @@ Admin routes use `requireAdminApiAccess` / `withPermissions` patterns — see co
 | ------- | ------- | -------------- |
 | Card generator / OG SVG | `GET /api/og-image`, `GET /api/og-image/[id]` | [/app/api/og-image/index](/app/api/og-image/index), [/app/api/og-image/services/OGImageService](/app/api/og-image/services/OGImageService) |
 | SVG → PNG | `GET`, `POST /api/svg-to-png` | [/app/api/svg-to-png/route](/app/api/svg-to-png/route) |
-| Radio playlist resolve | `GET /api/radio/playlist` (session) | [/app/api/radio/playlist/route](/app/api/radio/playlist/route) |
+| Radio playlist resolve | `GET /api/radio/playlist` (public, rate-limited) | [/app/api/radio/playlist/route](/app/api/radio/playlist/route) |
 | Radio now playing | `GET /api/radio/now-playing` (session) | [/app/api/radio/now-playing/route](/app/api/radio/now-playing/route) |
 | Radio favorites | `GET/PUT /api/radio/favorites/*` (session) | `src/app/api/radio/favorites/` |
 | Image upload | `POST /api/upload/image` | [/app/api/upload/image/index](/app/api/upload/image/index) |

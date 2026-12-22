@@ -13,10 +13,12 @@ import {
   RADIO_STATIONS,
 } from '@widgets/radio-player/radioStationCatalog';
 import {
+  mergeStationAvailabilityUpdate,
   rerunStationAvailabilityChecks,
   runStationAvailabilityChecks,
   syncStationAvailabilityWithCatalog,
 } from '@widgets/radio-player/probeRadioStations';
+import { readPersistedRadioStationName } from '@widgets/radio-player/radioPlayerPersistence';
 import {
   createContext,
   ReactNode,
@@ -70,14 +72,38 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
   const [stationAvailabilityByName, setStationAvailabilityByName] =
     useState<RadioStationAvailabilityMap>({});
   const availabilityByNameRef = useRef(stationAvailabilityByName);
+  const handleRef = useRef(handle);
+  const stopProbeRef = useRef<() => void>(() => {});
+  const pendingUpdatesRef = useRef<RadioStationAvailabilityState[]>([]);
+  const flushRafRef = useRef(0);
 
   availabilityByNameRef.current = stationAvailabilityByName;
+  handleRef.current = handle;
 
   const applyStationAvailabilityUpdate = useCallback((update: RadioStationAvailabilityState) => {
-    setStationAvailabilityByName((current) => ({
-      ...current,
-      [update.name]: update,
-    }));
+    pendingUpdatesRef.current.push(update);
+    if (flushRafRef.current) {
+      return;
+    }
+
+    const schedule =
+      typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function'
+        ? window.requestAnimationFrame.bind(window)
+        : (cb: FrameRequestCallback) => window.setTimeout(cb, 0);
+
+    flushRafRef.current = schedule(() => {
+      const batch = pendingUpdatesRef.current;
+      pendingUpdatesRef.current = [];
+      flushRafRef.current = 0;
+      const playing = handleRef.current?.getStation() ?? null;
+      setStationAvailabilityByName((current) => {
+        let next = current;
+        batch.forEach((item) => {
+          next = mergeStationAvailabilityUpdate(next, item, playing);
+        });
+        return next;
+      });
+    });
   }, []);
 
   useEffect(() => {
@@ -99,12 +125,17 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       return undefined;
     }
 
-    const stopProbe = runStationAvailabilityChecks(catalogToProbe, {
+    stopProbeRef.current = runStationAvailabilityChecks(catalogToProbe, {
       onUpdate: applyStationAvailabilityUpdate,
+      skipStationName: () =>
+        handleRef.current?.getStation() ?? readPersistedRadioStationName(),
     });
 
     return () => {
-      stopProbe();
+      if (flushRafRef.current && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(flushRafRef.current);
+      }
+      stopProbeRef.current();
     };
   }, [applyStationAvailabilityUpdate]);
 
@@ -124,6 +155,8 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
 
     rerunStationAvailabilityChecks(catalog, {
       onUpdate: applyStationAvailabilityUpdate,
+      skipStationName: () =>
+        handleRef.current?.getStation() ?? readPersistedRadioStationName(),
     });
   }, [applyStationAvailabilityUpdate]);
 
@@ -136,6 +169,8 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
 
     rerunStationAvailabilityChecks(catalog, {
       onUpdate: applyStationAvailabilityUpdate,
+      skipStationName: () =>
+        handleRef.current?.getStation() ?? readPersistedRadioStationName(),
     });
   }, [applyStationAvailabilityUpdate]);
 

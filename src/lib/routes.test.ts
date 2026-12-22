@@ -21,10 +21,10 @@ describe('public route infrastructure', () => {
     expect(isPublicApiPath('/api/auth-api/auth/logout')).toBe(true);
   });
 
-  test('when the path is a radio API route, session auth is required at the proxy', () => {
+  test('when the path is a radio API route, session auth is required at the proxy except playlist CORS helper', () => {
     expect(PUBLIC_API_ROUTES).not.toContain('/api/radio/');
     expect(isPublicApiPath('/api/radio/now-playing')).toBe(false);
-    expect(isPublicApiPath('/api/radio/playlist')).toBe(false);
+    expect(isPublicApiPath('/api/radio/playlist')).toBe(true);
     expect(isPublicApiPath('/api/radio/favorites/stations')).toBe(false);
   });
 

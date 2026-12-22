@@ -13,7 +13,8 @@
  *   </script>
  */
 import { BAR_COUNT_BY_DENSITY, clampScopeSmoothing, clampDockOpacity, normalizeDockLayoutMode, DEFAULT_BAR_VISUALIZER_PREFERENCES, loadBarVisualizerPreferences, resolveBarCountForCanvas, resolveBarGapForDensity, resolveBarVisualizerPresetForSurface, saveBarVisualizerPreferences, } from './barVisualizerPreferences';
-import { loadRadioPlayerVolume, saveRadioPlayerVolume } from './radioPlayerVolumePersistence.js';
+import { getRadioPersistenceBridge } from './radioPersistenceBridge';
+import { loadRadioPlayerVolume, saveRadioPlayerVolume } from './radioPlayerVolumePersistence';
 import { createBarVisualizerRuntime, getBarVisualizerPresetDefinition, isBarVisualizerFullscreenOnly, isBarVisualizerDockOnly, isScopeVisualizerPreset, listBarVisualizerPresetsForSurface, normalizeBarVisualizerPresetId, } from './barVisualizerPresets';
 import { createCanvasVisualizerTimeDomainBuffer, sampleCanvasVisualizerTimeDomain, } from './canvasVisualizerTimeDomain';
 import { AUDIO_STREAM_TEMPO_DEFAULT_UNIFORMS, createAudioStreamTempoState, tickAudioStreamTempo, } from './audioStreamTempo';
@@ -26,6 +27,7 @@ import { getBarVisualizerTheme } from './barVisualizerThemes';
 import { attachRadioHlsPlayback } from './radioHlsPlayback';
 import { RADIO_STATIONS as CATALOG_STATIONS } from './radioStationCatalog';
 import { clearRuntimeStationDefinitions, rememberTrackMetadataUnsupported, setRuntimeStationDefinitions, stationSupportsTrackMetadata, } from './radioStationMetadata';
+import { IdlingOceEmbedRegistry } from './embedIdlingFetch';
 import { resolveRadioStreamUrl } from './resolveRadioStreamUrl';
 import { createSpectrumNormalizer } from './spectrumNormalization';
 export const RADIO_STATIONS = CATALOG_STATIONS;
@@ -126,8 +128,14 @@ export function mountRadioPlayer(mountNode, options = {}) {
         clearRuntimeStationDefinitions();
     }
     const stationNames = Object.keys(stations);
-    const saved = localStorage.getItem(storageKey);
-    let activeName = saved && stations[saved] ? saved : stationNames[0];
+    const persistence = getRadioPersistenceBridge();
+    const savedRaw = localStorage.getItem(storageKey);
+    const saved = savedRaw && stations[savedRaw] ? savedRaw : null;
+    const resolvedStation = persistence.resolveInitialStation(saved) ??
+        (saved && stations[saved] ? saved : null);
+    let activeName = resolvedStation && stations[resolvedStation]
+        ? resolvedStation
+        : stationNames[0];
     let visualizerPrefs = loadBarVisualizerPreferences();
     let barCount = BAR_COUNT_BY_DENSITY[visualizerPrefs.density] ?? BAR_COUNT_BY_DENSITY.normal;
     const root = document.createElement('div');
@@ -267,11 +275,18 @@ export function mountRadioPlayer(mountNode, options = {}) {
     audio.crossOrigin = 'anonymous';
     let syncVolumeUi = null;
     const clampVolume = (level) => Math.min(1, Math.max(0, level));
-    const initialVolume = loadRadioPlayerVolume();
+    const initialVolume = persistence.resolveInitialVolume(loadRadioPlayerVolume());
+    /** Avoid PATCHing account state while applying mount-time snapshot restore. */
+    let suppressAccountPlaybackPatch = true;
     const setVolumeLevel = (level) => {
         const clamped = clampVolume(level);
         audio.volume = clamped;
-        saveRadioPlayerVolume(clamped);
+        if (getRadioPersistenceBridge().shouldPersistVolumeLocally()) {
+            saveRadioPlayerVolume(clamped);
+        }
+        if (!suppressAccountPlaybackPatch) {
+            getRadioPersistenceBridge().onVolumeChanged(clamped);
+        }
         syncVolumeUi?.();
     };
     syncVolumeUi = headless
@@ -638,7 +653,8 @@ export function mountRadioPlayer(mountNode, options = {}) {
         }
         const stationAtFetch = activeName;
         try {
-            const response = await fetch(`${nowPlayingEndpoint}?station=${encodeURIComponent(stationAtFetch)}`, {
+            const response = await IdlingOceEmbedRegistry.fetch(`${nowPlayingEndpoint}?station=${encodeURIComponent(stationAtFetch)}`, {
+                credentials: 'same-origin',
                 cache: 'no-store',
                 headers: {
                     'X-Background-Request': 'true',
@@ -664,6 +680,7 @@ export function mountRadioPlayer(mountNode, options = {}) {
                 display: data.display ?? null,
             };
             syncNowPlayingUi();
+            getRadioPersistenceBridge().onNowPlayingChanged(nowPlaying);
         }
         catch {
             /* metadata is best-effort */
@@ -980,6 +997,9 @@ export function mountRadioPlayer(mountNode, options = {}) {
         suppressStreamReconnect = true;
         activeName = name;
         localStorage.setItem(storageKey, name);
+        if (!suppressAccountPlaybackPatch) {
+            getRadioPersistenceBridge().onStationChanged(name);
+        }
         teardownStreamPlayback();
         spectrumNormalizer.reset();
         visualizerRuntime.reset();
@@ -1021,7 +1041,12 @@ export function mountRadioPlayer(mountNode, options = {}) {
         syncStationName();
     }
     loadStation(activeName, false);
+    const initialNowPlaying = persistence.resolveInitialNowPlaying();
+    if (initialNowPlaying) {
+        nowPlaying = { ...initialNowPlaying };
+    }
     syncNowPlayingUi();
+    suppressAccountPlaybackPatch = false;
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
     canvasParkingHost.replaceChildren(canvas);

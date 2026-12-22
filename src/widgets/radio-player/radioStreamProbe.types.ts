@@ -5,6 +5,7 @@ export interface ProbeRadioStreamResult {
 
 export interface ProbeRadioStreamOptions {
   timeoutMs?: number;
+  signal?: AbortSignal;
 }
 
 export interface RadioHlsPlaybackHandle {

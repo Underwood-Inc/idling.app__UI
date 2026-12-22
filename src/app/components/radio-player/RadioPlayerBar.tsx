@@ -59,6 +59,7 @@ import {
 } from '@molecules/i18n/idlingRadioI18n';
 import { useRadioCopy } from './useRadioCopy';
 import {
+  canSelectProbedRadioStation,
   countStationsByAvailabilityStatus,
   filterRadioStationsByGenre,
   filterRadioStationsBySearch,
@@ -254,7 +255,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
       }
 
       const probeStatus = getRadioStationAvailabilityStatus(stationAvailabilityByName, stationName);
-      if (probeStatus === 'unreachable') {
+      if (!canSelectProbedRadioStation(probeStatus, handle.getStation() === stationName)) {
         return;
       }
 
@@ -882,7 +883,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
                     type="button"
                     className={`${styles.stationRow__select} no-glass`}
                     aria-pressed={isActiveStation}
-                    disabled={isUnreachable}
+                    disabled={!canSelectProbedRadioStation(probeStatus, isActiveStation)}
                     title={availability?.reason}
                     onClick={() => {
                       selectStation(station.name);

@@ -190,7 +190,7 @@ export const PUBLIC_INFRA_PATHS = [
   '/ads.txt'
 ] as const;
 
-/** API prefixes reachable without a session (health, OG, etc.). Radio APIs require a signed-in app user. */
+/** API prefixes reachable without a session (health, OG, playlist CORS helper). Other radio APIs require a signed-in app user. */
 export const PUBLIC_API_ROUTES = [
   '/api/auth-api/',
   '/api/health',
@@ -203,6 +203,7 @@ export const PUBLIC_API_ROUTES = [
   '/api/ping',
   '/api/ready',
   '/api/live',
+  '/api/radio/playlist',
 ] as const;
 
 export function isPublicInfraPath(pathname: string): boolean {

@@ -1,4 +1,5 @@
 import { auth } from '@lib/auth';
+import { isPublicApiPath } from '@lib/routes';
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimitService } from '../services/RateLimitService';
 import { getRateLimitType, getRequestIdentifier } from '../utils/requestIdentifier';
@@ -83,7 +84,7 @@ export function withRateLimit(handler: ApiHandler, options: { skipRateLimit?: bo
     // Get session for rate limiting
     const session = await auth();
 
-    if (url.pathname.startsWith('/api/radio/')) {
+    if (url.pathname.startsWith('/api/radio/') && !isPublicApiPath(url.pathname)) {
       if (!session?.user?.id) {
         return NextResponse.json(
           {

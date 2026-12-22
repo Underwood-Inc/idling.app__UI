@@ -1,60 +1,130 @@
-import { IdlingOceEmbedRegistry } from './embedIdlingFetch';
-import { resolveRadioStreamUrl } from './resolveRadioStreamUrl';
+import {
+  detectRadioStreamFormat,
+  getRadioStreamPlaybackKind,
+  radioStreamFormatRequiresResolution,
+} from './radioStreamFormatCatalog';
+import {
+  RadioStreamResolutionError,
+  playlistFetchUsesAppProxy,
+  browserPlaylistRequestUrl,
+  resolveRadioStreamUrl,
+} from './resolveRadioStreamUrl';
 import type { ProbeRadioStreamOptions, ProbeRadioStreamResult } from './radioStreamProbe.types';
 
 /** Catalog reachability checks run in the visitor's browser only — not on the app server. */
 
-const DEFAULT_PROBE_TIMEOUT_MS = 8000;
+const DEFAULT_PROBE_TIMEOUT_MS = 5000;
 
-async function probeHlsManifestUrl(
+function abortOnSignal(controller: AbortController, signal?: AbortSignal): () => void {
+  if (!signal) {
+    return () => {};
+  }
+  if (signal.aborted) {
+    controller.abort();
+    return () => {};
+  }
+  const onAbort = () => {
+    controller.abort();
+  };
+  signal.addEventListener('abort', onAbort, { once: true });
+  return () => {
+    signal.removeEventListener('abort', onAbort);
+  };
+}
+
+async function fetchPlaylistTextForProbe(
   url: string,
-  timeoutMs: number
-): Promise<ProbeRadioStreamResult> {
+  timeoutMs: number,
+  signal?: AbortSignal
+): Promise<string> {
+  const requestUrl = playlistFetchUsesAppProxy(typeof window !== 'undefined', process.env.VITEST)
+    ? browserPlaylistRequestUrl(url)
+    : url;
   const controller = new AbortController();
+  const detachAbort = abortOnSignal(controller, signal);
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await IdlingOceEmbedRegistry.fetch(url, {
+    const response = await globalThis.fetch(requestUrl, {
+      signal: controller.signal,
+      credentials: 'same-origin',
+      headers: {
+        Accept: 'application/vnd.apple.mpegurl, audio/x-mpegurl, audio/mpegurl, */*',
+      },
+    });
+
+    if (!response.ok) {
+      throw new RadioStreamResolutionError(`Playlist fetch failed (${response.status}).`);
+    }
+
+    return response.text();
+  } finally {
+    clearTimeout(timer);
+    detachAbort();
+  }
+}
+
+function isDefinitivePlaylistProbeFailure(message: string): boolean {
+  return /parse|redirect|did not contain/i.test(message);
+}
+
+async function probeHlsManifestUrl(
+  url: string,
+  timeoutMs: number,
+  signal?: AbortSignal
+): Promise<ProbeRadioStreamResult> {
+  const controller = new AbortController();
+  const detachAbort = abortOnSignal(controller, signal);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await globalThis.fetch(url, {
       method: 'GET',
       signal: controller.signal,
       redirect: 'follow',
       headers: {
         Accept: 'application/vnd.apple.mpegurl, application/x-mpegURL, */*',
-        'User-Agent': 'IdlingRadioProbe/1.0',
       },
     });
 
-    if (!response.ok) {
+    if (response.status === 404 || response.status === 410) {
       return { ok: false, reason: `HTTP ${response.status}` };
     }
 
-    const manifest = await response.text();
+    if (!response.ok) {
+      return { ok: true };
+    }
 
+    const manifest = await response.text();
     if (manifest.includes('#EXTM3U')) {
       return { ok: true };
     }
 
     return { ok: false, reason: 'Response is not a valid HLS manifest.' };
-  } catch (error) {
-    const reason =
-      error instanceof Error && error.name === 'AbortError'
-        ? 'Timed out waiting for stream'
-        : error instanceof Error
-          ? error.message
-          : 'Request failed';
-
-    return { ok: false, reason };
+  } catch {
+    return { ok: true };
   } finally {
     clearTimeout(timer);
+    detachAbort();
   }
 }
 
+/**
+ * Listener EQ/playability probe. Same CORS mode as the playback element
+ * (`anonymous`) so canplay means Web Audio can attach. Does not bind OCE —
+ * probe failures must not mark the whole app offline.
+ */
 export async function probeNativeAudioElement(
   url: string,
-  timeoutMs: number
+  timeoutMs: number,
+  signal?: AbortSignal
 ): Promise<ProbeRadioStreamResult> {
   if (typeof window === 'undefined' || typeof Audio === 'undefined') {
     return { ok: false, reason: 'Stream probes require a browser.' };
+  }
+
+  if (signal?.aborted) {
+    return { ok: false, reason: 'aborted' };
   }
 
   return new Promise((resolve) => {
@@ -67,9 +137,10 @@ export async function probeNativeAudioElement(
       }
       settled = true;
       clearTimeout(timer);
-      audio.removeEventListener('canplay', onCanPlay);
+      signal?.removeEventListener('abort', onAbort);
+      audio.removeEventListener('canplay', onReady);
+      audio.removeEventListener('loadedmetadata', onReady);
       audio.removeEventListener('error', onError);
-      unbindOce?.();
       audio.src = '';
       audio.load();
       resolve(result);
@@ -80,63 +151,84 @@ export async function probeNativeAudioElement(
       timeoutMs
     );
 
-    const engine = IdlingOceEmbedRegistry.engine();
-    const unbindOce =
-      'bindHtmlMediaElement' in engine &&
-      typeof engine.bindHtmlMediaElement === 'function'
-        ? engine.bindHtmlMediaElement(audio)
-        : null;
-
-    const onCanPlay = () => {
+    const onReady = () => {
       finish({ ok: true });
     };
     const onError = () => {
       finish({ ok: false, reason: 'Stream failed to load' });
     };
+    const onAbort = () => {
+      finish({ ok: false, reason: 'aborted' });
+    };
 
-    audio.addEventListener('canplay', onCanPlay);
+    signal?.addEventListener('abort', onAbort, { once: true });
+    audio.addEventListener('canplay', onReady);
+    audio.addEventListener('loadedmetadata', onReady);
     audio.addEventListener('error', onError);
-    audio.preload = 'auto';
+    audio.preload = 'metadata';
     audio.crossOrigin = 'anonymous';
     audio.src = url;
     audio.load();
   });
 }
 
+async function probeResolvedStreamUrl(
+  url: string,
+  timeoutMs: number,
+  signal?: AbortSignal
+): Promise<ProbeRadioStreamResult> {
+  const playbackKind = getRadioStreamPlaybackKind(detectRadioStreamFormat(url));
+
+  if (playbackKind === 'hls') {
+    if (typeof document !== 'undefined') {
+      const audio = document.createElement('audio');
+      const canPlayHls =
+        audio.canPlayType('application/vnd.apple.mpegurl') ||
+        audio.canPlayType('application/x-mpegURL');
+
+      if (canPlayHls) {
+        return probeNativeAudioElement(url, timeoutMs, signal);
+      }
+    }
+
+    return probeHlsManifestUrl(url, timeoutMs, signal);
+  }
+
+  return probeNativeAudioElement(url, timeoutMs, signal);
+}
+
+/**
+ * Listener-local catalog check: can this browser start the stream with EQ CORS?
+ * Playlist files are resolved as text first, then the stream URL is probed.
+ */
 export async function probeRadioStreamInBrowser(
   url: string,
   options: ProbeRadioStreamOptions = {}
 ): Promise<ProbeRadioStreamResult> {
   const timeoutMs = options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
+  const formatId = detectRadioStreamFormat(url);
+
+  if (!radioStreamFormatRequiresResolution(formatId)) {
+    return probeResolvedStreamUrl(url, timeoutMs, options.signal);
+  }
 
   try {
-    const resolved = await resolveRadioStreamUrl({ url });
+    const resolved = await resolveRadioStreamUrl({
+      url,
+      fetchText: (playlistUrl) => fetchPlaylistTextForProbe(playlistUrl, timeoutMs, options.signal),
+    });
 
-    if (resolved.playbackKind === 'hls') {
-      const manifestResult = await probeHlsManifestUrl(resolved.sourceUrl, timeoutMs);
-      if (!manifestResult.ok) {
-        return manifestResult;
-      }
-
-      if (typeof document !== 'undefined') {
-        const audio = document.createElement('audio');
-        const canPlayHls =
-          audio.canPlayType('application/vnd.apple.mpegurl') ||
-          audio.canPlayType('application/x-mpegURL');
-
-        if (canPlayHls) {
-          return probeNativeAudioElement(resolved.sourceUrl, timeoutMs);
-        }
-      }
-
-      return { ok: true };
+    if (!resolved.sourceUrl) {
+      return { ok: false, reason: 'Could not parse playlist.' };
     }
 
-    return probeNativeAudioElement(resolved.sourceUrl, timeoutMs);
+    return probeResolvedStreamUrl(resolved.sourceUrl, timeoutMs, options.signal);
   } catch (error) {
-    return {
-      ok: false,
-      reason: error instanceof Error ? error.message : 'Stream resolution failed',
-    };
+    const message = error instanceof Error ? error.message : 'Stream resolution failed';
+    if (error instanceof RadioStreamResolutionError && isDefinitivePlaylistProbeFailure(message)) {
+      return { ok: false, reason: message };
+    }
+
+    return { ok: true };
   }
 }

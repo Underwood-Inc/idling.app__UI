@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import {
+  mergeStationAvailabilityUpdate,
   rerunStationAvailabilityChecks,
   runStationAvailabilityChecks,
 } from './probeRadioStations';
@@ -74,6 +75,80 @@ describe('runStationAvailabilityChecks', () => {
     expect(updates.filter((entry) => entry === 'Flaky Station:pending')).toHaveLength(1);
 
     cancel();
+  });
+
+  test('when a station is already playing, that row is not probed', async () => {
+    const probed: string[] = [];
+    const updates: string[] = [];
+    const probeStream = vi.fn(async (url: string) => {
+      probed.push(url);
+      return { ok: true };
+    });
+
+    const cancel = runStationAvailabilityChecks(
+      {
+        'Nightride FM': 'https://example.com/nightride.mp3',
+        KEXP: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+      },
+      {
+        concurrency: 1,
+        maxRetries: 0,
+        probeStream,
+        skipStationName: () => 'Nightride FM',
+        onUpdate: (update) => {
+          updates.push(`${update.name}:${update.status}`);
+        },
+      }
+    );
+
+    await vi.waitFor(() => {
+      expect(updates).toContain('Nightride FM:available');
+      expect(updates).toContain('KEXP:available');
+    });
+
+    expect(probed).toEqual(['https://kexp-mp3-128.streamguys1.com/kexp128.mp3']);
+
+    cancel();
+  });
+});
+
+describe('mergeStationAvailabilityUpdate', () => {
+  test('when a probe times out for the station that is already playing, it stays available', () => {
+    const current = {
+      'Nightride FM': {
+        name: 'Nightride FM',
+        url: 'https://example.com/nightride.mp3',
+        status: 'available' as const,
+      },
+    };
+
+    const next = mergeStationAvailabilityUpdate(
+      current,
+      {
+        name: 'Nightride FM',
+        url: 'https://example.com/nightride.mp3',
+        status: 'unreachable',
+        reason: 'Timed out waiting for stream',
+      },
+      'Nightride FM'
+    );
+
+    expect(next['Nightride FM']?.status).toBe('available');
+  });
+
+  test('when a probe fails for a station that is not playing, it is marked unreachable', () => {
+    const next = mergeStationAvailabilityUpdate(
+      {},
+      {
+        name: 'KEXP',
+        url: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+        status: 'unreachable',
+        reason: 'HTTP 502',
+      },
+      'Nightride FM'
+    );
+
+    expect(next.KEXP?.status).toBe('unreachable');
   });
 });
 
