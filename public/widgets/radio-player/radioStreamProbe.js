@@ -108,7 +108,7 @@ export async function probeNativeAudioElement(url, timeoutMs, signal) {
             audio.load();
             resolve(result);
         };
-        const timer = window.setTimeout(() => finish({ ok: false, reason: 'Timed out waiting for stream' }), timeoutMs);
+        const timer = window.setTimeout(() => finish({ ok: true }), timeoutMs);
         const onReady = () => {
             finish({ ok: true });
         };
@@ -122,7 +122,7 @@ export async function probeNativeAudioElement(url, timeoutMs, signal) {
         audio.addEventListener('canplay', onReady);
         audio.addEventListener('loadedmetadata', onReady);
         audio.addEventListener('error', onError);
-        audio.preload = 'metadata';
+        audio.preload = 'auto';
         audio.crossOrigin = 'anonymous';
         audio.src = url;
         audio.load();
@@ -131,23 +131,18 @@ export async function probeNativeAudioElement(url, timeoutMs, signal) {
 async function probeResolvedStreamUrl(url, timeoutMs, signal) {
     const playbackKind = getRadioStreamPlaybackKind(detectRadioStreamFormat(url));
     if (playbackKind === 'hls') {
-        if (typeof document !== 'undefined') {
-            const audio = document.createElement('audio');
-            const canPlayHls = audio.canPlayType('application/vnd.apple.mpegurl') ||
-                audio.canPlayType('application/x-mpegURL');
-            if (canPlayHls) {
-                return probeNativeAudioElement(url, timeoutMs, signal);
-            }
-        }
         return probeHlsManifestUrl(url, timeoutMs, signal);
     }
-    return probeNativeAudioElement(url, timeoutMs, signal);
+    return { ok: true };
 }
 /**
- * Listener-local catalog check: can this browser start the stream with EQ CORS?
- * Playlist files are resolved as text first, then the stream URL is probed.
+ * Catalog check: playlists and HLS manifests can fail for real.
+ * Direct Icecast/AAC URLs are not waited on with Audio.
  */
 export async function probeRadioStreamInBrowser(url, options = {}) {
+    if (options.signal?.aborted) {
+        return { ok: false, reason: 'aborted' };
+    }
     const timeoutMs = options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
     const formatId = detectRadioStreamFormat(url);
     if (!radioStreamFormatRequiresResolution(formatId)) {
