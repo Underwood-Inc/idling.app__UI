@@ -27,7 +27,6 @@ import { getBarVisualizerTheme } from './barVisualizerThemes';
 import { attachRadioHlsPlayback } from './radioHlsPlayback';
 import { RADIO_STATIONS as CATALOG_STATIONS } from './radioStationCatalog';
 import { clearRuntimeStationDefinitions, rememberTrackMetadataUnsupported, setRuntimeStationDefinitions, stationSupportsTrackMetadata, } from './radioStationMetadata';
-import { IdlingOceEmbedRegistry } from './embedIdlingFetch';
 import { resolveRadioStreamUrl } from './resolveRadioStreamUrl';
 import { createSpectrumNormalizer } from './spectrumNormalization';
 export const RADIO_STATIONS = CATALOG_STATIONS;
@@ -653,7 +652,7 @@ export function mountRadioPlayer(mountNode, options = {}) {
         }
         const stationAtFetch = activeName;
         try {
-            const response = await IdlingOceEmbedRegistry.fetch(`${nowPlayingEndpoint}?station=${encodeURIComponent(stationAtFetch)}`, {
+            const response = await globalThis.fetch(`${nowPlayingEndpoint}?station=${encodeURIComponent(stationAtFetch)}`, {
                 credentials: 'same-origin',
                 cache: 'no-store',
                 headers: {
