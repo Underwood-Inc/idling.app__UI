@@ -46,27 +46,37 @@ function parsePatchBody(raw: unknown): RadioPlaybackPatchInput | null {
 }
 
 async function patchHandler(req: NextRequest): Promise<NextResponse> {
-  const gate = await requireRadioCustomerSession(req);
-  if (!gate.ok) {
-    return gate.response;
-  }
-  const userId = gate.userId;
-
-  let json: unknown;
   try {
-    json = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+    const gate = await requireRadioCustomerSession(req);
+    if (!gate.ok) {
+      return gate.response;
+    }
+    const userId = gate.userId;
+
+    let json: unknown;
+    try {
+      json = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+    }
+
+    const patch = parsePatchBody(json);
+    if (!patch) {
+      return NextResponse.json({ error: 'No valid fields' }, { status: 400 });
+    }
+
+    const radioPlaybackInfo = await patchRadioPlaybackStateForUser(userId, patch);
+
+    return NextResponse.json({ radioPlaybackInfo });
+  } catch (error) {
+    console.error('[radio-playback] PATCH failed', error);
+    return NextResponse.json(
+      {
+        radioPlaybackInfo: { volumeSyncAcrossDevices: false, state: null },
+      },
+      { status: 200 }
+    );
   }
-
-  const patch = parsePatchBody(json);
-  if (!patch) {
-    return NextResponse.json({ error: 'No valid fields' }, { status: 400 });
-  }
-
-  const radioPlaybackInfo = await patchRadioPlaybackStateForUser(userId, patch);
-
-  return NextResponse.json({ radioPlaybackInfo });
 }
 
 export const PATCH = withUniversalEnhancements(patchHandler);
