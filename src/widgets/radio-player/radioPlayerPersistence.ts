@@ -24,6 +24,23 @@ export function isPreservedRadioIndexedDb(dbName: string): boolean {
   return dbName === RADIO_PLAYER_INDEXED_DB_NAME;
 }
 
+/** Station the player will restore on mount — probes must not open a second connection to it. */
+export function readPersistedRadioStationName(): string | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  try {
+    const name = localStorage.getItem(RADIO_PLAYER_STORAGE_KEY);
+    if (!name || !name.trim()) {
+      return null;
+    }
+    return name;
+  } catch {
+    return null;
+  }
+}
+
 export function snapshotPreservedRadioLocalStorage(): Record<string, string> {
   if (typeof window === 'undefined') {
     return {};

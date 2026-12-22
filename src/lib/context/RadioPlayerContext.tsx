@@ -18,6 +18,7 @@ import {
   runStationAvailabilityChecks,
   syncStationAvailabilityWithCatalog,
 } from '@widgets/radio-player/probeRadioStations';
+import { readPersistedRadioStationName } from '@widgets/radio-player/radioPlayerPersistence';
 import {
   createContext,
   ReactNode,
@@ -126,7 +127,8 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
 
     stopProbeRef.current = runStationAvailabilityChecks(catalogToProbe, {
       onUpdate: applyStationAvailabilityUpdate,
-      skipStationName: () => handleRef.current?.getStation() ?? null,
+      skipStationName: () =>
+        handleRef.current?.getStation() ?? readPersistedRadioStationName(),
     });
 
     return () => {
@@ -153,7 +155,8 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
 
     rerunStationAvailabilityChecks(catalog, {
       onUpdate: applyStationAvailabilityUpdate,
-      skipStationName: () => handleRef.current?.getStation() ?? null,
+      skipStationName: () =>
+        handleRef.current?.getStation() ?? readPersistedRadioStationName(),
     });
   }, [applyStationAvailabilityUpdate]);
 
@@ -166,7 +169,8 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
 
     rerunStationAvailabilityChecks(catalog, {
       onUpdate: applyStationAvailabilityUpdate,
-      skipStationName: () => handleRef.current?.getStation() ?? null,
+      skipStationName: () =>
+        handleRef.current?.getStation() ?? readPersistedRadioStationName(),
     });
   }, [applyStationAvailabilityUpdate]);
 
