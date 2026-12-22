@@ -36,6 +36,17 @@ type ProbeStreamFn = (
   options?: ProbeRadioStreamOptions
 ) => Promise<ProbeRadioStreamResult>;
 
+interface ProbeStationAttemptSuccess {
+  ok: true;
+}
+
+interface ProbeStationAttemptFailure {
+  ok: false;
+  reason: string;
+}
+
+type ProbeStationAttemptResult = ProbeStationAttemptSuccess | ProbeStationAttemptFailure;
+
 export interface ProbeRadioStationCatalogOptions {
   timeoutMs?: number;
   concurrency?: number;
@@ -163,7 +174,7 @@ async function probeSingleStationWithRetry(
   maxRetries: number,
   probeStream: ProbeStreamFn,
   signal?: AbortSignal
-): Promise<{ ok: true } | { ok: false; reason: string }> {
+): Promise<ProbeStationAttemptResult> {
   let lastReason = 'Stream failed to load';
 
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
@@ -235,25 +246,29 @@ async function probeStationCatalogEntries(
       options.signal
     );
 
-    if (options.cancelled() || result.reason === 'aborted') {
+    if (options.cancelled()) {
       return;
     }
 
-    if (result.ok) {
+    if (!result.ok) {
+      if (result.reason === 'aborted') {
+        return;
+      }
+
+      failures.set(name, url);
       options.onUpdate({
         name,
         url,
-        status: 'available',
+        status: 'unreachable',
+        reason: result.reason,
       });
       return;
     }
 
-    failures.set(name, url);
     options.onUpdate({
       name,
       url,
-      status: 'unreachable',
-      reason: result.reason,
+      status: 'available',
     });
   });
 
