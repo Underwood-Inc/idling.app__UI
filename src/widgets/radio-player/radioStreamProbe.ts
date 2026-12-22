@@ -180,13 +180,14 @@ async function probeResolvedStreamUrl(
     return probeHlsManifestUrl(url, timeoutMs, signal);
   }
 
-  return { ok: true };
+  return probeNativeAudioElement(url, timeoutMs, signal);
 }
 
 /**
- * Catalog check: playlists and HLS manifests can fail for real.
- * Direct Icecast/AAC URLs are not waited on with Audio — that timer
- * marks the whole list timed-out. Playback still uses CORS Audio for EQ.
+ * Catalog check on radio mount. Direct streams use CORS Audio (no OCE).
+ * canplay = available, media error = unreachable, timer elapsed = available
+ * (timeout is not proof the encoder is dead). HLS 404 and empty playlists
+ * are unreachable. Playback still uses CORS Audio for EQ.
  */
 export async function probeRadioStreamInBrowser(
   url: string,

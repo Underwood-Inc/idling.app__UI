@@ -928,23 +928,18 @@ export function mountRadioPlayer(mountNode, options = {}) {
         audio.load();
     };
     const resumePlaybackAfterStationLoad = (loadToken) => {
-        if (loadToken !== stationLoadToken || !playing || needsTap) {
+        if (loadToken !== stationLoadToken) {
             return;
         }
-        const attemptPlay = () => {
+        needsTap = false;
+        void play();
+        const onReady = () => {
+            audio.removeEventListener('canplay', onReady);
+            audio.removeEventListener('loadeddata', onReady);
             if (loadToken !== stationLoadToken) {
                 return;
             }
             void play();
-        };
-        if (audio.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-            attemptPlay();
-            return;
-        }
-        const onReady = () => {
-            audio.removeEventListener('canplay', onReady);
-            audio.removeEventListener('loadeddata', onReady);
-            attemptPlay();
         };
         audio.addEventListener('canplay', onReady);
         audio.addEventListener('loadeddata', onReady);
@@ -1018,7 +1013,7 @@ export function mountRadioPlayer(mountNode, options = {}) {
                 return;
             }
             syncStationName();
-            if (!resumeAfterLoad || needsTap) {
+            if (!resumeAfterLoad) {
                 suppressStreamReconnect = false;
                 return;
             }
@@ -1103,9 +1098,13 @@ export function mountRadioPlayer(mountNode, options = {}) {
             root.remove();
         },
         getStation: () => activeName,
+        notifyUserPlaybackIntent: () => {
+            needsTap = false;
+            void ensureAudioGraph();
+        },
         setStation: (name) => {
             if (stations[name])
-                loadStation(name, playing);
+                loadStation(name, true);
         },
         getStationNames: () => [...stationNames],
         isPlaying: () => playing,

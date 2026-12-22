@@ -33,7 +33,7 @@ function patchTouchesPlaybackState(patch: RadioPlaybackPatchInput): boolean {
   );
 }
 
-export async function patchRadioPlaybackStateForUser(
+async function writeRadioPlaybackStateForUser(
   userId: number,
   patch: RadioPlaybackPatchInput
 ): Promise<RadioPlaybackInfo> {
@@ -64,14 +64,29 @@ export async function patchRadioPlaybackStateForUser(
     next.volume = current?.volume ?? null;
   }
 
-  const nextJson = JSON.stringify(next);
-
   const updated = await sql<RadioPlaybackUserRow[]>`
     UPDATE users
-    SET radio_playback_state = ${nextJson}::jsonb
+    SET radio_playback_state = ${sql.json(next)}
     WHERE id = ${userId}
     RETURNING radio_volume_sync_across_devices, radio_playback_state
   `;
 
   return buildRadioPlaybackInfo(updated[0] ?? null);
+}
+
+/** Account save is best-effort — a failed PATCH must not break listening. */
+export async function patchRadioPlaybackStateForUser(
+  userId: number,
+  patch: RadioPlaybackPatchInput
+): Promise<RadioPlaybackInfo> {
+  try {
+    return await writeRadioPlaybackStateForUser(userId, patch);
+  } catch (error) {
+    console.error('[radio-playback] failed to save playback state', error);
+    try {
+      return await fetchRadioPlaybackInfoForUser(userId);
+    } catch {
+      return buildRadioPlaybackInfo(null);
+    }
+  }
 }

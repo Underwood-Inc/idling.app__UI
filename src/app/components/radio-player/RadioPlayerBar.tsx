@@ -259,7 +259,9 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
         return;
       }
 
+      handle.notifyUserPlaybackIntent();
       handle.setStation(stationName);
+      void handle.play();
       if (options?.closePanel !== false) {
         setActivePanel(null);
       }
