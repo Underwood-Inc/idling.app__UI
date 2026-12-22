@@ -38,6 +38,7 @@ export interface RadioPlayerContextValue {
   stationAvailabilityByName: RadioStationAvailabilityMap;
   retryStationAvailability: (stationNames: string[]) => void;
   retryUnreachableStations: () => void;
+  ensureStationAvailabilityChecks: () => void;
 }
 
 const RadioPlayerContext = createContext<RadioPlayerContextValue | null>(null);
@@ -72,48 +73,71 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     useState<RadioStationAvailabilityMap>({});
   const availabilityByNameRef = useRef(stationAvailabilityByName);
   const handleRef = useRef(handle);
+  const probesStartedRef = useRef(false);
+  const stopProbeRef = useRef<() => void>(() => {});
+  const pendingUpdatesRef = useRef<RadioStationAvailabilityState[]>([]);
+  const flushRafRef = useRef(0);
 
   availabilityByNameRef.current = stationAvailabilityByName;
   handleRef.current = handle;
 
   const applyStationAvailabilityUpdate = useCallback((update: RadioStationAvailabilityState) => {
-    setStationAvailabilityByName((current) =>
-      mergeStationAvailabilityUpdate(current, update, handleRef.current?.getStation() ?? null)
-    );
+    pendingUpdatesRef.current.push(update);
+    if (flushRafRef.current) {
+      return;
+    }
+
+    const schedule =
+      typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function'
+        ? window.requestAnimationFrame.bind(window)
+        : (cb: FrameRequestCallback) => window.setTimeout(cb, 0);
+
+    flushRafRef.current = schedule(() => {
+      const batch = pendingUpdatesRef.current;
+      pendingUpdatesRef.current = [];
+      flushRafRef.current = 0;
+      const playing = handleRef.current?.getStation() ?? null;
+      setStationAvailabilityByName((current) => {
+        let next = current;
+        batch.forEach((item) => {
+          next = mergeStationAvailabilityUpdate(next, item, playing);
+        });
+        return next;
+      });
+    });
   }, []);
 
-  useEffect(() => {
+  const ensureStationAvailabilityChecks = useCallback(() => {
+    if (probesStartedRef.current) {
+      return;
+    }
+
+    probesStartedRef.current = true;
     const mergedCatalog = buildProbeCatalog();
     const { nextMap, catalogToProbe } = syncStationAvailabilityWithCatalog(
       availabilityByNameRef.current,
       mergedCatalog
     );
-
-    const mapChanged =
-      Object.keys(catalogToProbe).length > 0 ||
-      Object.keys(nextMap).length !== Object.keys(availabilityByNameRef.current).length;
-
-    if (mapChanged) {
-      setStationAvailabilityByName(nextMap);
-    }
+    setStationAvailabilityByName(nextMap);
 
     if (Object.keys(catalogToProbe).length === 0) {
-      return undefined;
+      return;
     }
 
-    let stopProbe: () => void = () => {};
-    const startId = window.setTimeout(() => {
-      stopProbe = runStationAvailabilityChecks(catalogToProbe, {
-        onUpdate: applyStationAvailabilityUpdate,
-        skipStationName: () => handleRef.current?.getStation() ?? null,
-      });
-    }, 0);
-
-    return () => {
-      window.clearTimeout(startId);
-      stopProbe();
-    };
+    stopProbeRef.current = runStationAvailabilityChecks(catalogToProbe, {
+      onUpdate: applyStationAvailabilityUpdate,
+      skipStationName: () => handleRef.current?.getStation() ?? null,
+    });
   }, [applyStationAvailabilityUpdate]);
+
+  useEffect(() => {
+    return () => {
+      if (flushRafRef.current && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(flushRafRef.current);
+      }
+      stopProbeRef.current();
+    };
+  }, []);
 
   const retryStationAvailability = useCallback((stationNames: string[]) => {
     const catalog: RadioStationCatalog = {};
@@ -166,6 +190,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       stationAvailabilityByName,
       retryStationAvailability,
       retryUnreachableStations,
+      ensureStationAvailabilityChecks,
     }),
     [
       handle,
@@ -174,6 +199,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       stationAvailabilityByName,
       retryStationAvailability,
       retryUnreachableStations,
+      ensureStationAvailabilityChecks,
     ]
   );
 

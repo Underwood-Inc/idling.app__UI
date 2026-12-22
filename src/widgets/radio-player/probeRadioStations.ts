@@ -161,12 +161,17 @@ async function probeSingleStationWithRetry(
   url: string,
   timeoutMs: number,
   maxRetries: number,
-  probeStream: ProbeStreamFn
+  probeStream: ProbeStreamFn,
+  signal?: AbortSignal
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
   let lastReason = 'Stream failed to load';
 
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-    const result = await probeStream(url, { timeoutMs });
+    if (signal?.aborted) {
+      return { ok: false, reason: 'aborted' };
+    }
+
+    const result = await probeStream(url, { timeoutMs, signal });
 
     if (result.ok) {
       return { ok: true };
@@ -193,6 +198,7 @@ async function probeStationCatalogEntries(
     probeStream: ProbeStreamFn;
     cancelled: () => boolean;
     skipStationName?: () => string | null;
+    signal?: AbortSignal;
     onUpdate: (update: RadioStationAvailabilityState) => void;
     markPending?: boolean;
   }
@@ -225,10 +231,11 @@ async function probeStationCatalogEntries(
       url,
       options.timeoutMs,
       options.maxRetries,
-      options.probeStream
+      options.probeStream,
+      options.signal
     );
 
-    if (options.cancelled()) {
+    if (options.cancelled() || result.reason === 'aborted') {
       return;
     }
 
@@ -320,8 +327,9 @@ export function runStationAvailabilityChecks(
   options: RunStationAvailabilityChecksOptions
 ): () => void {
   let cancelled = false;
+  const controller = new AbortController();
   const entries = Object.entries(catalog);
-  const isCancelled = () => cancelled;
+  const isCancelled = () => cancelled || controller.signal.aborted;
 
   const timeoutMs = options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
   const concurrency = options.concurrency ?? RADIO_PROBE_CONCURRENCY;
@@ -335,12 +343,14 @@ export function runStationAvailabilityChecks(
     probeStream,
     cancelled: isCancelled,
     skipStationName: options.skipStationName,
+    signal: controller.signal,
     onUpdate: options.onUpdate,
     markPending: true,
   });
 
   return () => {
     cancelled = true;
+    controller.abort();
   };
 }
 
@@ -350,8 +360,9 @@ export function rerunStationAvailabilityChecks(
   options: RunStationAvailabilityChecksOptions
 ): () => void {
   let cancelled = false;
+  const controller = new AbortController();
   const entries = Object.entries(catalog);
-  const isCancelled = () => cancelled;
+  const isCancelled = () => cancelled || controller.signal.aborted;
 
   const timeoutMs = options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
   const concurrency = options.concurrency ?? RADIO_PROBE_CONCURRENCY;
@@ -365,12 +376,14 @@ export function rerunStationAvailabilityChecks(
     probeStream,
     cancelled: isCancelled,
     skipStationName: options.skipStationName,
+    signal: controller.signal,
     onUpdate: options.onUpdate,
     markPending: true,
   });
 
   return () => {
     cancelled = true;
+    controller.abort();
   };
 }
 

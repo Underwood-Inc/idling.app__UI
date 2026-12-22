@@ -131,6 +131,20 @@ describe('probeRadioStreamInBrowser', () => {
     expect(result.ok).toBe(true);
   });
 
+  test('when the catalog probe is aborted, Audio is unloaded and the result is aborted', async () => {
+    const instances = stubProbeAudio('canplay');
+    const controller = new AbortController();
+    controller.abort();
+
+    const result = await probeRadioStreamInBrowser(
+      'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+      { signal: controller.signal }
+    );
+
+    expect(result).toEqual({ ok: false, reason: 'aborted' });
+    expect(instances).toHaveLength(0);
+  });
+
   test('when playlist text has no stream entry, the station is unreachable', async () => {
     stubProbeAudio('canplay');
     vi.stubGlobal(

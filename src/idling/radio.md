@@ -63,7 +63,7 @@ Manifest `start_url` is `/` with `display: standalone` (`public/idling-radio.web
 
 | Symptom | Likely cause |
 | ------- | ------------- |
-| All stations “unreachable” | Too many live CORS `<audio>` probes at once, retries, or OCE bound to probe errors. Live checks stay 2 at a time, `crossOrigin=anonymous` (EQ), no OCE bind, and skip the station already playing. CI equalizer audit is not a live check. |
+| All stations “unreachable” | Too many live CORS `<audio>` probes at once, retries, or OCE bound to probe errors. Live checks start when the station list opens, stay 2 at a time, `crossOrigin=anonymous` (EQ), no OCE bind, abort on teardown, and skip the station already playing. CI equalizer audit is not a live check. |
 | Station looks available, then will not play or the equalizer is silent | Browser blocked the stream (listener region, or the station stopped sending equalizer CORS). CI is what rechecks CORS for the catalog. |
 | Playlist station fails in the browser console | `/api/radio/playlist` could not fetch that `.pls` / `.m3u` |
 | Title stuck | Station has no metadata support flag; check `getCatalogTrackMetadataSupport` |

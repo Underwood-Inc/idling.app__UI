@@ -15,11 +15,33 @@ import type { ProbeRadioStreamOptions, ProbeRadioStreamResult } from './radioStr
 
 const DEFAULT_PROBE_TIMEOUT_MS = 5000;
 
-async function fetchPlaylistTextForProbe(url: string, timeoutMs: number): Promise<string> {
+function abortOnSignal(controller: AbortController, signal?: AbortSignal): () => void {
+  if (!signal) {
+    return () => {};
+  }
+  if (signal.aborted) {
+    controller.abort();
+    return () => {};
+  }
+  const onAbort = () => {
+    controller.abort();
+  };
+  signal.addEventListener('abort', onAbort, { once: true });
+  return () => {
+    signal.removeEventListener('abort', onAbort);
+  };
+}
+
+async function fetchPlaylistTextForProbe(
+  url: string,
+  timeoutMs: number,
+  signal?: AbortSignal
+): Promise<string> {
   const requestUrl = playlistFetchUsesAppProxy(typeof window !== 'undefined', process.env.VITEST)
     ? browserPlaylistRequestUrl(url)
     : url;
   const controller = new AbortController();
+  const detachAbort = abortOnSignal(controller, signal);
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
@@ -38,6 +60,7 @@ async function fetchPlaylistTextForProbe(url: string, timeoutMs: number): Promis
     return response.text();
   } finally {
     clearTimeout(timer);
+    detachAbort();
   }
 }
 
@@ -47,9 +70,11 @@ function isDefinitivePlaylistProbeFailure(message: string): boolean {
 
 async function probeHlsManifestUrl(
   url: string,
-  timeoutMs: number
+  timeoutMs: number,
+  signal?: AbortSignal
 ): Promise<ProbeRadioStreamResult> {
   const controller = new AbortController();
+  const detachAbort = abortOnSignal(controller, signal);
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
@@ -80,6 +105,7 @@ async function probeHlsManifestUrl(
     return { ok: true };
   } finally {
     clearTimeout(timer);
+    detachAbort();
   }
 }
 
@@ -90,10 +116,15 @@ async function probeHlsManifestUrl(
  */
 export async function probeNativeAudioElement(
   url: string,
-  timeoutMs: number
+  timeoutMs: number,
+  signal?: AbortSignal
 ): Promise<ProbeRadioStreamResult> {
   if (typeof window === 'undefined' || typeof Audio === 'undefined') {
     return { ok: false, reason: 'Stream probes require a browser.' };
+  }
+
+  if (signal?.aborted) {
+    return { ok: false, reason: 'aborted' };
   }
 
   return new Promise((resolve) => {
@@ -106,6 +137,7 @@ export async function probeNativeAudioElement(
       }
       settled = true;
       clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
       audio.removeEventListener('canplay', onReady);
       audio.removeEventListener('loadedmetadata', onReady);
       audio.removeEventListener('error', onError);
@@ -125,7 +157,11 @@ export async function probeNativeAudioElement(
     const onError = () => {
       finish({ ok: false, reason: 'Stream failed to load' });
     };
+    const onAbort = () => {
+      finish({ ok: false, reason: 'aborted' });
+    };
 
+    signal?.addEventListener('abort', onAbort, { once: true });
     audio.addEventListener('canplay', onReady);
     audio.addEventListener('loadedmetadata', onReady);
     audio.addEventListener('error', onError);
@@ -138,7 +174,8 @@ export async function probeNativeAudioElement(
 
 async function probeResolvedStreamUrl(
   url: string,
-  timeoutMs: number
+  timeoutMs: number,
+  signal?: AbortSignal
 ): Promise<ProbeRadioStreamResult> {
   const playbackKind = getRadioStreamPlaybackKind(detectRadioStreamFormat(url));
 
@@ -150,14 +187,14 @@ async function probeResolvedStreamUrl(
         audio.canPlayType('application/x-mpegURL');
 
       if (canPlayHls) {
-        return probeNativeAudioElement(url, timeoutMs);
+        return probeNativeAudioElement(url, timeoutMs, signal);
       }
     }
 
-    return probeHlsManifestUrl(url, timeoutMs);
+    return probeHlsManifestUrl(url, timeoutMs, signal);
   }
 
-  return probeNativeAudioElement(url, timeoutMs);
+  return probeNativeAudioElement(url, timeoutMs, signal);
 }
 
 /**
@@ -172,20 +209,20 @@ export async function probeRadioStreamInBrowser(
   const formatId = detectRadioStreamFormat(url);
 
   if (!radioStreamFormatRequiresResolution(formatId)) {
-    return probeResolvedStreamUrl(url, timeoutMs);
+    return probeResolvedStreamUrl(url, timeoutMs, options.signal);
   }
 
   try {
     const resolved = await resolveRadioStreamUrl({
       url,
-      fetchText: (playlistUrl) => fetchPlaylistTextForProbe(playlistUrl, timeoutMs),
+      fetchText: (playlistUrl) => fetchPlaylistTextForProbe(playlistUrl, timeoutMs, options.signal),
     });
 
     if (!resolved.sourceUrl) {
       return { ok: false, reason: 'Could not parse playlist.' };
     }
 
-    return probeResolvedStreamUrl(resolved.sourceUrl, timeoutMs);
+    return probeResolvedStreamUrl(resolved.sourceUrl, timeoutMs, options.signal);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Stream resolution failed';
     if (error instanceof RadioStreamResolutionError && isDefinitivePlaylistProbeFailure(message)) {

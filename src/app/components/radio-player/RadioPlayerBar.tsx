@@ -146,6 +146,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
     stationAvailabilityByName,
     retryStationAvailability,
     retryUnreachableStations,
+    ensureStationAvailabilityChecks,
   } = useRadioPlayer();
   const {
     isActive,
@@ -692,7 +693,13 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
     isUsableRadioNowPlayingSearchDisplay(playback.trackDisplay);
 
   const togglePanel = (panel: RadioPlayerPanel) => {
-    setActivePanel((current) => (current === panel ? null : panel));
+    setActivePanel((current) => {
+      const next = current === panel ? null : panel;
+      if (next === 'stations') {
+        ensureStationAvailabilityChecks();
+      }
+      return next;
+    });
   };
 
   const collapseActivePanel = () => {
