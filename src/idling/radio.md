@@ -20,7 +20,7 @@ Those are two different checks:
 
 ## HTTP API (audited)
 
-All `/api/radio/*` routes require a **NextAuth session** for a signed-in idling.app user (`src/proxy.ts`, `requireRadioApiSession`, and `withRateLimit`). Anonymous callers get **401** `AUTH_REQUIRED` — no playlist fetch, metadata read, or favorites access.
+`GET /api/radio/playlist` is public (rate-limited CORS helper for `.pls` / `.m3u` text). Now-playing, favorites, and other `/api/radio/*` routes still require a **NextAuth session** (`src/proxy.ts`, `requireRadioApiSession`, `withRateLimit`). Anonymous callers of those get **401** `AUTH_REQUIRED`.
 
 ### `GET /api/radio/playlist?url=`
 
@@ -63,7 +63,7 @@ Manifest `start_url` is `/` with `display: standalone` (`public/idling-radio.web
 
 | Symptom | Likely cause |
 | ------- | ------------- |
-| All stations “unreachable” | Upstream stream down from the **host** region, or probe timeout (`PROBE_TIMEOUT_MS = 8000`). This list is not the listener's region. |
+| All stations “unreachable” | Old browser probes opened extra CORS `<audio>` elements and false-failed. Direct/HLS catalog URLs are treated as available without fetching the encoder; only unparseable playlists are unreachable. |
 | Station looks available, then will not play or the equalizer is silent | Browser blocked the stream (listener region, or the station stopped sending equalizer CORS). CI is what rechecks CORS for the catalog. |
 | Playlist station fails in the browser console | `/api/radio/playlist` could not fetch that `.pls` / `.m3u` |
 | Title stuck | Station has no metadata support flag; check `getCatalogTrackMetadataSupport` |

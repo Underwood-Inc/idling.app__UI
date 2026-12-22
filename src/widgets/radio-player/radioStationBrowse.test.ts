@@ -1,5 +1,6 @@
 import { RADIO_STATION_DEFINITIONS } from './radioStationCatalog';
 import {
+  canSelectProbedRadioStation,
   filterRadioStationsByGenre,
   filterRadioStationsBySearch,
   groupRadioStationsByGenre,
@@ -106,6 +107,12 @@ describe('radioStationBrowse', () => {
     );
 
     expect(unreachable.map((station) => station.name)).toEqual(['WBGO Jazz']);
+  });
+
+  test('when a station is unreachable, the active row can still be selected', () => {
+    expect(canSelectProbedRadioStation('unreachable', true)).toBe(true);
+    expect(canSelectProbedRadioStation('unreachable', false)).toBe(false);
+    expect(canSelectProbedRadioStation('pending', false)).toBe(true);
   });
 
   test('when probes are still running, browsable stations include pending entries', () => {

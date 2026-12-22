@@ -96,6 +96,30 @@ export function createInitialStationAvailabilityMap(
   return availability;
 }
 
+/** Playing audio is proof the station is available — never overwrite it as unreachable. */
+export function mergeStationAvailabilityUpdate(
+  current: Record<string, RadioStationAvailabilityState>,
+  update: RadioStationAvailabilityState,
+  playingStationName: string | null
+): Record<string, RadioStationAvailabilityState> {
+  if (update.status === 'unreachable' && playingStationName === update.name) {
+    const existing = current[update.name];
+    if (existing && existing.status !== 'unreachable') {
+      return current;
+    }
+
+    return {
+      ...current,
+      [update.name]: { name: update.name, url: update.url, status: 'available' },
+    };
+  }
+
+  return {
+    ...current,
+    [update.name]: update,
+  };
+}
+
 export interface SyncStationAvailabilityWithCatalogResult {
   nextMap: Record<string, RadioStationAvailabilityState>;
   catalogToProbe: RadioStationCatalog;

@@ -13,12 +13,20 @@ class NoopOceConnectivityReporter {
         return undefined;
     }
 }
-/** Radio embed bridge — host registers the page `OceFetchClient` transport. */
+/**
+ * Radio embed bridge — host calls {@link IdlingOceEmbedRegistry.register} from `OCE.ts`.
+ * Standalone bundle uses `globalThis.fetch` until registration.
+ */
 export class IdlingOceEmbedRegistry {
+    /**
+     * @param nextFetch - Observed `OCE.fetch` from the host page.
+     * @param engine - Optional engine for reporter access in embed code.
+     */
     static register(nextFetch, engine) {
         IdlingOceEmbedRegistry.fetchImpl = nextFetch;
         IdlingOceEmbedRegistry.engineRef = engine ?? null;
     }
+    /** Embed HTTP entry — delegates to registered host fetch when present. */
     static fetch(input, init) {
         return IdlingOceEmbedRegistry.fetchImpl(input, init);
     }

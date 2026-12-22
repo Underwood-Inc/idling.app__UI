@@ -13,6 +13,7 @@ import {
   RADIO_STATIONS,
 } from '@widgets/radio-player/radioStationCatalog';
 import {
+  mergeStationAvailabilityUpdate,
   rerunStationAvailabilityChecks,
   runStationAvailabilityChecks,
   syncStationAvailabilityWithCatalog,
@@ -70,14 +71,15 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
   const [stationAvailabilityByName, setStationAvailabilityByName] =
     useState<RadioStationAvailabilityMap>({});
   const availabilityByNameRef = useRef(stationAvailabilityByName);
+  const handleRef = useRef(handle);
 
   availabilityByNameRef.current = stationAvailabilityByName;
+  handleRef.current = handle;
 
   const applyStationAvailabilityUpdate = useCallback((update: RadioStationAvailabilityState) => {
-    setStationAvailabilityByName((current) => ({
-      ...current,
-      [update.name]: update,
-    }));
+    setStationAvailabilityByName((current) =>
+      mergeStationAvailabilityUpdate(current, update, handleRef.current?.getStation() ?? null)
+    );
   }, []);
 
   useEffect(() => {
