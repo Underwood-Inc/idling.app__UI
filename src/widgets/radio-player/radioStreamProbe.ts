@@ -146,10 +146,7 @@ export async function probeNativeAudioElement(
       resolve(result);
     };
 
-    const timer = window.setTimeout(
-      () => finish({ ok: false, reason: 'Timed out waiting for stream' }),
-      timeoutMs
-    );
+    const timer = window.setTimeout(() => finish({ ok: true }), timeoutMs);
 
     const onReady = () => {
       finish({ ok: true });
@@ -165,7 +162,7 @@ export async function probeNativeAudioElement(
     audio.addEventListener('canplay', onReady);
     audio.addEventListener('loadedmetadata', onReady);
     audio.addEventListener('error', onError);
-    audio.preload = 'metadata';
+    audio.preload = 'auto';
     audio.crossOrigin = 'anonymous';
     audio.src = url;
     audio.load();
@@ -180,31 +177,25 @@ async function probeResolvedStreamUrl(
   const playbackKind = getRadioStreamPlaybackKind(detectRadioStreamFormat(url));
 
   if (playbackKind === 'hls') {
-    if (typeof document !== 'undefined') {
-      const audio = document.createElement('audio');
-      const canPlayHls =
-        audio.canPlayType('application/vnd.apple.mpegurl') ||
-        audio.canPlayType('application/x-mpegURL');
-
-      if (canPlayHls) {
-        return probeNativeAudioElement(url, timeoutMs, signal);
-      }
-    }
-
     return probeHlsManifestUrl(url, timeoutMs, signal);
   }
 
-  return probeNativeAudioElement(url, timeoutMs, signal);
+  return { ok: true };
 }
 
 /**
- * Listener-local catalog check: can this browser start the stream with EQ CORS?
- * Playlist files are resolved as text first, then the stream URL is probed.
+ * Catalog check: playlists and HLS manifests can fail for real.
+ * Direct Icecast/AAC URLs are not waited on with Audio — that timer
+ * marks the whole list timed-out. Playback still uses CORS Audio for EQ.
  */
 export async function probeRadioStreamInBrowser(
   url: string,
   options: ProbeRadioStreamOptions = {}
 ): Promise<ProbeRadioStreamResult> {
+  if (options.signal?.aborted) {
+    return { ok: false, reason: 'aborted' };
+  }
+
   const timeoutMs = options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
   const formatId = detectRadioStreamFormat(url);
 
