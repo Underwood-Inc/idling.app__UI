@@ -1,8 +1,10 @@
 'use client';
 
 import { useRadioPlayer } from '@lib/context/RadioPlayerContext';
+import { radioPlaybackHydrationAtom } from '@lib/state/radioPlaybackAtom';
 import { mountRadioPlayer } from '@widgets/radio-player/radio-player';
 import { useSession } from 'next-auth/react';
+import { useAtomValue } from 'jotai';
 import { logRadioPlayerUnavailable } from '@widgets/radio-player/probeRadioStations';
 import { buildRadioStationCatalog } from '@widgets/radio-player/radioStationCatalog';
 import { countStationsByAvailabilityStatus } from '@widgets/radio-player/radioStationBrowse';
@@ -16,6 +18,7 @@ export interface RadioPlayerMountProps {
 
 export function RadioPlayerMount({ autoplay = false }: RadioPlayerMountProps) {
   const { status: sessionStatus } = useSession();
+  const hydration = useAtomValue(radioPlaybackHydrationAtom);
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<ReturnType<typeof mountRadioPlayer> | null>(null);
   const {
@@ -59,6 +62,11 @@ export function RadioPlayerMount({ autoplay = false }: RadioPlayerMountProps) {
       return undefined;
     }
 
+    // Signed-in users mount only after the one-time account snapshot is captured (or fetch failed).
+    if (sessionStatus === 'authenticated' && hydration.kind !== 'ready') {
+      return undefined;
+    }
+
     document.body.classList.add('has-radio-player');
     const stations = buildRadioStationCatalog(stationDefinitions);
     playerRef.current = mountRadioPlayer(host, {
@@ -79,6 +87,7 @@ export function RadioPlayerMount({ autoplay = false }: RadioPlayerMountProps) {
     };
   }, [
     autoplay,
+    hydration.kind,
     registerPlayer,
     sessionStatus,
     stationDefinitions,

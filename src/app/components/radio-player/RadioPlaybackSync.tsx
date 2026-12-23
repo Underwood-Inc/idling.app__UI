@@ -3,7 +3,6 @@
 import { useRadioPlayer } from '@lib/context/RadioPlayerContext';
 import { useApiWrapperData } from '@lib/hooks/useApiWrapperData';
 import { queueRadioPlaybackPatch } from '@lib/radio/radioPlaybackClient';
-import { getRadioRequestScheduler } from '@widgets/radio-player/getRadioRequestScheduler';
 import type { RadioPlaybackInfo } from '@lib/radio/radioPlaybackTypes';
 import {
   radioPlaybackHydrationAtom,
@@ -104,21 +103,12 @@ export function RadioPlaybackSync() {
     mountSnapshotRef.current = null;
 
     let cancelled = false;
-    const hydrationAbort = new AbortController();
 
-    void getRadioRequestScheduler()
-      .schedule({
-        id: 'radio:account-hydration',
-        priority: 'session',
-        signal: hydrationAbort.signal,
-        run: (signal) =>
-          globalThis.fetch('/api/version', {
-            credentials: 'include',
-            signal,
-            headers: { 'X-Background-Request': 'true' },
-          }),
-      })
-      .then(async (response) => {
+    void import('@lib/oce').then(({ OCE }) =>
+      OCE.fetch('/api/version', {
+        credentials: 'include',
+        headers: { 'X-Background-Request': 'true' },
+      }).then(async (response) => {
         if (cancelled) {
           return;
         }
@@ -137,18 +127,17 @@ export function RadioPlaybackSync() {
           mountSnapshotRef.current = null;
           setHydration({ kind: 'ready' });
         }
-      })
-      .catch(() => {
+      }).catch(() => {
         if (!cancelled && !mountSnapshotCapturedRef.current) {
           mountSnapshotCapturedRef.current = true;
           mountSnapshotRef.current = null;
           setHydration({ kind: 'ready' });
         }
-      });
+      })
+    );
 
     return () => {
       cancelled = true;
-      hydrationAbort.abort();
     };
   }, [status, setEnvelope, setHydration]);
 

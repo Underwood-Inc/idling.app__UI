@@ -18,7 +18,6 @@ export interface ResolveRadioStreamInput {
   url: string;
   fetchText?: RadioStreamTextFetcher;
   maxRedirects?: number;
-  signal?: AbortSignal;
 }
 
 export type RadioStreamTextFetcher = (url: string) => Promise<string>;

@@ -1,10 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { resetRadioRequestSchedulerForTests } from '@widgets/radio-player/getRadioRequestScheduler';
 import { commitRadioPlaybackPatch } from './radioPlaybackClient';
 
 describe('commitRadioPlaybackPatch', () => {
   afterEach(() => {
-    resetRadioRequestSchedulerForTests();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });

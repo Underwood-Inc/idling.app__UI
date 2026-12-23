@@ -30,13 +30,12 @@ export class RadioStreamResolutionError extends Error {
   }
 }
 
-async function defaultFetchText(url: string, signal?: AbortSignal): Promise<string> {
+async function defaultFetchText(url: string): Promise<string> {
   const requestUrl = playlistFetchUsesAppProxy(typeof window !== 'undefined', process.env.VITEST)
     ? browserPlaylistRequestUrl(url)
     : url;
   const response = await globalThis.fetch(requestUrl, {
     credentials: 'same-origin',
-    signal,
     headers: {
       Accept: 'application/vnd.apple.mpegurl, audio/x-mpegurl, audio/mpegurl, */*',
       'User-Agent': 'IdlingRadioResolver/1.0',
@@ -87,7 +86,7 @@ async function resolveRadioStreamUrlInternal(
 export async function resolveRadioStreamUrl(
   input: ResolveRadioStreamInput
 ): Promise<ResolvedRadioStream> {
-  const fetchText = input.fetchText ?? ((playlistUrl) => defaultFetchText(playlistUrl, input.signal));
+  const fetchText = input.fetchText ?? defaultFetchText;
   const maxRedirects = input.maxRedirects ?? DEFAULT_MAX_REDIRECTS;
   const normalizedUrl = input.url.trim();
 

@@ -85,7 +85,6 @@ import {
   stationSupportsTrackMetadata,
 } from './radioStationMetadata';
 import type { RadioHlsPlaybackHandle } from './radioStreamProbe.types';
-import { getRadioRequestScheduler } from './getRadioRequestScheduler';
 import { resolveRadioStreamUrl } from './resolveRadioStreamUrl';
 import { createSpectrumNormalizer } from './spectrumNormalization';
 
@@ -836,19 +835,16 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     const stationAtFetch = activeName;
 
     try {
-      const response = await getRadioRequestScheduler().schedule({
-        id: `radio:now-playing:${stationAtFetch}`,
-        priority: 'background',
-        run: (signal) =>
-          globalThis.fetch(`${nowPlayingEndpoint}?station=${encodeURIComponent(stationAtFetch)}`, {
-            credentials: 'same-origin',
-            cache: 'no-store',
-            signal,
-            headers: {
-              'X-Background-Request': 'true',
-            },
-          }),
-      });
+      const response = await globalThis.fetch(
+        `${nowPlayingEndpoint}?station=${encodeURIComponent(stationAtFetch)}`,
+        {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: {
+            'X-Background-Request': 'true',
+          },
+        }
+      );
       if (!response.ok) {
         return;
       }
@@ -1224,13 +1220,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   });
 
   const bindResolvedStream = async (sourceUrl: string): Promise<void> => {
-    const scheduler = getRadioRequestScheduler();
-    scheduler.preemptBackground();
-    const resolved = await scheduler.schedule({
-      id: 'radio:play',
-      priority: 'user',
-      run: (signal) => resolveRadioStreamUrl({ url: sourceUrl, signal }),
-    });
+    const resolved = await resolveRadioStreamUrl({ url: sourceUrl });
 
     if (resolved.playbackKind === 'hls') {
       streamPlaybackHandle = await attachRadioHlsPlayback(audio, resolved.sourceUrl);
@@ -1372,7 +1362,6 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     getStation: () => activeName,
     notifyUserPlaybackIntent: () => {
       needsTap = false;
-      getRadioRequestScheduler().preemptBackground();
       void ensureAudioGraph();
     },
     setStation: (name) => {
