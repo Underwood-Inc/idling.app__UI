@@ -1706,6 +1706,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
                 if (handle.isPlaying()) {
                   handle.pause();
                 } else {
+                  handle.notifyUserPlaybackIntent();
                   await handle.play();
                 }
                 setPlayback((current) =>

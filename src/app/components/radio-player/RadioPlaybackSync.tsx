@@ -3,7 +3,7 @@
 import { useRadioPlayer } from '@lib/context/RadioPlayerContext';
 import { useApiWrapperData } from '@lib/hooks/useApiWrapperData';
 import { queueRadioPlaybackPatch } from '@lib/radio/radioPlaybackClient';
-import { getRadioRequestScheduler } from '@widgets/radio-player/getRadioRequestScheduler';
+import { fetchRadioUserSameOrigin } from '@widgets/radio-player/radioSameOriginFetchGate';
 import type { RadioPlaybackInfo } from '@lib/radio/radioPlaybackTypes';
 import {
   radioPlaybackHydrationAtom,
@@ -104,21 +104,11 @@ export function RadioPlaybackSync() {
     mountSnapshotRef.current = null;
 
     let cancelled = false;
-    const hydrationAbort = new AbortController();
 
-    void getRadioRequestScheduler()
-      .schedule({
-        id: 'radio:account-hydration',
-        priority: 'session',
-        signal: hydrationAbort.signal,
-        run: (signal) =>
-          globalThis.fetch('/api/version', {
-            credentials: 'include',
-            signal,
-            headers: { 'X-Background-Request': 'true' },
-          }),
-      })
-      .then(async (response) => {
+    void fetchRadioUserSameOrigin('/api/version', {
+      credentials: 'include',
+      headers: { 'X-Background-Request': 'true' },
+    }).then(async (response) => {
         if (cancelled) {
           return;
         }
@@ -148,7 +138,6 @@ export function RadioPlaybackSync() {
 
     return () => {
       cancelled = true;
-      hydrationAbort.abort();
     };
   }, [status, setEnvelope, setHydration]);
 
