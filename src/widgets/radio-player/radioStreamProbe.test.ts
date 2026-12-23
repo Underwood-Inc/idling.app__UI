@@ -132,6 +132,60 @@ describe('probeRadioStreamInBrowser', () => {
     expect(result.ok).toBe(true);
   });
 
+  test('when an in-flight catalog probe is aborted, the result is aborted not available', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_input: RequestInfo | URL, init?: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener(
+              'abort',
+              () => {
+                reject(new DOMException('The operation was aborted.', 'AbortError'));
+              },
+              { once: true }
+            );
+          })
+      )
+    );
+
+    const controller = new AbortController();
+    const pending = probeRadioStreamInBrowser(
+      'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+      { signal: controller.signal, timeoutMs: 5000 }
+    );
+    controller.abort();
+
+    await expect(pending).resolves.toEqual({ ok: false, reason: 'aborted' });
+  });
+
+  test('when an in-flight playlist probe is aborted, the result is aborted not available', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_input: RequestInfo | URL, init?: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener(
+              'abort',
+              () => {
+                reject(new DOMException('The operation was aborted.', 'AbortError'));
+              },
+              { once: true }
+            );
+          })
+      )
+    );
+
+    const controller = new AbortController();
+    const pending = probeRadioStreamInBrowser('https://www.wefunkradio.com/play/radio.pls', {
+      signal: controller.signal,
+      timeoutMs: 5000,
+    });
+    controller.abort();
+
+    await expect(pending).resolves.toEqual({ ok: false, reason: 'aborted' });
+  });
+
   test('when the catalog probe is aborted, fetch is not opened', async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);

@@ -15,8 +15,10 @@ import {
   RADIO_PROBE_MAX_RETRIES,
   RADIO_PROBE_RETRY_DELAY_MS,
 } from './probeConcurrency';
+import { getRadioRequestScheduler } from './getRadioRequestScheduler';
 import { probeRadioStreamInBrowser } from './radioStreamProbe';
 import type { ProbeRadioStreamOptions, ProbeRadioStreamResult } from './radioStreamProbe.types';
+import type { RadioRequestScheduler } from './radioRequestScheduler.types';
 
 /** Station catalog reachability is probed in the browser only — never from `src/app/api`. */
 
@@ -59,6 +61,7 @@ export interface RunStationAvailabilityChecksOptions {
   concurrency?: number;
   maxRetries?: number;
   probeStream?: ProbeStreamFn;
+  scheduler?: RadioRequestScheduler;
   /** Do not open a second connection to the station that is already playing. */
   skipStationName?: () => string | null;
   onUpdate: (update: RadioStationAvailabilityState) => void;
@@ -210,6 +213,7 @@ async function probeStationCatalogEntries(
     cancelled: () => boolean;
     skipStationName?: () => string | null;
     signal?: AbortSignal;
+    scheduler: RadioRequestScheduler;
     onUpdate: (update: RadioStationAvailabilityState) => void;
     markPending?: boolean;
   }
@@ -224,53 +228,70 @@ async function probeStationCatalogEntries(
     });
   }
 
-  await mapWithConcurrency(entries, options.concurrency, async ([name, url]) => {
-    if (options.cancelled()) {
-      return;
-    }
-
-    if (options.skipStationName?.() === name) {
-      options.onUpdate({
-        name,
-        url,
-        status: 'available',
-      });
-      return;
-    }
-
-    const result = await probeSingleStationWithRetry(
-      url,
-      options.timeoutMs,
-      options.maxRetries,
-      options.probeStream,
-      options.signal
-    );
-
-    if (options.cancelled()) {
-      return;
-    }
-
-    if (!result.ok) {
-      if (result.reason === 'aborted') {
+  await Promise.all(
+    entries.map(async ([name, url]) => {
+      if (options.cancelled()) {
         return;
       }
 
-      failures.set(name, url);
-      options.onUpdate({
-        name,
-        url,
-        status: 'unreachable',
-        reason: result.reason,
-      });
-      return;
-    }
+      if (options.skipStationName?.() === name) {
+        options.onUpdate({
+          name,
+          url,
+          status: 'available',
+        });
+        return;
+      }
 
-    options.onUpdate({
-      name,
-      url,
-      status: 'available',
-    });
-  });
+      try {
+        await options.scheduler.schedule({
+          id: `radio:probe:${name}`,
+          priority: 'background',
+          signal: options.signal,
+          run: async (signal) => {
+            if (options.cancelled()) {
+              return;
+            }
+
+            const result = await probeSingleStationWithRetry(
+              url,
+              options.timeoutMs,
+              options.maxRetries,
+              options.probeStream,
+              signal
+            );
+
+            if (options.cancelled()) {
+              return;
+            }
+
+            if (signal.aborted || (!result.ok && result.reason === 'aborted')) {
+              throw new DOMException('The operation was aborted.', 'AbortError');
+            }
+
+            if (!result.ok) {
+              failures.set(name, url);
+              options.onUpdate({
+                name,
+                url,
+                status: 'unreachable',
+                reason: result.reason,
+              });
+              return;
+            }
+
+            options.onUpdate({
+              name,
+              url,
+              status: 'available',
+            });
+          },
+        });
+      } catch {
+        /* preempt/dispose/cancel — row stays pending until a later pass */
+      }
+    })
+  );
 
   return failures;
 }
@@ -350,6 +371,7 @@ export function runStationAvailabilityChecks(
   const concurrency = options.concurrency ?? RADIO_PROBE_CONCURRENCY;
   const maxRetries = options.maxRetries ?? RADIO_PROBE_MAX_RETRIES;
   const probeStream = options.probeStream ?? probeRadioStreamInBrowser;
+  const scheduler = options.scheduler ?? getRadioRequestScheduler();
 
   void probeStationCatalogEntries(entries, {
     timeoutMs,
@@ -359,6 +381,7 @@ export function runStationAvailabilityChecks(
     cancelled: isCancelled,
     skipStationName: options.skipStationName,
     signal: controller.signal,
+    scheduler,
     onUpdate: options.onUpdate,
     markPending: true,
   });
@@ -383,6 +406,7 @@ export function rerunStationAvailabilityChecks(
   const concurrency = options.concurrency ?? RADIO_PROBE_CONCURRENCY;
   const maxRetries = options.maxRetries ?? RADIO_PROBE_MAX_RETRIES;
   const probeStream = options.probeStream ?? probeRadioStreamInBrowser;
+  const scheduler = options.scheduler ?? getRadioRequestScheduler();
 
   void probeStationCatalogEntries(entries, {
     timeoutMs,
@@ -392,6 +416,7 @@ export function rerunStationAvailabilityChecks(
     cancelled: isCancelled,
     skipStationName: options.skipStationName,
     signal: controller.signal,
+    scheduler,
     onUpdate: options.onUpdate,
     markPending: true,
   });

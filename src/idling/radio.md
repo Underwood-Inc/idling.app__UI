@@ -45,7 +45,8 @@ Station definitions and metadata flags live in `src/widgets/radio-player/radioSt
 ## Client architecture
 
 - **`RadioPlayerBar.tsx`** — main dock UI (favorites, genre filters, human-friendly search, equalizer/WebGL panels, resize). Uses `RadioPlayerContext`, `useRadioCopy` (i18n catalog strings), and hooks under `src/lib/hooks/useRadio*.ts`.
-- **`RadioPlayerMount` / `RadioPlayerMountWrapper`** — attaches player into site chrome.
+- **`RadioPlayerMount` / `RadioPlayerMountWrapper`** — attaches player into site chrome. Mount waits for NextAuth session only, not the account radio snapshot.
+- **Request scheduler** — `createRadioRequestScheduler` (Canon ranks in `radioRequestPriorityCatalog.ts`): **user** (play/select) preempts **session** (account hydration), which preempts **background** (catalog probes, now-playing, debounced PATCH). Preempted jobs are aborted via `AbortSignal` and requeued; caller cancel is not requeued. Shared singleton: `getRadioRequestScheduler()`.
 - **Audio reactivity:** `src/lib/audio/computeRadioAudioEnergy.ts`, `ambientAudioReactivity.ts` feed visualizer components.
 - **ICY parsing:** `src/lib/radio/parseIcyStreamTitle.ts`, `fetchStreamNowPlaying.ts`.
 - **Embed widget:** `pnpm build:radio-widget-embed` (`package.json`) compiles `src/widgets/radio-player/tsconfig.embed.json`.
@@ -63,7 +64,8 @@ Manifest `start_url` is `/` with `display: standalone` (`public/idling-radio.web
 
 | Symptom | Likely cause |
 | ------- | ------------- |
-| All stations “unreachable” | Too many live CORS `<audio>` probes at once, retries, or OCE bound to probe errors. Live checks run on radio mount, 2 at a time, `crossOrigin=anonymous` (EQ), no OCE bind, abort on teardown, and skip the station already playing. CI equalizer audit is not a live check. |
+| All stations “unreachable” | Catalog probes are fetch-only (no `<audio>`), marked unavailable only on 404/410 or empty playlists. CORS, timeout, and network stay available. Live checks share the request scheduler and yield to play. CI equalizer audit is not a live check. |
+| Selected station takes a long time to start on cold boot | Catalog probes or account hydration were occupying same-origin connections. Play is `user` priority: in-flight lower work is aborted and requeued after the playlist resolve. |
 | Station looks available, then will not play or the equalizer is silent | Browser blocked the stream (listener region, or the station stopped sending equalizer CORS). CI is what rechecks CORS for the catalog. |
 | Playlist station fails in the browser console | `/api/radio/playlist` could not fetch that `.pls` / `.m3u` |
 | Title stuck | Station has no metadata support flag; check `getCatalogTrackMetadataSupport` |

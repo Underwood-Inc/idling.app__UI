@@ -1,4 +1,6 @@
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
+import { createRadioRequestScheduler } from './createRadioRequestScheduler';
+import { resetRadioRequestSchedulerForTests } from './getRadioRequestScheduler';
 import {
   mergeStationAvailabilityUpdate,
   rerunStationAvailabilityChecks,
@@ -6,6 +8,10 @@ import {
 } from './probeRadioStations';
 
 describe('runStationAvailabilityChecks', () => {
+  afterEach(() => {
+    resetRadioRequestSchedulerForTests();
+  });
+
   test('when probes finish one by one, each station publishes pending then a final status', async () => {
     const updates: string[] = [];
     const probeStream = vi.fn(async (url: string) => ({
@@ -150,9 +156,69 @@ describe('mergeStationAvailabilityUpdate', () => {
 
     expect(next.KEXP?.status).toBe('unreachable');
   });
+
+  test('when play preempts an in-flight catalog probe, the probe finishes after play', async () => {
+    const scheduler = createRadioRequestScheduler({
+      backgroundConcurrency: 1,
+      sessionConcurrency: 1,
+      userConcurrency: 1,
+    });
+    let probeAttempts = 0;
+    const updates: string[] = [];
+
+    const probeStream = vi.fn(async (_url: string, options?: { signal?: AbortSignal }) => {
+      probeAttempts += 1;
+      const signal = options?.signal;
+      if (probeAttempts === 1) {
+        await new Promise<void>((_resolve, reject) => {
+          const onAbort = () =>
+            reject(new DOMException('The operation was aborted.', 'AbortError'));
+          if (signal?.aborted) {
+            onAbort();
+            return;
+          }
+          signal?.addEventListener('abort', onAbort, { once: true });
+        }).catch(() => undefined);
+        return { ok: false, reason: 'aborted' };
+      }
+      return { ok: true };
+    });
+
+    runStationAvailabilityChecks(
+      { KEXP: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3' },
+      {
+        scheduler,
+        maxRetries: 0,
+        probeStream,
+        onUpdate: (update) => {
+          updates.push(`${update.name}:${update.status}`);
+        },
+      }
+    );
+
+    await vi.waitFor(() => {
+      expect(probeAttempts).toBe(1);
+    });
+
+    await scheduler.schedule({
+      id: 'radio:play',
+      priority: 'user',
+      run: async () => 'playing',
+    });
+
+    await vi.waitFor(() => {
+      expect(updates).toEqual(['KEXP:pending', 'KEXP:available']);
+    });
+    expect(probeAttempts).toBe(2);
+    scheduler.dispose();
+  });
 });
 
 describe('rerunStationAvailabilityChecks', () => {
+  afterEach(() => {
+    resetRadioRequestSchedulerForTests();
+  });
+
   test('when the user retries unreachable stations, only that subset is re-probed', async () => {
     const updates: string[] = [];
     const probeStream = vi.fn(async () => ({ ok: true }));
