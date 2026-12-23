@@ -65,7 +65,7 @@
     "signIn": {
       "loginWithProviderPrefix": "Login with",
       "signOut": "Sign Out",
-      "signOutInProgress": "サインアップ",
+      "signOutInProgress": "Signing out…",
       "providers": {
         "google": "Google",
         "twitch": "Twitch",
@@ -1952,14 +1952,14 @@
         }
       },
       "radioVolumeSync": {
-        "cardTitle": "Idling ラジオ ボリューム",
+        "cardTitle": "Idling Radio volume",
         "deviceLocal": {
-          "label": "このデバイスのみ",
-          "description": "各デバイス上のブラウザに保存されるボリューム"
+          "label": "This device only",
+          "description": "Volume is saved in the browser on each device"
         },
         "acrossDevices": {
-          "label": "デバイス間で同期",
-          "description": "すべての署名付きデバイスでアカウントのボリュームを使用します。 駅と曲は自動的に同期します"
+          "label": "Sync across devices",
+          "description": "Use your account volume on every signed-in device; station and song sync automatically"
         }
       }
     },
@@ -2432,7 +2432,8 @@
       "savedSongsSearchPlaceholder": "Search saved songs… (\"Don't Stop\" or #jazz)",
       "emptySavedSongSearchPrefix": "No saved songs match",
       "emptySearchPrefix": "No stations match",
-      "checkingStreamAvailability": "Checking stream availability…"
+      "checkingStreamAvailability": "Checking stream availability…",
+      "connectingToStation": "Connecting to station…"
     },
     "settings": {
       "look": "Look",

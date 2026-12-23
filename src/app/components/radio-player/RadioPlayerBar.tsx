@@ -46,7 +46,11 @@ import {
   RADIO_FULLSCREEN_VISUAL_HEIGHT_RATIO_RANGE,
   resolveRadioFullscreenVisualHeightRatio,
 } from '@widgets/radio-player/radioFullscreenVisualizerDisplay';
-import type { RadioPlayerHandle, RadioStationGenreId } from '@widgets/radio-player/radioPlayer.types';
+import type {
+  RadioPlayerHandle,
+  RadioStationGenreId,
+  RadioStreamLoadPhase,
+} from '@widgets/radio-player/radioPlayer.types';
 import {
   formatRadioCheckingStations,
   formatRadioFavoriteAria,
@@ -182,6 +186,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   const prevActivePanelRef = useRef<RadioPlayerPanel>(null);
   const lastSyncedStationRef = useRef<string | null>(null);
   const [playback, setPlayback] = useState<RadioPlayerBarPlaybackState | null>(null);
+  const [streamLoadPhase, setStreamLoadPhase] = useState<RadioStreamLoadPhase>('idle');
   const [activePanel, setActivePanel] = useState<RadioPlayerPanel>(null);
   const [stationGenreFilter, setStationGenreFilter] = useState<RadioStationGenreId | null>(() =>
     loadRadioStationGenreFilter()
@@ -244,7 +249,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   }, [handle]);
 
   const selectStation = useCallback(
-    (stationName: string, options?: { closePanel?: boolean }) => {
+    (stationName: string, options?: { closePanel?: boolean; resume?: boolean }) => {
       if (!handle) {
         return;
       }
@@ -259,15 +264,18 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
         return;
       }
 
+      const shouldResume = options?.resume ?? true;
+
       handle.notifyUserPlaybackIntent();
-      handle.setStation(stationName);
-      void handle.play();
+      handle.setStation(stationName, { resume: shouldResume });
       if (options?.closePanel !== false) {
         setActivePanel(null);
       }
       applyStationGenreFilter(station.genre);
       setPlayback((current) =>
-        current ? { ...current, stationName } : current
+        current
+          ? { ...current, stationName, isPlaying: shouldResume ? true : current.isPlaying }
+          : current
       );
     },
     [applyStationGenreFilter, handle, stationAvailabilityByName, stationDefinitions]
@@ -276,6 +284,27 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   useEffect(() => {
     if (!handle) {
       setPlayback(null);
+      setStreamLoadPhase('idle');
+      return undefined;
+    }
+
+    return handle.subscribeStreamLoadPhase((phase) => {
+      setStreamLoadPhase(phase);
+    });
+  }, [handle]);
+
+  useEffect(() => {
+    if (!handle) {
+      return undefined;
+    }
+
+    return handle.subscribeTransport(({ isPlaying }) => {
+      setPlayback((current) => (current ? { ...current, isPlaying } : current));
+    });
+  }, [handle]);
+
+  useEffect(() => {
+    if (!handle) {
       return undefined;
     }
 
@@ -307,6 +336,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   }, [handle]);
 
   const playbackReady = playback !== null;
+  const streamIsConnecting = streamLoadPhase === 'loading';
   const visualizerPresetId = playback?.visualizerPrefs.dockPresetId;
   const visualizerWaveStyle = playback?.visualizerPrefs.waveStyle ?? 'line';
   const visualizerDensity = playback?.visualizerPrefs.density;
@@ -495,7 +525,6 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
         return;
       }
 
-      const wasPlaying = playback.isPlaying;
       const nextStationName = resolveAdjacentRadioStation({
         stationNames: navigationStationNames,
         currentStationName: playback.stationName,
@@ -506,17 +535,12 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
         return;
       }
 
-      selectStation(nextStationName, { closePanel: false });
-
-      if (wasPlaying) {
-        window.setTimeout(() => {
-          void handle.play().then(() => {
-            syncPlaybackFromHandle();
-          });
-        }, 0);
-      }
+      selectStation(nextStationName, {
+        closePanel: false,
+        resume: playback.isPlaying,
+      });
     },
-    [handle, navigationStationNames, playback, selectStation, syncPlaybackFromHandle]
+    [handle, navigationStationNames, playback, selectStation]
   );
 
   useRadioMediaSession({
@@ -670,6 +694,10 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   );
 
   const subtitle = (() => {
+    if (streamIsConnecting) {
+      return radioBar.connectingToStation;
+    }
+
     if (!playback.isPlaying) {
       return radioBar.pressPlayToStart;
     }
@@ -1700,26 +1728,41 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
             type="button"
             className={`${styles.play} no-glass`}
             data-playing={playback.isPlaying ? 'true' : 'false'}
+            data-stream-loading={streamIsConnecting ? 'true' : 'false'}
+            aria-busy={streamIsConnecting}
             aria-label={playback.isPlaying ? radioAria.pause : radioAria.play}
             onClick={() => {
-              void (async () => {
-                if (handle.isPlaying()) {
-                  handle.pause();
-                } else {
-                  handle.notifyUserPlaybackIntent();
-                  await handle.play();
-                }
+              if (playback.isPlaying) {
+                handle.pause();
                 setPlayback((current) =>
-                  current ? { ...current, isPlaying: handle.isPlaying() } : current
+                  current ? { ...current, isPlaying: false } : current
                 );
-              })();
+                return;
+              }
+
+              handle.notifyUserPlaybackIntent();
+              setPlayback((current) =>
+                current ? { ...current, isPlaying: true } : current
+              );
+              void handle.play().finally(() => {
+                syncPlaybackFromHandle();
+              });
             }}
           >
-            <span
-              className={styles.play__glyph}
-              data-state={playback.isPlaying ? 'pause' : 'play'}
-              aria-hidden="true"
-            />
+            {streamIsConnecting ? (
+              <SiteIcon
+                id="loader"
+                className={styles.play__loadingIcon}
+                sizeRem={1.1}
+                title=""
+              />
+            ) : (
+              <span
+                className={styles.play__glyph}
+                data-state={playback.isPlaying ? 'pause' : 'play'}
+                aria-hidden="true"
+              />
+            )}
           </button>
 
           <div

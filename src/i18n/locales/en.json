@@ -2432,7 +2432,8 @@
       "savedSongsSearchPlaceholder": "Search saved songs… (\"Don't Stop\" or #jazz)",
       "emptySavedSongSearchPrefix": "No saved songs match",
       "emptySearchPrefix": "No stations match",
-      "checkingStreamAvailability": "Checking stream availability…"
+      "checkingStreamAvailability": "Checking stream availability…",
+      "connectingToStation": "Connecting to station…"
     },
     "settings": {
       "look": "Look",

@@ -968,6 +968,15 @@
   color: rgb(10 10 14);
 }
 
+.play[data-stream-loading='true'] {
+  cursor: wait;
+}
+
+.play__loadingIcon {
+  flex-shrink: 0;
+  animation: radioStationProbeSpin 0.9s linear infinite;
+}
+
 .play__glyph {
   display: block;
   flex-shrink: 0;

@@ -65,7 +65,7 @@
     "signIn": {
       "loginWithProviderPrefix": "Login with",
       "signOut": "Sign Out",
-      "signOutInProgress": "签名..",
+      "signOutInProgress": "Signing out…",
       "providers": {
         "google": "Google",
         "twitch": "Twitch",
@@ -1952,14 +1952,14 @@
         }
       },
       "radioVolumeSync": {
-        "cardTitle": "电台音量",
+        "cardTitle": "Idling Radio volume",
         "deviceLocal": {
-          "label": "只有这个设备",
-          "description": "每个设备的浏览器中保存音量"
+          "label": "This device only",
+          "description": "Volume is saved in the browser on each device"
         },
         "acrossDevices": {
-          "label": "跨设备同步",
-          "description": "在每个登录设备上使用您的账户量; 站和歌曲同步自动"
+          "label": "Sync across devices",
+          "description": "Use your account volume on every signed-in device; station and song sync automatically"
         }
       }
     },
@@ -2432,7 +2432,8 @@
       "savedSongsSearchPlaceholder": "Search saved songs… (\"Don't Stop\" or #jazz)",
       "emptySavedSongSearchPrefix": "No saved songs match",
       "emptySearchPrefix": "No stations match",
-      "checkingStreamAvailability": "Checking stream availability…"
+      "checkingStreamAvailability": "Checking stream availability…",
+      "connectingToStation": "Connecting to station…"
     },
     "settings": {
       "look": "Look",

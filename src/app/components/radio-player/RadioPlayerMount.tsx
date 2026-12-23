@@ -2,7 +2,6 @@
 
 import { useRadioPlayer } from '@lib/context/RadioPlayerContext';
 import { mountRadioPlayer } from '@widgets/radio-player/radio-player';
-import { useSession } from 'next-auth/react';
 import { logRadioPlayerUnavailable } from '@widgets/radio-player/probeRadioStations';
 import { buildRadioStationCatalog } from '@widgets/radio-player/radioStationCatalog';
 import { countStationsByAvailabilityStatus } from '@widgets/radio-player/radioStationBrowse';
@@ -15,7 +14,6 @@ export interface RadioPlayerMountProps {
 }
 
 export function RadioPlayerMount({ autoplay = false }: RadioPlayerMountProps) {
-  const { status: sessionStatus } = useSession();
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<ReturnType<typeof mountRadioPlayer> | null>(null);
   const {
@@ -55,10 +53,6 @@ export function RadioPlayerMount({ autoplay = false }: RadioPlayerMountProps) {
       return undefined;
     }
 
-    if (sessionStatus === 'loading') {
-      return undefined;
-    }
-
     document.body.classList.add('has-radio-player');
     const stations = buildRadioStationCatalog(stationDefinitions);
     playerRef.current = mountRadioPlayer(host, {
@@ -77,13 +71,7 @@ export function RadioPlayerMount({ autoplay = false }: RadioPlayerMountProps) {
       document.documentElement.style.removeProperty('--irp-bar-height');
       document.documentElement.style.removeProperty('--irp-dock-height');
     };
-  }, [
-    autoplay,
-    registerPlayer,
-    sessionStatus,
-    stationDefinitions,
-    unregisterPlayer,
-  ]);
+  }, [autoplay, registerPlayer, stationDefinitions, unregisterPlayer]);
 
   return (
     <>

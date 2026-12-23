@@ -75,6 +75,10 @@ import type {
   RadioPlayerHandle,
   RadioPlayerOptions,
   RadioStationCatalog,
+  RadioSetStationOptions,
+  RadioStreamLoadListener,
+  RadioStreamLoadPhase,
+  RadioTransportListener,
 } from './radioPlayer.types';
 import type { IrpDropdownConfig, IrpDropdownHandle, RadioNowPlayingApiResponse, WindowWithWebkitAudioContext } from './radioPlayerEngine.types';
 import { RADIO_STATIONS as CATALOG_STATIONS } from './radioStationCatalog';
@@ -461,6 +465,54 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   let nowPlayingPollTimer = 0;
   let streamPlaybackHandle: RadioHlsPlaybackHandle | null = null;
   let streamBindController: AbortController | null = null;
+  let streamBindPromise: Promise<void> | null = null;
+  let streamLoadPhase: RadioStreamLoadPhase = 'idle';
+  let playGeneration = 0;
+  const streamLoadListeners = new Set<RadioStreamLoadListener>();
+  const transportListeners = new Set<RadioTransportListener>();
+
+  const notifyStreamLoadPhase = (): void => {
+    streamLoadListeners.forEach((listener) => {
+      listener(streamLoadPhase);
+    });
+  };
+
+  const setStreamLoadPhase = (phase: RadioStreamLoadPhase): void => {
+    streamLoadPhase = phase;
+    notifyStreamLoadPhase();
+  };
+
+  const activeStationStreamIsBound = (): boolean => {
+    if (streamPlaybackHandle) {
+      return true;
+    }
+
+    const source = audio.currentSrc || audio.src;
+    return Boolean(source);
+  };
+
+  const ensureActiveStationStreamBound = async (): Promise<void> => {
+    if (streamBindPromise) {
+      await streamBindPromise;
+      return;
+    }
+
+    if (activeStationStreamIsBound()) {
+      setStreamLoadPhase('ready');
+      return;
+    }
+
+    const sourceUrl = stations[activeName];
+    if (!sourceUrl) {
+      setStreamLoadPhase('error');
+      return;
+    }
+
+    streamBindPromise = bindResolvedStream(sourceUrl).finally(() => {
+      streamBindPromise = null;
+    });
+    await streamBindPromise;
+  };
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1134,19 +1186,53 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     playBtn.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
   };
 
+  const notifyTransport = (): void => {
+    const snapshot = { isPlaying: playing };
+    transportListeners.forEach((listener) => {
+      listener(snapshot);
+    });
+  };
+
+  const setPlayingState = (isPlaying: boolean): void => {
+    playing = isPlaying;
+    setPlayingUi(isPlaying);
+    notifyTransport();
+  };
+
   const play = async () => {
+    const generation = ++playGeneration;
     await ensureAudioGraph();
+    if (generation !== playGeneration) {
+      return;
+    }
+
+    setStreamLoadPhase('loading');
     try {
+      await ensureActiveStationStreamBound();
+      if (generation !== playGeneration) {
+        return;
+      }
+
       await audio.play();
-      playing = true;
-      setPlayingUi(true);
+      if (generation !== playGeneration) {
+        audio.pause();
+        return;
+      }
+
+      setPlayingState(true);
       tap.hidden = true;
       needsTap = false;
+      setStreamLoadPhase('ready');
       syncNowPlayingUi();
       startNowPlayingPoll();
       startVisualizerLoop();
       syncTempoLoop();
     } catch {
+      if (generation !== playGeneration) {
+        return;
+      }
+
+      setStreamLoadPhase(activeStationStreamIsBound() ? 'ready' : 'error');
       tap.hidden = false;
       needsTap = true;
     }
@@ -1222,21 +1308,32 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   });
 
   const bindResolvedStream = async (sourceUrl: string): Promise<void> => {
+    setStreamLoadPhase('loading');
     streamBindController?.abort();
     const controller = new AbortController();
     streamBindController = controller;
-    const resolved = await resolveRadioStreamUrl({ url: sourceUrl, signal: controller.signal });
-    if (controller.signal.aborted) {
-      throw new DOMException('The operation was aborted.', 'AbortError');
-    }
 
-    if (resolved.playbackKind === 'hls') {
-      streamPlaybackHandle = await attachRadioHlsPlayback(audio, resolved.sourceUrl);
-      return;
-    }
+    try {
+      const resolved = await resolveRadioStreamUrl({ url: sourceUrl, signal: controller.signal });
+      if (controller.signal.aborted) {
+        throw new DOMException('The operation was aborted.', 'AbortError');
+      }
 
-    audio.src = resolved.sourceUrl;
-    audio.load();
+      if (resolved.playbackKind === 'hls') {
+        streamPlaybackHandle = await attachRadioHlsPlayback(audio, resolved.sourceUrl);
+        setStreamLoadPhase('ready');
+        return;
+      }
+
+      audio.src = resolved.sourceUrl;
+      audio.load();
+      setStreamLoadPhase('ready');
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) {
+        setStreamLoadPhase('error');
+      }
+      throw error;
+    }
   };
 
   const loadStation = (name: string, shouldResume: boolean): void => {
@@ -1255,9 +1352,13 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     resetNowPlaying();
     stopNowPlayingPoll();
 
+    streamBindPromise = bindResolvedStream(stations[name]).finally(() => {
+      streamBindPromise = null;
+    });
+
     void (async () => {
       try {
-        await bindResolvedStream(stations[name]);
+        await streamBindPromise;
       } catch (error) {
         console.warn('[Idling Radio] Failed to load station stream.', error);
         syncStationName();
@@ -1282,9 +1383,14 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   };
 
   const pause = () => {
+    playGeneration += 1;
+    streamBindController?.abort();
+    streamBindPromise = null;
+    if (streamLoadPhase === 'loading') {
+      setStreamLoadPhase('idle');
+    }
     audio.pause();
-    playing = false;
-    setPlayingUi(false);
+    setPlayingState(false);
     stopNowPlayingPoll();
     syncNowPlayingUi();
     syncVisualizerLoop();
@@ -1296,7 +1402,6 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   if (!headless) {
     syncStationName();
   }
-  loadStation(activeName, false);
   const initialNowPlaying = persistence.resolveInitialNowPlaying();
   if (initialNowPlaying) {
     nowPlaying = { ...initialNowPlaying };
@@ -1368,12 +1473,29 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
       root.remove();
     },
     getStation: () => activeName,
+    getStreamLoadPhase: () => streamLoadPhase,
+    subscribeStreamLoadPhase: (listener) => {
+      streamLoadListeners.add(listener);
+      listener(streamLoadPhase);
+      return () => {
+        streamLoadListeners.delete(listener);
+      };
+    },
+    subscribeTransport: (listener) => {
+      transportListeners.add(listener);
+      listener({ isPlaying: playing });
+      return () => {
+        transportListeners.delete(listener);
+      };
+    },
     notifyUserPlaybackIntent: () => {
       needsTap = false;
       void ensureAudioGraph();
     },
-    setStation: (name) => {
-      if (stations[name]) loadStation(name, true);
+    setStation: (name, options?: RadioSetStationOptions) => {
+      if (stations[name]) {
+        loadStation(name, options?.resume ?? playing);
+      }
     },
     getStationNames: () => [...stationNames],
     isPlaying: () => playing,
