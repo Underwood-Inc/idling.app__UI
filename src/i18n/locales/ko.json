@@ -65,7 +65,7 @@
     "signIn": {
       "loginWithProviderPrefix": "Login with",
       "signOut": "Sign Out",
-      "signOutInProgress": "로그인 ..",
+      "signOutInProgress": "Signing out…",
       "providers": {
         "google": "Google",
         "twitch": "Twitch",
@@ -1952,14 +1952,14 @@
         }
       },
       "radioVolumeSync": {
-        "cardTitle": "Idling 라디오 볼륨",
+        "cardTitle": "Idling Radio volume",
         "deviceLocal": {
-          "label": "이 장치만",
-          "description": "볼륨은 각 장치에 브라우저에서 저장됩니다"
+          "label": "This device only",
+          "description": "Volume is saved in the browser on each device"
         },
         "acrossDevices": {
-          "label": "디바이스의 Sync",
-          "description": "모든 서명 장치에서 계정 볼륨을 사용하십시오. 역 및 노래 동기화"
+          "label": "Sync across devices",
+          "description": "Use your account volume on every signed-in device; station and song sync automatically"
         }
       }
     },
@@ -2432,7 +2432,8 @@
       "savedSongsSearchPlaceholder": "Search saved songs… (\"Don't Stop\" or #jazz)",
       "emptySavedSongSearchPrefix": "No saved songs match",
       "emptySearchPrefix": "No stations match",
-      "checkingStreamAvailability": "Checking stream availability…"
+      "checkingStreamAvailability": "Checking stream availability…",
+      "connectingToStation": "Connecting to station…"
     },
     "settings": {
       "look": "Look",

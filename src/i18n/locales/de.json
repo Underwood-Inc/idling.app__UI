@@ -65,7 +65,7 @@
     "signIn": {
       "loginWithProviderPrefix": "Login with",
       "signOut": "Sign Out",
-      "signOutInProgress": "Abmelden..",
+      "signOutInProgress": "Signing out…",
       "providers": {
         "google": "Google",
         "twitch": "Twitch",
@@ -1952,14 +1952,14 @@
         }
       },
       "radioVolumeSync": {
-        "cardTitle": "Funkvolumen im Leerlauf",
+        "cardTitle": "Idling Radio volume",
         "deviceLocal": {
-          "label": "Nur dieses Gerät",
-          "description": "Volume wird auf jedem Gerät im Browser gespeichert"
+          "label": "This device only",
+          "description": "Volume is saved in the browser on each device"
         },
         "acrossDevices": {
-          "label": "Synchronisieren über Geräte hinweg",
-          "description": "Verwenden Sie Ihr Kontovolumen auf jedem angemeldeten Gerät; Station und Song synchronisieren automatisch"
+          "label": "Sync across devices",
+          "description": "Use your account volume on every signed-in device; station and song sync automatically"
         }
       }
     },
@@ -2432,7 +2432,8 @@
       "savedSongsSearchPlaceholder": "Search saved songs… (\"Don't Stop\" or #jazz)",
       "emptySavedSongSearchPrefix": "No saved songs match",
       "emptySearchPrefix": "No stations match",
-      "checkingStreamAvailability": "Checking stream availability…"
+      "checkingStreamAvailability": "Checking stream availability…",
+      "connectingToStation": "Connecting to station…"
     },
     "settings": {
       "look": "Look",

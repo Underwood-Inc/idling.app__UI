@@ -62,6 +62,20 @@ export interface RadioNowPlayingInfo {
   display: string | null;
 }
 
+export type RadioStreamLoadPhase = 'idle' | 'loading' | 'ready' | 'error';
+
+export type RadioStreamLoadListener = (phase: RadioStreamLoadPhase) => void;
+
+export interface RadioTransportState {
+  isPlaying: boolean;
+}
+
+export type RadioTransportListener = (state: RadioTransportState) => void;
+
+export interface RadioSetStationOptions {
+  resume?: boolean;
+}
+
 export type { BarVisualizerPreferences, BarVisualizerDensity };
 
 export interface RadioPlayerHandle {
@@ -69,8 +83,11 @@ export interface RadioPlayerHandle {
   pause: () => void;
   destroy: () => void;
   getStation: () => string;
+  getStreamLoadPhase: () => RadioStreamLoadPhase;
+  subscribeStreamLoadPhase: (listener: RadioStreamLoadListener) => () => void;
+  subscribeTransport: (listener: RadioTransportListener) => () => void;
   notifyUserPlaybackIntent: () => void;
-  setStation: (name: string) => void;
+  setStation: (name: string, options?: RadioSetStationOptions) => void;
   getStationNames: () => string[];
   isPlaying: () => boolean;
   getNowPlaying: () => RadioNowPlayingInfo;

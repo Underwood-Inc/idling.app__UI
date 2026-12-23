@@ -7106,6 +7106,10 @@ type RootTranslation = {
 			 * C​h​e​c​k​i​n​g​ ​s​t​r​e​a​m​ ​a​v​a​i​l​a​b​i​l​i​t​y​…
 			 */
 			checkingStreamAvailability: string
+			/**
+			 * C​o​n​n​e​c​t​i​n​g​ ​t​o​ ​s​t​a​t​i​o​n​…
+			 */
+			connectingToStation: string
 		}
 		settings: {
 			/**
@@ -14720,6 +14724,10 @@ export type TranslationFunctions = {
 			 * Checking stream availability…
 			 */
 			checkingStreamAvailability: () => LocalizedString
+			/**
+			 * Connecting to station…
+			 */
+			connectingToStation: () => LocalizedString
 		}
 		settings: {
 			/**

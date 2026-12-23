@@ -82,6 +82,7 @@ export interface RadioEnBarCopy {
   emptySavedSongSearchPrefix: string;
   emptySearchPrefix: string;
   checkingStreamAvailability: string;
+  connectingToStation: string;
 }
 
 export interface RadioEnSettingsCopy {
@@ -275,6 +276,7 @@ export const RADIO_EN = {
     emptySavedSongSearchPrefix: 'No saved songs match',
     emptySearchPrefix: 'No stations match',
     checkingStreamAvailability: 'Checking stream availability…',
+    connectingToStation: 'Connecting to station…',
   },
   settings: {
     look: 'Look',
