@@ -29,7 +29,7 @@ export interface ProbeRadioStationsOptions {
   maxRetries?: number;
 }
 
-const DEFAULT_PROBE_TIMEOUT_MS = 5000;
+const DEFAULT_PROBE_TIMEOUT_MS = 2000;
 
 type ProbeStreamFn = (
   url: string,

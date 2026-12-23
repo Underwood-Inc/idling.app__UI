@@ -1,7 +1,7 @@
 import { detectRadioStreamFormat, getRadioStreamPlaybackKind, radioStreamFormatRequiresResolution, } from './radioStreamFormatCatalog';
 import { RadioStreamResolutionError, playlistFetchUsesAppProxy, browserPlaylistRequestUrl, resolveRadioStreamUrl, } from './resolveRadioStreamUrl';
 /** Catalog reachability checks run in the visitor's browser only — not on the app server. */
-const DEFAULT_PROBE_TIMEOUT_MS = 5000;
+const DEFAULT_PROBE_TIMEOUT_MS = 2000;
 function abortOnSignal(controller, signal) {
     if (!signal) {
         return () => { };
@@ -46,6 +46,15 @@ async function fetchPlaylistTextForProbe(url, timeoutMs, signal) {
 function isDefinitivePlaylistProbeFailure(message) {
     return /parse|redirect|did not contain/i.test(message);
 }
+function cancelProbeResponseBody(response) {
+    void response.body?.cancel?.();
+}
+function catalogProbeFailureFromHttpStatus(status) {
+    if (status === 404 || status === 410) {
+        return { ok: false, reason: `HTTP ${status}` };
+    }
+    return null;
+}
 async function probeHlsManifestUrl(url, timeoutMs, signal) {
     const controller = new AbortController();
     const detachAbort = abortOnSignal(controller, signal);
@@ -59,8 +68,9 @@ async function probeHlsManifestUrl(url, timeoutMs, signal) {
                 Accept: 'application/vnd.apple.mpegurl, application/x-mpegURL, */*',
             },
         });
-        if (response.status === 404 || response.status === 410) {
-            return { ok: false, reason: `HTTP ${response.status}` };
+        const dead = catalogProbeFailureFromHttpStatus(response.status);
+        if (dead) {
+            return dead;
         }
         if (!response.ok) {
             return { ok: true };
@@ -72,6 +82,9 @@ async function probeHlsManifestUrl(url, timeoutMs, signal) {
         return { ok: false, reason: 'Response is not a valid HLS manifest.' };
     }
     catch {
+        if (signal?.aborted) {
+            return { ok: false, reason: 'aborted' };
+        }
         return { ok: true };
     }
     finally {
@@ -80,63 +93,53 @@ async function probeHlsManifestUrl(url, timeoutMs, signal) {
     }
 }
 /**
- * Listener EQ/playability probe. Same CORS mode as the playback element
- * (`anonymous`) so canplay means Web Audio can attach. Does not bind OCE —
- * probe failures must not mark the whole app offline.
+ * Catalog reachability for Icecast/direct URLs. Fetch + drop the body immediately
+ * so probes never occupy HTMLAudioElement slots or hold encoder sessions open.
  */
-export async function probeNativeAudioElement(url, timeoutMs, signal) {
-    if (typeof window === 'undefined' || typeof Audio === 'undefined') {
-        return { ok: false, reason: 'Stream probes require a browser.' };
-    }
+export async function probeDirectStreamUrl(url, timeoutMs, signal) {
     if (signal?.aborted) {
         return { ok: false, reason: 'aborted' };
     }
-    return new Promise((resolve) => {
-        const audio = new Audio();
-        let settled = false;
-        const finish = (result) => {
-            if (settled) {
-                return;
-            }
-            settled = true;
-            clearTimeout(timer);
-            signal?.removeEventListener('abort', onAbort);
-            audio.removeEventListener('canplay', onReady);
-            audio.removeEventListener('loadedmetadata', onReady);
-            audio.removeEventListener('error', onError);
-            audio.src = '';
-            audio.load();
-            resolve(result);
-        };
-        const timer = window.setTimeout(() => finish({ ok: true }), timeoutMs);
-        const onReady = () => {
-            finish({ ok: true });
-        };
-        const onError = () => {
-            finish({ ok: false, reason: 'Stream failed to load' });
-        };
-        const onAbort = () => {
-            finish({ ok: false, reason: 'aborted' });
-        };
-        signal?.addEventListener('abort', onAbort, { once: true });
-        audio.addEventListener('canplay', onReady);
-        audio.addEventListener('loadedmetadata', onReady);
-        audio.addEventListener('error', onError);
-        audio.preload = 'auto';
-        audio.crossOrigin = 'anonymous';
-        audio.src = url;
-        audio.load();
-    });
+    const controller = new AbortController();
+    const detachAbort = abortOnSignal(controller, signal);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const response = await globalThis.fetch(url, {
+            method: 'GET',
+            signal: controller.signal,
+            redirect: 'follow',
+            headers: {
+                Accept: 'audio/*, application/octet-stream, */*',
+            },
+        });
+        cancelProbeResponseBody(response);
+        const dead = catalogProbeFailureFromHttpStatus(response.status);
+        if (dead) {
+            return dead;
+        }
+        return { ok: true };
+    }
+    catch {
+        if (signal?.aborted) {
+            return { ok: false, reason: 'aborted' };
+        }
+        return { ok: true };
+    }
+    finally {
+        clearTimeout(timer);
+        detachAbort();
+    }
 }
 async function probeResolvedStreamUrl(url, timeoutMs, signal) {
     const playbackKind = getRadioStreamPlaybackKind(detectRadioStreamFormat(url));
     if (playbackKind === 'hls') {
         return probeHlsManifestUrl(url, timeoutMs, signal);
     }
-    return probeNativeAudioElement(url, timeoutMs, signal);
+    return probeDirectStreamUrl(url, timeoutMs, signal);
 }
 /**
- * Catalog check on radio mount. Direct streams use CORS Audio (no OCE).
+ * Catalog check on radio mount. Direct streams and HLS use fetch (no Audio,
+ * no OCE). Playback still uses CORS Audio for EQ.
  */
 export async function probeRadioStreamInBrowser(url, options = {}) {
     if (options.signal?.aborted) {

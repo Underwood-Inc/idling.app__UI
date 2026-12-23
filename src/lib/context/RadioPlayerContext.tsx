@@ -87,9 +87,9 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     }
 
     const schedule =
-      typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function'
-        ? window.requestAnimationFrame.bind(window)
-        : (cb: FrameRequestCallback) => window.setTimeout(cb, 0);
+      typeof window !== 'undefined'
+        ? (cb: () => void) => window.setTimeout(cb, 100)
+        : (cb: () => void) => setTimeout(cb, 100);
 
     flushRafRef.current = schedule(() => {
       const batch = pendingUpdatesRef.current;
@@ -132,8 +132,8 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     });
 
     return () => {
-      if (flushRafRef.current && typeof window.cancelAnimationFrame === 'function') {
-        window.cancelAnimationFrame(flushRafRef.current);
+      if (flushRafRef.current) {
+        window.clearTimeout(flushRafRef.current);
       }
       stopProbeRef.current();
     };

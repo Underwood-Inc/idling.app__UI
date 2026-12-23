@@ -109,10 +109,11 @@ describe('radioStationBrowse', () => {
     expect(unreachable.map((station) => station.name)).toEqual(['WBGO Jazz']);
   });
 
-  test('when a station is unreachable, the active row can still be selected', () => {
+  test('when a station is unreachable, clicking it still starts playback instead of waiting on probes', () => {
     expect(canSelectProbedRadioStation('unreachable', true)).toBe(true);
-    expect(canSelectProbedRadioStation('unreachable', false)).toBe(false);
+    expect(canSelectProbedRadioStation('unreachable', false)).toBe(true);
     expect(canSelectProbedRadioStation('pending', false)).toBe(true);
+    expect(canSelectProbedRadioStation('available', false)).toBe(true);
   });
 
   test('when probes are still running, browsable stations include pending entries', () => {
