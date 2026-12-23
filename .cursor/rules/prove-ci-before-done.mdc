@@ -1,0 +1,23 @@
+---
+description: Never claim work is done without local proof the same CI gates pass
+alwaysApply: true
+---
+
+# Prove CI before "done"
+
+Do **not** say a change is done, ready to review, or that a PR is good until you have **local command output** proving the same gates CI runs for that change.
+
+Vitest on a few files is **not** proof. `pnpm build` is what **Next.js Production Build** runs (`next build --webpack`, including production `tsc`). If that job would fail, you are not done.
+
+## Required before claiming done (this repo)
+
+1. Run **`pnpm build`** after TypeScript/React/Next changes. It must exit 0.
+2. Run the **affected** Vitest files. Passing shards locally does not skip (1).
+3. If you cannot run a gate (env, Docker, missing secrets), **say it failed or was skipped** — never imply CI will pass.
+4. After push, if GitHub checks are red, you are not done. Read the failed job log and fix it.
+
+## Forbidden
+
+- "PR is up" / "ready for review" / "should be fine" without `pnpm build` succeeding on the commit you pushed
+- Treating unit tests as a substitute for production typecheck
+- Pushing a type-unsafe `useRef` / `setTimeout` / Node-vs-DOM timer without `pnpm build`

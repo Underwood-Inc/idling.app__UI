@@ -47,6 +47,9 @@ export interface RadioPlayerProviderProps {
   children: ReactNode;
 }
 
+/** Node and DOM disagree on `setTimeout`'s return type; production `tsc` needs both. */
+export type RadioAvailabilityFlushHandle = number | ReturnType<typeof setTimeout>;
+
 function buildProbeCatalog(): RadioStationCatalog {
   const hostname = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
 
@@ -75,7 +78,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
   const handleRef = useRef(handle);
   const stopProbeRef = useRef<() => void>(() => {});
   const pendingUpdatesRef = useRef<RadioStationAvailabilityState[]>([]);
-  const flushRafRef = useRef(0);
+  const flushRafRef = useRef<RadioAvailabilityFlushHandle>(0);
 
   availabilityByNameRef.current = stationAvailabilityByName;
   handleRef.current = handle;
@@ -87,9 +90,9 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     }
 
     const schedule =
-      typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function'
-        ? window.requestAnimationFrame.bind(window)
-        : (cb: FrameRequestCallback) => window.setTimeout(cb, 0);
+      typeof window !== 'undefined'
+        ? (cb: () => void) => window.setTimeout(cb, 100)
+        : (cb: () => void) => setTimeout(cb, 100);
 
     flushRafRef.current = schedule(() => {
       const batch = pendingUpdatesRef.current;
@@ -132,8 +135,8 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     });
 
     return () => {
-      if (flushRafRef.current && typeof window.cancelAnimationFrame === 'function') {
-        window.cancelAnimationFrame(flushRafRef.current);
+      if (flushRafRef.current) {
+        window.clearTimeout(flushRafRef.current);
       }
       stopProbeRef.current();
     };

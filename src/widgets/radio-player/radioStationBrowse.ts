@@ -94,10 +94,10 @@ export function getRadioStationAvailabilityStatus(
 }
 
 export function canSelectProbedRadioStation(
-  status: RadioStationAvailabilityStatus,
-  isActiveStation: boolean
+  _status: RadioStationAvailabilityStatus,
+  _isActiveStation: boolean
 ): boolean {
-  return status !== 'unreachable' || isActiveStation;
+  return true;
 }
 
 export function buildRadioStationProbeFailureMap(
