@@ -69,6 +69,7 @@ export interface RadioPlayerHandle {
   pause: () => void;
   destroy: () => void;
   getStation: () => string;
+  notifyUserPlaybackIntent: () => void;
   setStation: (name: string) => void;
   getStationNames: () => string[];
   isPlaying: () => boolean;

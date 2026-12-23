@@ -133,11 +133,10 @@ async function probeResolvedStreamUrl(url, timeoutMs, signal) {
     if (playbackKind === 'hls') {
         return probeHlsManifestUrl(url, timeoutMs, signal);
     }
-    return { ok: true };
+    return probeNativeAudioElement(url, timeoutMs, signal);
 }
 /**
- * Catalog check: playlists and HLS manifests can fail for real.
- * Direct Icecast/AAC URLs are not waited on with Audio.
+ * Catalog check on radio mount. Direct streams use CORS Audio (no OCE).
  */
 export async function probeRadioStreamInBrowser(url, options = {}) {
     if (options.signal?.aborted) {

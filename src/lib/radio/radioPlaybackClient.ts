@@ -1,4 +1,3 @@
-import { OCE } from '@lib/oce';
 import type {
   RadioPlaybackInfo,
   RadioPlaybackPatchInput,
@@ -7,24 +6,29 @@ import type {
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingPatch: RadioPlaybackPatchInput = {};
 
-/** Immediate PATCH (settings toggles) — not debounced like playback snapshots. */
-export async function commitRadioPlaybackPatch(
-  patch: RadioPlaybackPatchInput
+async function patchRadioPlayback(
+  patch: RadioPlaybackPatchInput,
+  background: boolean
 ): Promise<RadioPlaybackInfo | null> {
-  const response = await OCE.fetch('/api/user/radio-playback', {
-    method: 'PATCH',
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(patch),
-  });
-
-  if (!response.ok) {
-    return null;
-  }
-
   try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (background) {
+      headers['X-Background-Request'] = 'true';
+    }
+
+    const response = await globalThis.fetch('/api/user/radio-playback', {
+      method: 'PATCH',
+      credentials: 'include',
+      headers,
+      body: JSON.stringify(patch),
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
     const data = await response.json();
     const { extractAndProcessWrapperData } = await import(
       '@lib/hooks/useApiWrapperData'
@@ -34,6 +38,13 @@ export async function commitRadioPlaybackPatch(
   } catch {
     return null;
   }
+}
+
+/** Immediate PATCH (settings toggles) — not debounced like playback snapshots. */
+export async function commitRadioPlaybackPatch(
+  patch: RadioPlaybackPatchInput
+): Promise<RadioPlaybackInfo | null> {
+  return patchRadioPlayback(patch, false);
 }
 
 export function queueRadioPlaybackPatch(patch: RadioPlaybackPatchInput): void {
@@ -47,28 +58,6 @@ export function queueRadioPlaybackPatch(patch: RadioPlaybackPatchInput): void {
     const payload = pendingPatch;
     pendingPatch = {};
     saveTimer = null;
-
-    void OCE.fetch('/api/user/radio-playback', {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Background-Request': 'true',
-      },
-      body: JSON.stringify(payload),
-    }).then(async (response) => {
-      if (!response.ok) {
-        return;
-      }
-      try {
-        const data = await response.json();
-        const { extractAndProcessWrapperData } = await import(
-          '@lib/hooks/useApiWrapperData'
-        );
-        extractAndProcessWrapperData(data);
-      } catch {
-        /* best-effort */
-      }
-    });
+    void patchRadioPlayback(payload, true);
   }, 450);
 }
