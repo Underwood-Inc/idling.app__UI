@@ -25,6 +25,8 @@ export async function fetchRadioPlaybackInfoForUser(
   return buildRadioPlaybackInfo(rows[0]);
 }
 
+type RadioPlaybackSqlJson = Parameters<typeof sql.json>[0];
+
 function patchTouchesPlaybackState(patch: RadioPlaybackPatchInput): boolean {
   return (
     patch.stationName !== undefined ||
@@ -64,9 +66,11 @@ async function writeRadioPlaybackStateForUser(
     next.volume = current?.volume ?? null;
   }
 
+  const playbackJson = JSON.parse(JSON.stringify(next)) as RadioPlaybackSqlJson;
+
   const updated = await sql<RadioPlaybackUserRow[]>`
     UPDATE users
-    SET radio_playback_state = ${sql.json(next)}
+    SET radio_playback_state = ${sql.json(playbackJson)}
     WHERE id = ${userId}
     RETURNING radio_volume_sync_across_devices, radio_playback_state
   `;
