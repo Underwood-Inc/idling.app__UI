@@ -47,6 +47,9 @@ export interface RadioPlayerProviderProps {
   children: ReactNode;
 }
 
+/** Node and DOM disagree on `setTimeout`'s return type; production `tsc` needs both. */
+export type RadioAvailabilityFlushHandle = number | ReturnType<typeof setTimeout>;
+
 function buildProbeCatalog(): RadioStationCatalog {
   const hostname = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
 
@@ -75,7 +78,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
   const handleRef = useRef(handle);
   const stopProbeRef = useRef<() => void>(() => {});
   const pendingUpdatesRef = useRef<RadioStationAvailabilityState[]>([]);
-  const flushRafRef = useRef(0);
+  const flushRafRef = useRef<RadioAvailabilityFlushHandle>(0);
 
   availabilityByNameRef.current = stationAvailabilityByName;
   handleRef.current = handle;
