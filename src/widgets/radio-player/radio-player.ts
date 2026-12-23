@@ -86,6 +86,7 @@ import {
 } from './radioStationMetadata';
 import type { RadioHlsPlaybackHandle } from './radioStreamProbe.types';
 import { resolveRadioStreamUrl } from './resolveRadioStreamUrl';
+import { cancelStationAvailabilityChecksForPlayback } from './stationAvailabilityPlaybackGate';
 import { createSpectrumNormalizer } from './spectrumNormalization';
 
 export const RADIO_STATIONS: RadioStationCatalog = CATALOG_STATIONS;
@@ -459,6 +460,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   };
   let nowPlayingPollTimer = 0;
   let streamPlaybackHandle: RadioHlsPlaybackHandle | null = null;
+  let streamBindController: AbortController | null = null;
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1133,6 +1135,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   };
 
   const play = async () => {
+    cancelStationAvailabilityChecksForPlayback();
     await ensureAudioGraph();
     try {
       await audio.play();
@@ -1220,7 +1223,13 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   });
 
   const bindResolvedStream = async (sourceUrl: string): Promise<void> => {
-    const resolved = await resolveRadioStreamUrl({ url: sourceUrl });
+    streamBindController?.abort();
+    const controller = new AbortController();
+    streamBindController = controller;
+    const resolved = await resolveRadioStreamUrl({ url: sourceUrl, signal: controller.signal });
+    if (controller.signal.aborted) {
+      throw new DOMException('The operation was aborted.', 'AbortError');
+    }
 
     if (resolved.playbackKind === 'hls') {
       streamPlaybackHandle = await attachRadioHlsPlayback(audio, resolved.sourceUrl);
@@ -1361,6 +1370,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     },
     getStation: () => activeName,
     notifyUserPlaybackIntent: () => {
+      cancelStationAvailabilityChecksForPlayback();
       needsTap = false;
       void ensureAudioGraph();
     },
