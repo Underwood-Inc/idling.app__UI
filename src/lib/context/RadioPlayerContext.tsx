@@ -13,18 +13,11 @@ import {
   RADIO_STATIONS,
 } from '@widgets/radio-player/radioStationCatalog';
 import {
-  RADIO_CATALOG_PROBE_START_DELAY_MS,
-} from '@widgets/radio-player/probeConcurrency';
-import {
   mergeStationAvailabilityUpdate,
   rerunStationAvailabilityChecks,
   runStationAvailabilityChecks,
   syncStationAvailabilityWithCatalog,
 } from '@widgets/radio-player/probeRadioStations';
-import {
-  clearStationAvailabilityPlaybackCancel,
-  registerStationAvailabilityPlaybackCancel,
-} from '@widgets/radio-player/stationAvailabilityPlaybackGate';
 import { readPersistedRadioStationName } from '@widgets/radio-player/radioPlayerPersistence';
 import {
   createContext,
@@ -135,38 +128,17 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       return undefined;
     }
 
-    let deferAborted = false;
-    let deferHandle: ReturnType<typeof setTimeout> | undefined;
-
-    const cancelCatalogChecksForPlayback = () => {
-      deferAborted = true;
-      if (deferHandle) {
-        clearTimeout(deferHandle);
-        deferHandle = undefined;
-      }
-      stopProbeRef.current();
-    };
-
-    registerStationAvailabilityPlaybackCancel(cancelCatalogChecksForPlayback);
-
-    deferHandle = setTimeout(() => {
-      if (deferAborted) {
-        return;
-      }
-
-      stopProbeRef.current = runStationAvailabilityChecks(catalogToProbe, {
-        onUpdate: applyStationAvailabilityUpdate,
-        skipStationName: () =>
-          handleRef.current?.getStation() ?? readPersistedRadioStationName(),
-      });
-    }, RADIO_CATALOG_PROBE_START_DELAY_MS);
+    stopProbeRef.current = runStationAvailabilityChecks(catalogToProbe, {
+      onUpdate: applyStationAvailabilityUpdate,
+      skipStationName: () =>
+        handleRef.current?.getStation() ?? readPersistedRadioStationName(),
+    });
 
     return () => {
-      cancelCatalogChecksForPlayback();
-      clearStationAvailabilityPlaybackCancel(cancelCatalogChecksForPlayback);
       if (flushRafRef.current) {
         window.clearTimeout(flushRafRef.current);
       }
+      stopProbeRef.current();
     };
   }, [applyStationAvailabilityUpdate]);
 

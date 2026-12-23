@@ -1,3 +1,7 @@
+import {
+  fetchRadioBackgroundSameOrigin,
+  fetchRadioUserSameOrigin,
+} from '@widgets/radio-player/radioSameOriginFetchGate';
 import type {
   RadioPlaybackInfo,
   RadioPlaybackPatchInput,
@@ -18,7 +22,8 @@ async function patchRadioPlayback(
       headers['X-Background-Request'] = 'true';
     }
 
-    const response = await globalThis.fetch('/api/user/radio-playback', {
+    const fetchFn = background ? fetchRadioBackgroundSameOrigin : fetchRadioUserSameOrigin;
+    const response = await fetchFn('/api/user/radio-playback', {
       method: 'PATCH',
       credentials: 'include',
       headers,

@@ -4,6 +4,8 @@ import {
   getRadioStreamPlaybackKind,
   radioStreamFormatRequiresResolution,
 } from './radioStreamFormatCatalog';
+import { fetchRadioUserSameOrigin, type RadioSameOriginFetchInit } from './radioSameOriginFetchGate';
+import { radioSameOriginPlaylistProxyPath } from './radioSameOriginSlotCatalog';
 import type {
   RadioStreamFormatId,
   RadioStreamPlaybackKind,
@@ -34,14 +36,17 @@ async function defaultFetchText(url: string, signal?: AbortSignal): Promise<stri
   const requestUrl = playlistFetchUsesAppProxy(typeof window !== 'undefined', process.env.VITEST)
     ? browserPlaylistRequestUrl(url)
     : url;
-  const response = await globalThis.fetch(requestUrl, {
+  const init: RadioSameOriginFetchInit = {
     credentials: 'same-origin',
     signal,
     headers: {
       Accept: 'application/vnd.apple.mpegurl, audio/x-mpegurl, audio/mpegurl, */*',
       'User-Agent': 'IdlingRadioResolver/1.0',
     },
-  });
+  };
+  const response = radioSameOriginPlaylistProxyPath(requestUrl)
+    ? await fetchRadioUserSameOrigin(requestUrl, init)
+    : await globalThis.fetch(requestUrl, init);
 
   if (!response.ok) {
     throw new RadioStreamResolutionError(`Playlist fetch failed (${response.status}).`);

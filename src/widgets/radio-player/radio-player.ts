@@ -85,8 +85,8 @@ import {
   stationSupportsTrackMetadata,
 } from './radioStationMetadata';
 import type { RadioHlsPlaybackHandle } from './radioStreamProbe.types';
+import { fetchRadioBackgroundSameOrigin } from './radioSameOriginFetchGate';
 import { resolveRadioStreamUrl } from './resolveRadioStreamUrl';
-import { cancelStationAvailabilityChecksForPlayback } from './stationAvailabilityPlaybackGate';
 import { createSpectrumNormalizer } from './spectrumNormalization';
 
 export const RADIO_STATIONS: RadioStationCatalog = CATALOG_STATIONS;
@@ -837,7 +837,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     const stationAtFetch = activeName;
 
     try {
-      const response = await globalThis.fetch(
+      const response = await fetchRadioBackgroundSameOrigin(
         `${nowPlayingEndpoint}?station=${encodeURIComponent(stationAtFetch)}`,
         {
           credentials: 'same-origin',
@@ -1135,7 +1135,6 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   };
 
   const play = async () => {
-    cancelStationAvailabilityChecksForPlayback();
     await ensureAudioGraph();
     try {
       await audio.play();
@@ -1370,7 +1369,6 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     },
     getStation: () => activeName,
     notifyUserPlaybackIntent: () => {
-      cancelStationAvailabilityChecksForPlayback();
       needsTap = false;
       void ensureAudioGraph();
     },

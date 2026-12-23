@@ -9,6 +9,9 @@ import {
   browserPlaylistRequestUrl,
   resolveRadioStreamUrl,
 } from './resolveRadioStreamUrl';
+import { fetchRadioBackgroundSameOrigin } from './radioSameOriginFetchGate';
+import { radioSameOriginPlaylistProxyPath } from './radioSameOriginSlotCatalog';
+import type { RadioSameOriginFetchInit } from './radioSameOriginFetchGate';
 import type { ProbeRadioStreamOptions, ProbeRadioStreamResult } from './radioStreamProbe.types';
 
 /** Catalog reachability checks run in the visitor's browser only — not on the app server. */
@@ -45,13 +48,16 @@ async function fetchPlaylistTextForProbe(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await globalThis.fetch(requestUrl, {
+    const init: RadioSameOriginFetchInit = {
       signal: controller.signal,
       credentials: 'same-origin',
       headers: {
         Accept: 'application/vnd.apple.mpegurl, audio/x-mpegurl, audio/mpegurl, */*',
       },
-    });
+    };
+    const response = radioSameOriginPlaylistProxyPath(requestUrl)
+      ? await fetchRadioBackgroundSameOrigin(requestUrl, init)
+      : await globalThis.fetch(requestUrl, init);
 
     if (!response.ok) {
       throw new RadioStreamResolutionError(`Playlist fetch failed (${response.status}).`);

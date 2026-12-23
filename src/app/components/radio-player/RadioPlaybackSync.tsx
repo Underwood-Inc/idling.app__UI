@@ -3,6 +3,7 @@
 import { useRadioPlayer } from '@lib/context/RadioPlayerContext';
 import { useApiWrapperData } from '@lib/hooks/useApiWrapperData';
 import { queueRadioPlaybackPatch } from '@lib/radio/radioPlaybackClient';
+import { fetchRadioUserSameOrigin } from '@widgets/radio-player/radioSameOriginFetchGate';
 import type { RadioPlaybackInfo } from '@lib/radio/radioPlaybackTypes';
 import {
   radioPlaybackHydrationAtom,
@@ -104,11 +105,10 @@ export function RadioPlaybackSync() {
 
     let cancelled = false;
 
-    void import('@lib/oce').then(({ OCE }) =>
-      OCE.fetch('/api/version', {
-        credentials: 'include',
-        headers: { 'X-Background-Request': 'true' },
-      }).then(async (response) => {
+    void fetchRadioUserSameOrigin('/api/version', {
+      credentials: 'include',
+      headers: { 'X-Background-Request': 'true' },
+    }).then(async (response) => {
         if (cancelled) {
           return;
         }
@@ -127,14 +127,14 @@ export function RadioPlaybackSync() {
           mountSnapshotRef.current = null;
           setHydration({ kind: 'ready' });
         }
-      }).catch(() => {
+      })
+      .catch(() => {
         if (!cancelled && !mountSnapshotCapturedRef.current) {
           mountSnapshotCapturedRef.current = true;
           mountSnapshotRef.current = null;
           setHydration({ kind: 'ready' });
         }
-      })
-    );
+      });
 
     return () => {
       cancelled = true;

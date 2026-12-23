@@ -1,8 +1,5 @@
 /** Fetch header checks only — not HTMLAudioElement. Keep this below encoder-slam territory. */
-export const RADIO_PROBE_CONCURRENCY = 2;
-
-/** Catalog checks wait so cold-boot play and playlist resolve run first. */
-export const RADIO_CATALOG_PROBE_START_DELAY_MS = 12_000;
+export const RADIO_PROBE_CONCURRENCY = 6;
 export const RADIO_PROBE_MAX_RETRIES = 0;
 export const RADIO_PROBE_RETRY_DELAY_MS = 400;
 export const RADIO_PROBE_FAILED_STATION_RETRY_DELAY_MS = 1500;
