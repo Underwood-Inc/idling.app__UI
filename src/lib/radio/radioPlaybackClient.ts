@@ -1,3 +1,4 @@
+import { getRadioRequestScheduler } from '@widgets/radio-player/getRadioRequestScheduler';
 import type {
   RadioPlaybackInfo,
   RadioPlaybackPatchInput,
@@ -18,11 +19,17 @@ async function patchRadioPlayback(
       headers['X-Background-Request'] = 'true';
     }
 
-    const response = await globalThis.fetch('/api/user/radio-playback', {
-      method: 'PATCH',
-      credentials: 'include',
-      headers,
-      body: JSON.stringify(patch),
+    const response = await getRadioRequestScheduler().schedule({
+      id: 'radio:playback-save',
+      priority: background ? 'background' : 'user',
+      run: (signal) =>
+        globalThis.fetch('/api/user/radio-playback', {
+          method: 'PATCH',
+          credentials: 'include',
+          signal,
+          headers,
+          body: JSON.stringify(patch),
+        }),
     });
 
     if (!response.ok) {

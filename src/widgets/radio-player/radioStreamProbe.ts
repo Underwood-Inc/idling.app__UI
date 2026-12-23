@@ -223,6 +223,10 @@ export async function probeRadioStreamInBrowser(
 
     return probeResolvedStreamUrl(resolved.sourceUrl, timeoutMs, options.signal);
   } catch (error) {
+    if (options.signal?.aborted) {
+      return { ok: false, reason: 'aborted' };
+    }
+
     const message = error instanceof Error ? error.message : 'Stream resolution failed';
     if (error instanceof RadioStreamResolutionError && isDefinitivePlaylistProbeFailure(message)) {
       return { ok: false, reason: message };

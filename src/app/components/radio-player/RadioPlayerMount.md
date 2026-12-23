@@ -14,13 +14,14 @@ Reads `useRadioPlayer()` for `registerPlayer`, `unregisterPlayer`, `stationDefin
 
 ## Mount lifecycle (`useEffect`)
 
-1. Adds `has-radio-player` on `document.body` while mounted.
-2. Builds stations via `buildRadioStationCatalog(stationDefinitions)`.
-3. Calls `mountRadioPlayer(host, { autoplay, stations, stationDefinitions, headless: true })` into a hidden host `div` (`engineHost`, `aria-hidden`, `data-testid="radio-player-host"`).
-4. Registers handle with context via `registerPlayer`.
-5. **Cleanup:** `unregisterPlayer()`, `destroy()` on widget handle, removes body class, clears `--irp-bar-height` and `--irp-dock-height` on `document.documentElement`.
+1. Waits only until NextAuth `session.status` leaves `loading` — **does not** wait for account radio hydration. Cold-boot play uses the local station immediately; account restore is a lower-priority scheduler job.
+2. Adds `has-radio-player` on `document.body` while mounted.
+3. Builds stations via `buildRadioStationCatalog(stationDefinitions)`.
+4. Calls `mountRadioPlayer(host, { autoplay, stations, stationDefinitions, headless: true })` into a hidden host `div` (`engineHost`, `aria-hidden`, `data-testid="radio-player-host"`).
+5. Registers handle with context via `registerPlayer`.
+6. **Cleanup:** `unregisterPlayer()`, `destroy()` on widget handle, removes body class, clears `--irp-bar-height` and `--irp-dock-height` on `document.documentElement`.
 
-Re-runs when `autoplay`, `stationDefinitions`, or register/unregister callbacks change.
+Re-runs when `autoplay`, `sessionStatus`, `stationDefinitions`, or register/unregister callbacks change.
 
 ## Availability diagnostics
 
