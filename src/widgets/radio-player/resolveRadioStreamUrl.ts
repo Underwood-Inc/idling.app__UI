@@ -4,7 +4,10 @@ import {
   getRadioStreamPlaybackKind,
   radioStreamFormatRequiresResolution,
 } from './radioStreamFormatCatalog';
-import { fetchRadioUserSameOrigin, type RadioSameOriginFetchInit } from './radioSameOriginFetchGate';
+import {
+  fetchRadioPlaybackSameOrigin,
+  type RadioSameOriginFetchInit,
+} from './radioSameOriginFetchGate';
 import { radioSameOriginPlaylistProxyPath } from './radioSameOriginSlotCatalog';
 import type {
   RadioStreamFormatId,
@@ -45,7 +48,7 @@ async function defaultFetchText(url: string, signal?: AbortSignal): Promise<stri
     },
   };
   const response = radioSameOriginPlaylistProxyPath(requestUrl)
-    ? await fetchRadioUserSameOrigin(requestUrl, init)
+    ? await fetchRadioPlaybackSameOrigin(requestUrl, init)
     : await globalThis.fetch(requestUrl, init);
 
   if (!response.ok) {

@@ -120,6 +120,14 @@ export async function fetchRadioUserSameOrigin(
   }
 }
 
+/** Stream bind / playlist resolve — never waits on the catalog probe slot queue. */
+export async function fetchRadioPlaybackSameOrigin(
+  input: RequestInfo | URL,
+  init?: RadioSameOriginFetchInit
+): Promise<Response> {
+  return globalThis.fetch(input, init);
+}
+
 export async function fetchRadioBackgroundSameOrigin(
   input: RequestInfo | URL,
   init?: RadioSameOriginFetchInit

@@ -86,7 +86,7 @@ export interface RadioPlayerHandle {
   getStreamLoadPhase: () => RadioStreamLoadPhase;
   subscribeStreamLoadPhase: (listener: RadioStreamLoadListener) => () => void;
   subscribeTransport: (listener: RadioTransportListener) => () => void;
-  notifyUserPlaybackIntent: () => void;
+  notifyUserPlaybackIntent: (stationName?: string) => void;
   setStation: (name: string, options?: RadioSetStationOptions) => void;
   getStationNames: () => string[];
   isPlaying: () => boolean;

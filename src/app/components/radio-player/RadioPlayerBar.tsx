@@ -114,6 +114,10 @@ import { RadioPlayerSavedSongsPanel } from './RadioPlayerSavedSongsPanel';
 import { RadioPlayerAccountMenu } from './RadioPlayerAccountMenu';
 import { RadioPlayerVolumeStepper } from './RadioPlayerVolumeStepper';
 import { useSignInModal } from '../auth/useSignInModal';
+import {
+  resolveRadioStationSelectionFinished,
+  resolveRadioStationSelectionOrbitVisible,
+} from './radioPlayerStationSelectionOrbit';
 
 export { RadioPlayerVolumeStepper } from './RadioPlayerVolumeStepper';
 export type { RadioPlayerVolumeStepperProps } from './RadioPlayerVolumeStepper';
@@ -185,8 +189,13 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
   const stationSearchInputRef = useRef<HTMLInputElement>(null);
   const prevActivePanelRef = useRef<RadioPlayerPanel>(null);
   const lastSyncedStationRef = useRef<string | null>(null);
+  const stationSelectionStartedAtMsRef = useRef(0);
+  const stationSelectionResumeRef = useRef(true);
   const [playback, setPlayback] = useState<RadioPlayerBarPlaybackState | null>(null);
   const [streamLoadPhase, setStreamLoadPhase] = useState<RadioStreamLoadPhase>('idle');
+  const [engineTransportPlaying, setEngineTransportPlaying] = useState(false);
+  const [stationSelectionLoading, setStationSelectionLoading] = useState(false);
+  const [stationSelectionClockMs, setStationSelectionClockMs] = useState(() => Date.now());
   const [activePanel, setActivePanel] = useState<RadioPlayerPanel>(null);
   const [stationGenreFilter, setStationGenreFilter] = useState<RadioStationGenreId | null>(() =>
     loadRadioStationGenreFilter()
@@ -240,7 +249,6 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
       current
         ? {
             ...current,
-            isPlaying: handle.isPlaying(),
             stationName: handle.getStation(),
             volume: handle.getVolume(),
           }
@@ -259,14 +267,13 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
         return;
       }
 
-      const probeStatus = getRadioStationAvailabilityStatus(stationAvailabilityByName, stationName);
-      if (!canSelectProbedRadioStation(probeStatus, handle.getStation() === stationName)) {
-        return;
-      }
-
       const shouldResume = options?.resume ?? true;
 
-      handle.notifyUserPlaybackIntent();
+      stationSelectionStartedAtMsRef.current = Date.now();
+      stationSelectionResumeRef.current = shouldResume;
+      setStationSelectionClockMs(Date.now());
+      setStationSelectionLoading(true);
+      handle.notifyUserPlaybackIntent(stationName);
       handle.setStation(stationName, { resume: shouldResume });
       if (options?.closePanel !== false) {
         setActivePanel(null);
@@ -278,13 +285,43 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
           : current
       );
     },
-    [applyStationGenreFilter, handle, stationAvailabilityByName, stationDefinitions]
+    [applyStationGenreFilter, handle, stationDefinitions]
   );
+
+  useEffect(() => {
+    if (!stationSelectionLoading) {
+      return undefined;
+    }
+
+    const evaluateSelectionLoading = () => {
+      const nowMs = Date.now();
+      setStationSelectionClockMs(nowMs);
+      const orbitState = {
+        selectionActive: true,
+        streamLoadPhase,
+        engineIsPlaying: engineTransportPlaying,
+        resumePlayback: stationSelectionResumeRef.current,
+        selectionStartedAtMs: stationSelectionStartedAtMsRef.current,
+        nowMs,
+      };
+
+      if (resolveRadioStationSelectionFinished(orbitState)) {
+        setStationSelectionLoading(false);
+      }
+    };
+
+    evaluateSelectionLoading();
+    const timer = window.setInterval(evaluateSelectionLoading, 48);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [engineTransportPlaying, stationSelectionLoading, streamLoadPhase]);
 
   useEffect(() => {
     if (!handle) {
       setPlayback(null);
       setStreamLoadPhase('idle');
+      setStationSelectionLoading(false);
       return undefined;
     }
 
@@ -299,6 +336,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
     }
 
     return handle.subscribeTransport(({ isPlaying }) => {
+      setEngineTransportPlaying(isPlaying);
       setPlayback((current) => (current ? { ...current, isPlaying } : current));
     });
   }, [handle]);
@@ -319,12 +357,25 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
       const trackDisplay =
         supportsTrackMetadata && !stationJustChanged ? rawTrackDisplay : null;
 
-      setPlayback({
-        isPlaying: handle.isPlaying(),
-        stationName,
-        trackDisplay,
-        volume: handle.getVolume(),
-        visualizerPrefs: handle.getVisualizerPreferences(),
+      setPlayback((current) => {
+        const nextMeta = {
+          stationName,
+          trackDisplay,
+          volume: handle.getVolume(),
+          visualizerPrefs: handle.getVisualizerPreferences(),
+        };
+
+        if (!current) {
+          return {
+            isPlaying: handle.isPlaying(),
+            ...nextMeta,
+          };
+        }
+
+        return {
+          ...current,
+          ...nextMeta,
+        };
       });
     };
 
@@ -337,6 +388,16 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
 
   const playbackReady = playback !== null;
   const streamIsConnecting = streamLoadPhase === 'loading';
+  const showStationSelectionOrbit = resolveRadioStationSelectionOrbitVisible({
+    selectionActive: stationSelectionLoading,
+    streamLoadPhase,
+    engineIsPlaying: engineTransportPlaying,
+    resumePlayback: stationSelectionResumeRef.current,
+    selectionStartedAtMs: stationSelectionStartedAtMsRef.current,
+    nowMs: stationSelectionClockMs,
+  });
+  const showPlayButtonSpinner = streamIsConnecting && !showStationSelectionOrbit;
+  const playButtonBusy = streamIsConnecting || showStationSelectionOrbit;
   const visualizerPresetId = playback?.visualizerPrefs.dockPresetId;
   const visualizerWaveStyle = playback?.visualizerPrefs.waveStyle ?? 'line';
   const visualizerDensity = playback?.visualizerPrefs.density;
@@ -537,7 +598,7 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
 
       selectStation(nextStationName, {
         closePanel: false,
-        resume: playback.isPlaying,
+        resume: handle.isPlaying(),
       });
     },
     [handle, navigationStationNames, playback, selectStation]
@@ -1724,46 +1785,54 @@ export function RadioPlayerBar({ handle: handleProp }: RadioPlayerBarProps) {
         ) : null}
 
         <div className={styles.lead}>
-          <button
-            type="button"
-            className={`${styles.play} no-glass`}
-            data-playing={playback.isPlaying ? 'true' : 'false'}
-            data-stream-loading={streamIsConnecting ? 'true' : 'false'}
-            aria-busy={streamIsConnecting}
-            aria-label={playback.isPlaying ? radioAria.pause : radioAria.play}
-            onClick={() => {
-              if (playback.isPlaying) {
-                handle.pause();
-                setPlayback((current) =>
-                  current ? { ...current, isPlaying: false } : current
-                );
-                return;
-              }
-
-              handle.notifyUserPlaybackIntent();
-              setPlayback((current) =>
-                current ? { ...current, isPlaying: true } : current
-              );
-              void handle.play().finally(() => {
-                syncPlaybackFromHandle();
-              });
-            }}
+          <div
+            className={styles.playWrap}
+            data-station-loading={showStationSelectionOrbit ? 'true' : 'false'}
           >
-            {streamIsConnecting ? (
-              <SiteIcon
-                id="loader"
-                className={styles.play__loadingIcon}
-                sizeRem={1.1}
-                title=""
-              />
-            ) : (
-              <span
-                className={styles.play__glyph}
-                data-state={playback.isPlaying ? 'pause' : 'play'}
-                aria-hidden="true"
-              />
-            )}
-          </button>
+            <button
+              type="button"
+              className={`${styles.play} no-glass`}
+              data-playing={playback.isPlaying ? 'true' : 'false'}
+              data-station-loading={showStationSelectionOrbit ? 'true' : 'false'}
+              data-stream-loading={playButtonBusy ? 'true' : 'false'}
+              aria-busy={playButtonBusy}
+              aria-label={playback.isPlaying ? radioAria.pause : radioAria.play}
+              onClick={() => {
+                if (playback.isPlaying) {
+                  handle.pause();
+                  setStationSelectionLoading(false);
+                  setPlayback((current) =>
+                    current ? { ...current, isPlaying: false } : current
+                  );
+                  return;
+                }
+
+                handle.notifyUserPlaybackIntent();
+                setPlayback((current) =>
+                  current ? { ...current, isPlaying: true } : current
+                );
+                void handle.play().finally(() => {
+                  syncPlaybackFromHandle();
+                });
+              }}
+            >
+              {showPlayButtonSpinner ? (
+                <SiteIcon
+                  id="loader"
+                  className={styles.play__loadingIcon}
+                  sizeRem={1.1}
+                  title=""
+                />
+              ) : (
+                <span
+                  className={styles.play__glyph}
+                  data-state={playback.isPlaying ? 'pause' : 'play'}
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+            <span className={styles.playOrbitRing} aria-hidden="true" />
+          </div>
 
           <div
             className={`${styles.transport} ${styles.dockTransport}`}
