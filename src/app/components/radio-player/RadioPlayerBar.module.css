@@ -882,7 +882,7 @@
   gap: 0.9rem;
   min-width: 0;
   flex: 1 1 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .metaBlock {
@@ -944,7 +944,53 @@
   background: rgb(229 193 133 / 85%);
 }
 
+.playWrap {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 3.35rem;
+  height: 3.35rem;
+  overflow: visible;
+}
+
+.playOrbitRing {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(229 193 133 / 22%);
+  border-top-color: var(--brand-primary, #e5c185);
+  border-right-color: rgb(229 193 133 / 58%);
+  box-shadow: 0 0 0.35rem rgb(229 193 133 / 28%);
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  transform: rotate(0deg);
+}
+
+.playWrap[data-station-loading='true'] .playOrbitRing {
+  opacity: 1;
+  animation: radioPlayOrbitSpin 0.7s linear infinite;
+}
+
+@keyframes radioPlayOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .play {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -968,8 +1014,13 @@
   color: rgb(10 10 14);
 }
 
-.play[data-stream-loading='true'] {
+.play[data-stream-loading='true']:not([data-station-loading='true']) {
   cursor: wait;
+}
+
+.play[data-station-loading='true'] {
+  cursor: var(--mappy-cursor-pointer, pointer);
+  box-shadow: 0 0 0 1px rgb(229 193 133 / 20%);
 }
 
 .play__loadingIcon {

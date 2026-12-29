@@ -64,6 +64,16 @@ export interface RunStationAvailabilityChecksOptions {
   onUpdate: (update: RadioStationAvailabilityState) => void;
 }
 
+export interface StationAvailabilityProbeRun {
+  stop: () => void;
+  /** Pause catalog probes and drop in-flight checks so user playback can start immediately. */
+  suspendForUserPlayback: () => void;
+  resumeAfterUserPlayback: () => void;
+  /** Stop a queued or in-flight probe for this station (UI may stay pending until proved). */
+  withdrawQueuedStationProbe: (stationName: string) => void;
+  affirmStationAvailable: (stationName: string, url: string) => void;
+}
+
 /** Map a server or browser probe result into availability rows for one catalog slice. */
 export function mapRadioStationProbeResultToAvailability(
   catalog: RadioStationCatalog,
@@ -125,6 +135,10 @@ export function mergeStationAvailabilityUpdate(
       ...current,
       [update.name]: { name: update.name, url: update.url, status: 'available' },
     };
+  }
+
+  if (update.status === 'unreachable' && current[update.name]?.status === 'available') {
+    return current;
   }
 
   return {
@@ -200,6 +214,20 @@ async function probeSingleStationWithRetry(
   return { ok: false, reason: lastReason };
 }
 
+function linkProbeAbortSignal(parent: AbortSignal | undefined, child: AbortController): AbortSignal {
+  if (!parent) {
+    return child.signal;
+  }
+
+  if (parent.aborted) {
+    child.abort();
+  } else {
+    parent.addEventListener('abort', () => child.abort(), { once: true });
+  }
+
+  return child.signal;
+}
+
 async function probeStationCatalogEntries(
   entries: [string, string][],
   options: {
@@ -210,6 +238,9 @@ async function probeStationCatalogEntries(
     cancelled: () => boolean;
     skipStationName?: () => string | null;
     signal?: AbortSignal;
+    withdrawnStationNames: Set<string>;
+    stationAbortControllers: Map<string, AbortController>;
+    isUserPlaybackSuspended: () => boolean;
     onUpdate: (update: RadioStationAvailabilityState) => void;
     markPending?: boolean;
   }
@@ -218,14 +249,18 @@ async function probeStationCatalogEntries(
 
   if (options.markPending) {
     entries.forEach(([name, url]) => {
-      if (!options.cancelled()) {
+      if (!options.cancelled() && !options.withdrawnStationNames.has(name)) {
         options.onUpdate({ name, url, status: 'pending' });
       }
     });
   }
 
   await mapWithConcurrency(entries, options.concurrency, async ([name, url]) => {
-    if (options.cancelled()) {
+    while (options.isUserPlaybackSuspended() && !options.cancelled()) {
+      await delay(32);
+    }
+
+    if (options.cancelled() || options.withdrawnStationNames.has(name)) {
       return;
     }
 
@@ -238,15 +273,21 @@ async function probeStationCatalogEntries(
       return;
     }
 
+    const stationAbort = new AbortController();
+    options.stationAbortControllers.set(name, stationAbort);
+    const stationSignal = linkProbeAbortSignal(options.signal, stationAbort);
+
     const result = await probeSingleStationWithRetry(
       url,
       options.timeoutMs,
       options.maxRetries,
       options.probeStream,
-      options.signal
+      stationSignal
     );
 
-    if (options.cancelled()) {
+    options.stationAbortControllers.delete(name);
+
+    if (options.cancelled() || options.withdrawnStationNames.has(name)) {
       return;
     }
 
@@ -337,13 +378,17 @@ export async function probeRadioCatalogInBrowser(
  * Probe stations in the background with a concurrency cap.
  * Publishes `pending` immediately, then per-station `available` / `unreachable` updates.
  */
-export function runStationAvailabilityChecks(
+function createStationAvailabilityProbeRun(
   catalog: RadioStationCatalog,
-  options: RunStationAvailabilityChecksOptions
-): () => void {
+  options: RunStationAvailabilityChecksOptions,
+  markPending: boolean
+): StationAvailabilityProbeRun {
   let cancelled = false;
   const controller = new AbortController();
   const entries = Object.entries(catalog);
+  const withdrawnStationNames = new Set<string>();
+  const stationAbortControllers = new Map<string, AbortController>();
+  let userPlaybackSuspended = false;
   const isCancelled = () => cancelled || controller.signal.aborted;
 
   const timeoutMs = options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
@@ -359,47 +404,66 @@ export function runStationAvailabilityChecks(
     cancelled: isCancelled,
     skipStationName: options.skipStationName,
     signal: controller.signal,
+    withdrawnStationNames,
+    stationAbortControllers,
+    isUserPlaybackSuspended: () => userPlaybackSuspended,
     onUpdate: options.onUpdate,
-    markPending: true,
+    markPending,
   });
 
-  return () => {
-    cancelled = true;
-    controller.abort();
+  const abortAllInFlightProbes = (): void => {
+    stationAbortControllers.forEach((stationController) => {
+      stationController.abort();
+    });
+    stationAbortControllers.clear();
   };
+
+  const suspendForUserPlayback = (): void => {
+    userPlaybackSuspended = true;
+    abortAllInFlightProbes();
+  };
+
+  const resumeAfterUserPlayback = (): void => {
+    userPlaybackSuspended = false;
+  };
+
+  const withdrawQueuedStationProbe = (stationName: string): void => {
+    withdrawnStationNames.add(stationName);
+    stationAbortControllers.get(stationName)?.abort();
+  };
+
+  const affirmStationAvailable = (stationName: string, url: string): void => {
+    withdrawQueuedStationProbe(stationName);
+    if (!isCancelled()) {
+      options.onUpdate({ name: stationName, url, status: 'available' });
+    }
+  };
+
+  return {
+    stop: () => {
+      cancelled = true;
+      controller.abort();
+    },
+    suspendForUserPlayback,
+    resumeAfterUserPlayback,
+    withdrawQueuedStationProbe,
+    affirmStationAvailable,
+  };
+}
+
+export function runStationAvailabilityChecks(
+  catalog: RadioStationCatalog,
+  options: RunStationAvailabilityChecksOptions
+): StationAvailabilityProbeRun {
+  return createStationAvailabilityProbeRun(catalog, options, true);
 }
 
 /** Re-probe a subset of stations (e.g. unreachable rows from the picker). */
 export function rerunStationAvailabilityChecks(
   catalog: RadioStationCatalog,
   options: RunStationAvailabilityChecksOptions
-): () => void {
-  let cancelled = false;
-  const controller = new AbortController();
-  const entries = Object.entries(catalog);
-  const isCancelled = () => cancelled || controller.signal.aborted;
-
-  const timeoutMs = options.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
-  const concurrency = options.concurrency ?? RADIO_PROBE_CONCURRENCY;
-  const maxRetries = options.maxRetries ?? RADIO_PROBE_MAX_RETRIES;
-  const probeStream = options.probeStream ?? probeRadioStreamInBrowser;
-
-  void probeStationCatalogEntries(entries, {
-    timeoutMs,
-    concurrency,
-    maxRetries,
-    probeStream,
-    cancelled: isCancelled,
-    skipStationName: options.skipStationName,
-    signal: controller.signal,
-    onUpdate: options.onUpdate,
-    markPending: true,
-  });
-
-  return () => {
-    cancelled = true;
-    controller.abort();
-  };
+): StationAvailabilityProbeRun {
+  return createStationAvailabilityProbeRun(catalog, options, true);
 }
 
 /** Probe stations in the browser (availability checks are not run on the app server). */

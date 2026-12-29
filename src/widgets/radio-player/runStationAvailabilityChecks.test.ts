@@ -13,7 +13,7 @@ describe('runStationAvailabilityChecks', () => {
       reason: 'Timed out waiting for stream',
     }));
 
-    const cancel = runStationAvailabilityChecks(
+    const probeRun = runStationAvailabilityChecks(
       {
         'Good Station': 'https://example.com/good.mp3',
         'Bad Station': 'https://example.com/bad.mp3',
@@ -33,7 +33,7 @@ describe('runStationAvailabilityChecks', () => {
       expect(updates).toContain('Bad Station:unreachable');
     });
 
-    cancel();
+    probeRun.stop();
   });
 
   test('when only one pass runs, unreachable stations are not automatically re-checked', async () => {
@@ -49,7 +49,7 @@ describe('runStationAvailabilityChecks', () => {
       };
     });
 
-    const cancel = runStationAvailabilityChecks(
+    const probeRun = runStationAvailabilityChecks(
       {
         'Flaky Station': 'https://example.com/flaky.mp3',
       },
@@ -74,7 +74,7 @@ describe('runStationAvailabilityChecks', () => {
     expect(probeAttempts.get('https://example.com/flaky.mp3')).toBe(1);
     expect(updates.filter((entry) => entry === 'Flaky Station:pending')).toHaveLength(1);
 
-    cancel();
+    probeRun.stop();
   });
 
   test('when a station is already playing, that row is not probed', async () => {
@@ -85,7 +85,7 @@ describe('runStationAvailabilityChecks', () => {
       return { ok: true };
     });
 
-    const cancel = runStationAvailabilityChecks(
+    const probeRun = runStationAvailabilityChecks(
       {
         'Nightride FM': 'https://example.com/nightride.mp3',
         KEXP: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
@@ -108,7 +108,108 @@ describe('runStationAvailabilityChecks', () => {
 
     expect(probed).toEqual(['https://kexp-mp3-128.streamguys1.com/kexp128.mp3']);
 
-    cancel();
+    probeRun.stop();
+  });
+});
+
+describe('StationAvailabilityProbeRun user playback', () => {
+  test('when the listener picks a station, catalog probes pause until playback is proved', async () => {
+    const updates: string[] = [];
+    let releaseFirstProbe: (() => void) | undefined;
+    const probeStream = vi.fn(
+      (url: string) =>
+        new Promise<{ ok: boolean }>((resolve) => {
+          if (url.includes('first')) {
+            releaseFirstProbe = () => resolve({ ok: true });
+            return;
+          }
+          resolve({ ok: true });
+        })
+    );
+
+    const run = runStationAvailabilityChecks(
+      {
+        'First Station': 'https://example.com/first.mp3',
+        'Queued Station': 'https://example.com/queued.mp3',
+      },
+      {
+        concurrency: 1,
+        maxRetries: 0,
+        probeStream,
+        onUpdate: (update) => {
+          updates.push(`${update.name}:${update.status}`);
+        },
+      }
+    );
+
+    await vi.waitFor(() => {
+      expect(probeStream).toHaveBeenCalledWith('https://example.com/first.mp3', expect.anything());
+    });
+
+    run.suspendForUserPlayback();
+    run.withdrawQueuedStationProbe('Queued Station');
+    run.affirmStationAvailable('Queued Station', 'https://example.com/queued.mp3');
+
+    releaseFirstProbe?.();
+
+    await vi.waitFor(() => {
+      expect(updates).toContain('Queued Station:available');
+    });
+
+    expect(probeStream).not.toHaveBeenCalledWith(
+      'https://example.com/queued.mp3',
+      expect.anything()
+    );
+
+    run.resumeAfterUserPlayback();
+    run.stop();
+  });
+  test('when the listener selects a queued station, that probe is withdrawn and marked available after playback proves', async () => {
+    const updates: string[] = [];
+    let resolveSlowProbe: (() => void) | undefined;
+    const probeStream = vi.fn(
+      () =>
+        new Promise<{ ok: boolean; reason?: string }>((resolve) => {
+          resolveSlowProbe = () => resolve({ ok: true });
+        })
+    );
+
+    const run = runStationAvailabilityChecks(
+      {
+        'Queued Station': 'https://example.com/queued.mp3',
+        'Other Station': 'https://example.com/other.mp3',
+      },
+      {
+        concurrency: 1,
+        maxRetries: 0,
+        probeStream,
+        onUpdate: (update) => {
+          updates.push(`${update.name}:${update.status}`);
+        },
+      }
+    );
+
+    run.withdrawQueuedStationProbe('Other Station');
+    run.affirmStationAvailable('Other Station', 'https://example.com/other.mp3');
+
+  await vi.waitFor(() => {
+      expect(updates).toContain('Other Station:available');
+    });
+
+    expect(probeStream).not.toHaveBeenCalledWith(
+      'https://example.com/other.mp3',
+      expect.anything()
+    );
+
+    resolveSlowProbe?.();
+
+    await vi.waitFor(() => {
+      expect(updates).toContain('Queued Station:available');
+    });
+
+    expect(probeStream).toHaveBeenCalledTimes(1);
+
+    run.stop();
   });
 });
 
@@ -149,6 +250,27 @@ describe('mergeStationAvailabilityUpdate', () => {
     );
 
     expect(next.KEXP?.status).toBe('unreachable');
+  });
+
+  test('when playback already proved a station available, a late probe failure does not downgrade it', () => {
+    const next = mergeStationAvailabilityUpdate(
+      {
+        KEXP: {
+          name: 'KEXP',
+          url: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+          status: 'available',
+        },
+      },
+      {
+        name: 'KEXP',
+        url: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+        status: 'unreachable',
+        reason: 'Timed out waiting for stream',
+      },
+      null
+    );
+
+    expect(next.KEXP?.status).toBe('available');
   });
 });
 

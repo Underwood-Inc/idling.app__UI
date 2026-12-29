@@ -17,8 +17,10 @@ import {
   rerunStationAvailabilityChecks,
   runStationAvailabilityChecks,
   syncStationAvailabilityWithCatalog,
+  type StationAvailabilityProbeRun,
 } from '@widgets/radio-player/probeRadioStations';
 import { readPersistedRadioStationName } from '@widgets/radio-player/radioPlayerPersistence';
+import { setRadioPlaybackIntentListener } from '@widgets/radio-player/radioPlaybackIntent';
 import {
   createContext,
   ReactNode,
@@ -76,7 +78,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     useState<RadioStationAvailabilityMap>({});
   const availabilityByNameRef = useRef(stationAvailabilityByName);
   const handleRef = useRef(handle);
-  const stopProbeRef = useRef<() => void>(() => {});
+  const probeRunRef = useRef<StationAvailabilityProbeRun | null>(null);
   const pendingUpdatesRef = useRef<RadioStationAvailabilityState[]>([]);
   const flushRafRef = useRef<RadioAvailabilityFlushHandle>(0);
 
@@ -128,19 +130,63 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       return undefined;
     }
 
-    stopProbeRef.current = runStationAvailabilityChecks(catalogToProbe, {
+    const probeRun = runStationAvailabilityChecks(catalogToProbe, {
       onUpdate: applyStationAvailabilityUpdate,
       skipStationName: () =>
         handleRef.current?.getStation() ?? readPersistedRadioStationName(),
     });
+    probeRunRef.current = probeRun;
 
     return () => {
       if (flushRafRef.current) {
         window.clearTimeout(flushRafRef.current);
       }
-      stopProbeRef.current();
+      probeRun.stop();
+      if (probeRunRef.current === probeRun) {
+        probeRunRef.current = null;
+      }
     };
   }, [applyStationAvailabilityUpdate]);
+
+  const resolveStationProbeUrl = useCallback((stationName: string): string | null => {
+    const fromAvailability = availabilityByNameRef.current[stationName]?.url;
+    if (fromAvailability) {
+      return fromAvailability;
+    }
+
+    return RADIO_STATIONS[stationName] ?? null;
+  }, []);
+
+  useEffect(() => {
+    setRadioPlaybackIntentListener((signal) => {
+      const probeRun = probeRunRef.current;
+      const stationName = signal.stationName;
+
+      if (signal.kind === 'intent') {
+        probeRun?.suspendForUserPlayback();
+        probeRun?.withdrawQueuedStationProbe(stationName);
+        return;
+      }
+
+      if (signal.kind === 'released') {
+        probeRun?.resumeAfterUserPlayback();
+        return;
+      }
+
+      const url = resolveStationProbeUrl(stationName);
+      if (!url) {
+        probeRun?.resumeAfterUserPlayback();
+        return;
+      }
+
+      probeRun?.affirmStationAvailable(stationName, url);
+      probeRun?.resumeAfterUserPlayback();
+    });
+
+    return () => {
+      setRadioPlaybackIntentListener(null);
+    };
+  }, [applyStationAvailabilityUpdate, resolveStationProbeUrl]);
 
   const retryStationAvailability = useCallback((stationNames: string[]) => {
     const catalog: RadioStationCatalog = {};
@@ -156,7 +202,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       return;
     }
 
-    rerunStationAvailabilityChecks(catalog, {
+    probeRunRef.current = rerunStationAvailabilityChecks(catalog, {
       onUpdate: applyStationAvailabilityUpdate,
       skipStationName: () =>
         handleRef.current?.getStation() ?? readPersistedRadioStationName(),
@@ -170,7 +216,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       return;
     }
 
-    rerunStationAvailabilityChecks(catalog, {
+    probeRunRef.current = rerunStationAvailabilityChecks(catalog, {
       onUpdate: applyStationAvailabilityUpdate,
       skipStationName: () =>
         handleRef.current?.getStation() ?? readPersistedRadioStationName(),

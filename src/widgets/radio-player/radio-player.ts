@@ -90,6 +90,11 @@ import {
 } from './radioStationMetadata';
 import type { RadioHlsPlaybackHandle } from './radioStreamProbe.types';
 import { fetchRadioBackgroundSameOrigin } from './radioSameOriginFetchGate';
+import {
+  signalRadioPlaybackIntent,
+  signalRadioPlaybackStationProved,
+  signalRadioPlaybackStationReleased,
+} from './radioPlaybackIntent';
 import { resolveRadioStreamUrl } from './resolveRadioStreamUrl';
 import { createSpectrumNormalizer } from './spectrumNormalization';
 
@@ -372,6 +377,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   audio.preload = 'none';
 
   let stationLoadToken = 0;
+  let pendingPlaybackProofStation: string | null = null;
   let suppressStreamReconnect = false;
   audio.crossOrigin = 'anonymous';
 
@@ -1199,8 +1205,77 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     notifyTransport();
   };
 
+  const waitForBoundStreamReady = (generation: number): Promise<void> => {
+    if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+      return Promise.resolve();
+    }
+
+    return new Promise<void>((resolve, reject) => {
+      const cleanup = (): void => {
+        audio.removeEventListener('canplay', onReady);
+        audio.removeEventListener('loadeddata', onReady);
+        audio.removeEventListener('error', onError);
+      };
+
+      const onReady = (): void => {
+        cleanup();
+        if (generation !== playGeneration) {
+          reject(new Error('Playback aborted'));
+          return;
+        }
+        resolve();
+      };
+
+      const onError = (): void => {
+        cleanup();
+        reject(new Error('Stream failed to load'));
+      };
+
+      audio.addEventListener('canplay', onReady);
+      audio.addEventListener('loadeddata', onReady);
+      audio.addEventListener('error', onError, { once: true });
+    });
+  };
+
+  const startBoundStreamPlayback = async (generation: number): Promise<void> => {
+    try {
+      await audio.play();
+      return;
+    } catch {
+      if (generation !== playGeneration || !activeStationStreamIsBound()) {
+        throw new Error('Playback aborted');
+      }
+    }
+
+    await waitForBoundStreamReady(generation);
+    if (generation !== playGeneration) {
+      throw new Error('Playback aborted');
+    }
+
+    await audio.play();
+  };
+
+  const releasePlaybackProofForActiveStation = (): void => {
+    if (!pendingPlaybackProofStation || pendingPlaybackProofStation !== activeName) {
+      return;
+    }
+
+    signalRadioPlaybackStationReleased(activeName);
+    pendingPlaybackProofStation = null;
+  };
+
+  const affirmPlaybackProofForActiveStation = (): void => {
+    if (!pendingPlaybackProofStation || pendingPlaybackProofStation !== activeName) {
+      return;
+    }
+
+    signalRadioPlaybackStationProved(activeName);
+    pendingPlaybackProofStation = null;
+  };
+
   const play = async () => {
     const generation = ++playGeneration;
+    signalRadioPlaybackIntent(activeName);
     await ensureAudioGraph();
     if (generation !== playGeneration) {
       return;
@@ -1213,7 +1288,14 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
         return;
       }
 
-      await audio.play();
+      if (!activeStationStreamIsBound()) {
+        setStreamLoadPhase('error');
+        setPlayingState(false);
+        releasePlaybackProofForActiveStation();
+        return;
+      }
+
+      await startBoundStreamPlayback(generation);
       if (generation !== playGeneration) {
         audio.pause();
         return;
@@ -1223,6 +1305,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
       tap.hidden = true;
       needsTap = false;
       setStreamLoadPhase('ready');
+      affirmPlaybackProofForActiveStation();
       syncNowPlayingUi();
       startNowPlayingPoll();
       startVisualizerLoop();
@@ -1232,9 +1315,13 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
         return;
       }
 
-      setStreamLoadPhase(activeStationStreamIsBound() ? 'ready' : 'error');
-      tap.hidden = false;
-      needsTap = true;
+      if (!activeStationStreamIsBound()) {
+        setStreamLoadPhase('error');
+      } else {
+        setStreamLoadPhase('ready');
+      }
+      setPlayingState(false);
+      releasePlaybackProofForActiveStation();
     }
   };
 
@@ -1253,18 +1340,6 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
 
     needsTap = false;
     void play();
-
-    const onReady = () => {
-      audio.removeEventListener('canplay', onReady);
-      audio.removeEventListener('loadeddata', onReady);
-      if (loadToken !== stationLoadToken) {
-        return;
-      }
-      void play();
-    };
-
-    audio.addEventListener('canplay', onReady);
-    audio.addEventListener('loadeddata', onReady);
   };
 
   const reconnectActiveStationStream = (): void => {
@@ -1307,11 +1382,19 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     }, 1200);
   });
 
-  const bindResolvedStream = async (sourceUrl: string): Promise<void> => {
+  interface BindResolvedStreamOptions {
+    deferReadyUntilPlayback?: boolean;
+  }
+
+  const bindResolvedStream = async (
+    sourceUrl: string,
+    options?: BindResolvedStreamOptions
+  ): Promise<void> => {
     setStreamLoadPhase('loading');
     streamBindController?.abort();
     const controller = new AbortController();
     streamBindController = controller;
+    const deferReadyUntilPlayback = options?.deferReadyUntilPlayback === true;
 
     try {
       const resolved = await resolveRadioStreamUrl({ url: sourceUrl, signal: controller.signal });
@@ -1321,13 +1404,17 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
 
       if (resolved.playbackKind === 'hls') {
         streamPlaybackHandle = await attachRadioHlsPlayback(audio, resolved.sourceUrl);
-        setStreamLoadPhase('ready');
+        if (!deferReadyUntilPlayback) {
+          setStreamLoadPhase('ready');
+        }
         return;
       }
 
       audio.src = resolved.sourceUrl;
       audio.load();
-      setStreamLoadPhase('ready');
+      if (!deferReadyUntilPlayback) {
+        setStreamLoadPhase('ready');
+      }
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) {
         setStreamLoadPhase('error');
@@ -1337,6 +1424,8 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
   };
 
   const loadStation = (name: string, shouldResume: boolean): void => {
+    signalRadioPlaybackIntent(name);
+    pendingPlaybackProofStation = name;
     const loadToken = ++stationLoadToken;
     const resumeAfterLoad = shouldResume;
 
@@ -1352,7 +1441,9 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     resetNowPlaying();
     stopNowPlayingPoll();
 
-    streamBindPromise = bindResolvedStream(stations[name]).finally(() => {
+    streamBindPromise = bindResolvedStream(stations[name], {
+      deferReadyUntilPlayback: resumeAfterLoad,
+    }).finally(() => {
       streamBindPromise = null;
     });
 
@@ -1361,6 +1452,9 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
         await streamBindPromise;
       } catch (error) {
         console.warn('[Idling Radio] Failed to load station stream.', error);
+        if (loadToken === stationLoadToken && pendingPlaybackProofStation === name) {
+          releasePlaybackProofForActiveStation();
+        }
         syncStationName();
         suppressStreamReconnect = false;
         return;
@@ -1373,6 +1467,9 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
       syncStationName();
 
       if (!resumeAfterLoad) {
+        setStreamLoadPhase('ready');
+        signalRadioPlaybackStationProved(name);
+        pendingPlaybackProofStation = null;
         suppressStreamReconnect = false;
         return;
       }
@@ -1488,7 +1585,8 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
         transportListeners.delete(listener);
       };
     },
-    notifyUserPlaybackIntent: () => {
+    notifyUserPlaybackIntent: (stationName?: string) => {
+      signalRadioPlaybackIntent(stationName ?? activeName);
       needsTap = false;
       void ensureAudioGraph();
     },

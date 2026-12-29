@@ -85,6 +85,7 @@ export function GlobalLoadingProvider({
           url.includes('/api/test/health') || // Skip health checks
           url.includes('/api/notifications/poll') || // Skip notification polling
           url.includes('/api/radio/now-playing') || // Skip radio metadata polling
+          url.includes('/api/radio/playlist') || // Skip radio stream resolve
           url.includes('api.modrinth.com') || // Skip Modrinth stats on showcase cards
           url.includes('/api/profile/') || // Skip profile data requests (per-post author data)
           url.includes('/api/decoration') // Skip decoration/flair requests
