@@ -53,6 +53,7 @@ async function fetchPlaylistTextForProbe(
       credentials: 'same-origin',
       headers: {
         Accept: 'application/vnd.apple.mpegurl, audio/x-mpegurl, audio/mpegurl, */*',
+        'X-Background-Request': 'true',
       },
     };
     const response = radioSameOriginPlaylistProxyPath(requestUrl)

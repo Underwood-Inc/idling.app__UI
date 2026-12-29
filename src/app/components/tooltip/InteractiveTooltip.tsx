@@ -1,9 +1,13 @@
 'use client';
 
 import { resolveFloatingViewportBottomInsetPx } from '@molecules/layout/resolveFloatingViewportInsets';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './InteractiveTooltip.css';
+import {
+  resolveCursorTooltipPosition,
+  type CursorTooltipAnchor
+} from './resolveCursorTooltipPosition';
 
 interface InteractiveTooltipProps {
   content: React.ReactNode;
@@ -42,12 +46,15 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
 }) => {
   const [showTooltip, setShowTooltip] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
-  const [anchorPosition, setAnchorPosition] = useState({ x: 0, y: 0 }); // Fixed anchor point
+  const [positioned, setPositioned] = useState(false);
   const [mounted, setMounted] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const tooltipContentRef = useRef<HTMLDivElement>(null);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isHoveringRef = useRef(false);
+  const liveCursorRef = useRef<CursorTooltipAnchor>({ x: 0, y: 0 });
+  const hasLiveCursorRef = useRef(false);
+  const showAnchorRef = useRef<CursorTooltipAnchor | null>(null);
 
   // Store latest callbacks in refs to avoid dependency issues
   const onShowRef = useRef(onShow);
@@ -56,11 +63,28 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
   useEffect(() => {
     onShowRef.current = onShow;
     onCloseRef.current = onClose;
-  }, []);
+  }, [onShow, onClose]);
+
+  const rememberCursor = (event: { clientX: number; clientY: number }) => {
+    liveCursorRef.current = { x: event.clientX, y: event.clientY };
+    hasLiveCursorRef.current = true;
+  };
+
+  const freezeShowAnchor = () => {
+    showAnchorRef.current = hasLiveCursorRef.current
+      ? { ...liveCursorRef.current }
+      : null;
+  };
 
   // Sync external show prop with internal state
   useEffect(() => {
     if (show !== undefined) {
+      if (show) {
+        freezeShowAnchor();
+      } else {
+        showAnchorRef.current = null;
+        setPositioned(false);
+      }
       setShowTooltip(show);
       if (show && onShowRef.current) {
         onShowRef.current();
@@ -72,6 +96,8 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
 
   // Function to close tooltip programmatically
   const closeTooltip = () => {
+    showAnchorRef.current = null;
+    setPositioned(false);
     if (show === undefined) {
       // Only control internal state if not controlled by show prop
       setShowTooltip(false);
@@ -86,189 +112,101 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
     setMounted(true);
   }, []);
 
-  const updatePosition = () => {
-    if (!tooltipContentRef.current || !tooltipRef.current) return;
+  const updatePosition = useCallback((): boolean => {
+    const tooltipEl = tooltipContentRef.current;
+    const triggerEl = tooltipRef.current;
+    if (!tooltipEl || !triggerEl) return false;
 
     // Special positioning for search overlay tooltips
     if (className.includes('search-overlay-tooltip')) {
-      const triggerRect = tooltipRef.current.getBoundingClientRect();
-
-      // Position below the search input
+      const triggerRect = triggerEl.getBoundingClientRect();
       const top = triggerRect.bottom + 4;
       const left = triggerRect.left;
 
-      // Apply position
-      tooltipContentRef.current.style.visibility = 'visible';
-      tooltipContentRef.current.style.width = `${triggerRect.width}px`;
+      tooltipEl.style.visibility = 'visible';
+      tooltipEl.style.width = `${triggerRect.width}px`;
       setPosition({ top, left });
-      return;
+      setPositioned(true);
+      return true;
     }
 
-    // Reset positioning to get accurate measurements
-    tooltipContentRef.current.style.visibility = 'hidden';
-    tooltipContentRef.current.style.position = 'fixed';
-    tooltipContentRef.current.style.top = '0px';
-    tooltipContentRef.current.style.left = '0px';
-    tooltipContentRef.current.style.transform = 'none';
-    tooltipContentRef.current.style.maxHeight = 'none';
-    tooltipContentRef.current.style.maxWidth = 'none';
+    tooltipEl.style.position = 'fixed';
+    tooltipEl.style.transform = 'none';
+    tooltipEl.style.maxHeight = 'none';
+    tooltipEl.style.maxWidth = 'none';
+    tooltipEl.offsetHeight;
+    const tooltipRect = tooltipEl.getBoundingClientRect();
+    if (tooltipRect.width < 1 || tooltipRect.height < 1) {
+      return false;
+    }
 
-    // Force reflow and get dimensions
-    tooltipContentRef.current.offsetHeight;
-    const tooltipRect = tooltipContentRef.current.getBoundingClientRect();
+    const triggerRect = triggerEl.getBoundingClientRect();
+    const anchor =
+      showAnchorRef.current ??
+      (hasLiveCursorRef.current
+        ? liveCursorRef.current
+        : {
+            x: triggerRect.left + triggerRect.width / 2,
+            y: triggerRect.top + triggerRect.height / 2
+          });
 
     const dockInset = resolveFloatingViewportBottomInsetPx();
-    const viewportHeight = window.innerHeight - dockInset;
-    const viewportWidth = window.innerWidth;
-
-    // Enhanced padding calculations
-    const basePadding = 12;
-    const minPadding = 8;
-    const cursorOffset = 10; // Offset from cursor to avoid blocking
-
-    // Use fixed anchor position (set when tooltip is first shown)
-    const anchorX = anchorPosition.x;
-    const anchorY = anchorPosition.y;
-
-    // Calculate available space from anchor position
-    const spaceAbove = anchorY;
-    const spaceBelow = viewportHeight - anchorY;
-    const spaceLeft = anchorX;
-    const spaceRight = viewportWidth - anchorX;
-
-    // Determine vertical position with viewport boundary checking
-    let top: number;
-    let maxHeight: number | undefined;
-
-    // Calculate ideal positions
-    const belowPosition = anchorY + cursorOffset;
-    const abovePosition = anchorY - tooltipRect.height - cursorOffset;
-
-    // Check if tooltip fits below anchor without being cut off
-    if (belowPosition + tooltipRect.height <= viewportHeight - minPadding) {
-      top = belowPosition;
-    }
-    // Check if tooltip fits above anchor without being cut off
-    else if (abovePosition >= minPadding) {
-      top = abovePosition;
-    }
-    // Position in larger space with scrolling if needed, ensuring viewport visibility
-    else if (spaceBelow > spaceAbove) {
-      top = Math.max(minPadding, belowPosition);
-      const availableHeight = viewportHeight - top - minPadding;
-      if (tooltipRect.height > availableHeight) {
-        maxHeight = availableHeight;
+    const resolved = resolveCursorTooltipPosition({
+      anchor,
+      tooltip: { width: tooltipRect.width, height: tooltipRect.height },
+      viewport: {
+        width: window.innerWidth,
+        height: window.innerHeight - dockInset
       }
+    });
+
+    if (resolved.maxHeight) {
+      tooltipEl.style.maxHeight = `${resolved.maxHeight}px`;
+      tooltipEl.style.overflowY = 'auto';
     } else {
-      const availableHeight = anchorY - cursorOffset - minPadding;
-      if (tooltipRect.height > availableHeight) {
-        maxHeight = availableHeight;
-        top = minPadding;
-      } else {
-        top = Math.max(minPadding, abovePosition);
-      }
+      tooltipEl.style.maxHeight = '';
+      tooltipEl.style.overflowY = '';
     }
-
-    // Final viewport boundary check for vertical position
-    if (top + (maxHeight || tooltipRect.height) > viewportHeight - minPadding) {
-      top = viewportHeight - (maxHeight || tooltipRect.height) - minPadding;
-      top = Math.max(minPadding, top);
-    }
-
-    // Determine horizontal position with viewport boundary checking
-    let left: number;
-    let maxWidth: number | undefined;
-
-    // Calculate ideal positions
-    const rightPosition = anchorX + cursorOffset;
-    const leftPosition = anchorX - tooltipRect.width - cursorOffset;
-    const centerPosition = anchorX - tooltipRect.width / 2;
-
-    // Check if tooltip fits to the right without being cut off
-    if (rightPosition + tooltipRect.width <= viewportWidth - minPadding) {
-      left = rightPosition;
-    }
-    // Check if tooltip fits to the left without being cut off
-    else if (leftPosition >= minPadding) {
-      left = leftPosition;
-    }
-    // Check if centered position fits without being cut off
-    else if (
-      centerPosition >= minPadding &&
-      centerPosition + tooltipRect.width <= viewportWidth - minPadding
-    ) {
-      left = centerPosition;
-    }
-    // Force fit within viewport with width constraints if necessary
-    else {
-      // Try to center as much as possible while staying in viewport
-      left = Math.max(
-        minPadding,
-        Math.min(centerPosition, viewportWidth - tooltipRect.width - minPadding)
-      );
-
-      // If tooltip is still too wide, constrain width and position at edge
-      if (
-        left < minPadding ||
-        left + tooltipRect.width > viewportWidth - minPadding
-      ) {
-        const availableWidth = viewportWidth - minPadding * 2;
-        if (tooltipRect.width > availableWidth) {
-          maxWidth = availableWidth;
-        }
-        left = minPadding;
-      }
-    }
-
-    // Final viewport boundary check for horizontal position
-    if (left + (maxWidth || tooltipRect.width) > viewportWidth - minPadding) {
-      left = viewportWidth - (maxWidth || tooltipRect.width) - minPadding;
-      left = Math.max(minPadding, left);
-    }
-
-    // Apply constraints if needed
-    if (maxHeight) {
-      tooltipContentRef.current.style.maxHeight = `${maxHeight}px`;
-      tooltipContentRef.current.style.overflowY = 'auto';
+    if (resolved.maxWidth) {
+      tooltipEl.style.maxWidth = `${resolved.maxWidth}px`;
+      tooltipEl.style.overflowX = 'hidden';
     } else {
-      tooltipContentRef.current.style.maxHeight = '';
-      tooltipContentRef.current.style.overflowY = '';
-    }
-    if (maxWidth) {
-      tooltipContentRef.current.style.maxWidth = `${maxWidth}px`;
-      tooltipContentRef.current.style.overflowX = 'hidden';
-    } else {
-      tooltipContentRef.current.style.maxWidth = '';
-      tooltipContentRef.current.style.overflowX = '';
+      tooltipEl.style.maxWidth = '';
+      tooltipEl.style.overflowX = '';
     }
 
-    // Restore visibility and set final position
-    tooltipContentRef.current.style.visibility = 'visible';
-    setPosition({ top, left });
-  };
+    setPosition({ top: resolved.top, left: resolved.left });
+    setPositioned(true);
+    return true;
+  }, [className]);
 
-  // Update position only when tooltip is first shown
   useEffect(() => {
-    if (showTooltip) {
+    if (!showTooltip) {
+      setPositioned(false);
+      return undefined;
+    }
+
+    let frames = 0;
+    let rafId = 0;
+    const measure = () => {
+      frames += 1;
+      if (updatePosition() || frames >= 8) {
+        return;
+      }
+      rafId = window.requestAnimationFrame(measure);
+    };
+    rafId = window.requestAnimationFrame(measure);
+
+    const handleResize = () => {
       updatePosition();
-    }
-  }, [showTooltip, anchorPosition]); // Only depend on showTooltip and anchorPosition, not cursor movement
+    };
+    window.addEventListener('resize', handleResize);
 
-  // Handle scroll to keep tooltip in sync with page
-  useEffect(() => {
-    if (showTooltip) {
-      // Only handle resize, not scroll - let tooltip scroll naturally with page
-      const handleResize = () => {
-        updatePosition();
-      };
-
-      window.addEventListener('resize', handleResize);
-
-      return () => {
-        window.removeEventListener('resize', handleResize);
-      };
-    }
-  }, [showTooltip]);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [showTooltip, updatePosition]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -290,11 +228,10 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
   }, [showTooltip]);
 
   const handleMouseEnter = (event: React.MouseEvent) => {
+    rememberCursor(event);
+
     // Don't handle mouse events if controlled by show prop
     if (show !== undefined) return;
-
-    // Update cursor position from the trigger event
-    setAnchorPosition({ x: event.clientX, y: event.clientY });
 
     // On mobile, don't trigger hover events
     const isMobile = isMobileDevice();
@@ -305,12 +242,17 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
       clearTimeout(hideTimeoutRef.current);
     }
     const timeout = setTimeout(() => {
+      freezeShowAnchor();
       if (onShowRef.current) {
         onShowRef.current(); // Call onShow callback before showing tooltip
       }
       setShowTooltip(true);
     }, delay);
     hideTimeoutRef.current = timeout;
+  };
+
+  const handleMouseMove = (event: React.MouseEvent) => {
+    rememberCursor(event);
   };
 
   const handleMouseLeave = () => {
@@ -327,6 +269,8 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
     }
     const timeout = setTimeout(() => {
       if (!isHoveringRef.current) {
+        showAnchorRef.current = null;
+        setPositioned(false);
         setShowTooltip(false);
       }
     }, 300); // Longer delay for interactive content
@@ -339,8 +283,8 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
 
     if (disabled) return;
 
-    // Update cursor position from the click event
-    setAnchorPosition({ x: event.clientX, y: event.clientY });
+    rememberCursor(event);
+    freezeShowAnchor();
 
     // On mobile, always use click mode regardless of triggerOnClick setting
     const isMobile = isMobileDevice();
@@ -351,6 +295,11 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
 
     if (newShowState && onShow) {
       onShow(); // Call onShow callback before showing tooltip
+    }
+
+    if (!newShowState) {
+      showAnchorRef.current = null;
+      setPositioned(false);
     }
 
     setShowTooltip(newShowState);
@@ -366,8 +315,8 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
 
     event.preventDefault();
 
-    // Update cursor position from the context menu event
-    setAnchorPosition({ x: event.clientX, y: event.clientY });
+    rememberCursor(event);
+    freezeShowAnchor();
 
     if (onShow) {
       onShow(); // Call onShow callback before showing tooltip
@@ -416,6 +365,7 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
       <Wrapper
         ref={tooltipRef}
         onMouseEnter={handleMouseEnter}
+        onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         onClick={handleClick}
         onContextMenu={handleContextMenu}
@@ -429,7 +379,8 @@ export const InteractiveTooltip: React.FC<InteractiveTooltipProps> = ({
         createPortal(
           <div
             ref={tooltipContentRef}
-            className={`link-tooltip interactive-tooltip glass-border-heavy${className ? ` ${className}` : ''} ${showTooltip ? 'visible' : ''}`}
+            className={`link-tooltip interactive-tooltip glass-border-heavy${className ? ` ${className}` : ''} ${(show !== undefined ? show : showTooltip) && positioned ? 'visible' : ''}`}
+            data-positioned={positioned ? 'true' : 'false'}
             onMouseEnter={handleTooltipMouseEnter}
             onMouseLeave={handleTooltipMouseLeave}
             style={{

@@ -1,60 +1,81 @@
 import { resolveFloatingViewportBottomInsetPx } from '@molecules/layout/resolveFloatingViewportInsets';
+import {
+  resolveCursorTooltipPosition,
+  type CursorTooltipAnchor
+} from '../components/tooltip/resolveCursorTooltipPosition';
 import { RefObject, useCallback, useState } from 'react';
+
+export interface TooltipPanelPosition {
+  top: number;
+  left: number;
+}
 
 export const useTooltipPosition = (
   tooltipRef: RefObject<HTMLElement | null>,
-  tooltipContentRef: RefObject<HTMLElement | null>
+  tooltipContentRef: RefObject<HTMLElement | null>,
+  cursorRef?: RefObject<CursorTooltipAnchor | null>
 ) => {
-  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [position, setPosition] = useState<TooltipPanelPosition>({
+    top: 0,
+    left: 0
+  });
 
-  const updatePosition = useCallback(() => {
-    if (!tooltipRef.current || !tooltipContentRef.current) return;
+  const updatePosition = useCallback((): boolean => {
+    if (!tooltipRef.current || !tooltipContentRef.current) return false;
 
-    const triggerRect = tooltipRef.current.getBoundingClientRect();
     const tooltipRect = tooltipContentRef.current.getBoundingClientRect();
+    if (tooltipRect.width <= 0 || tooltipRect.height <= 0) return false;
+
     const viewportWidth = window.innerWidth;
     const dockInset = resolveFloatingViewportBottomInsetPx();
     const viewportHeight = window.innerHeight - dockInset;
-
     const PADDING = 8;
-    
-    // Calculate preferred position (below the trigger)
-    let top = triggerRect.bottom + PADDING;
-    let left = triggerRect.left + triggerRect.width / 2 - tooltipRect.width / 2;
 
-    // Check if there's enough space below the trigger
+    const cursor = cursorRef?.current;
+    if (cursor) {
+      const placed = resolveCursorTooltipPosition({
+        anchor: cursor,
+        tooltip: { width: tooltipRect.width, height: tooltipRect.height },
+        viewport: { width: viewportWidth, height: viewportHeight },
+        padding: PADDING
+      });
+      setPosition({ top: placed.top, left: placed.left });
+      return true;
+    }
+
+    const triggerRect = tooltipRef.current.getBoundingClientRect();
+
+    let top = triggerRect.bottom + PADDING;
+    let left =
+      triggerRect.left + triggerRect.width / 2 - tooltipRect.width / 2;
+
     const spaceBelow = viewportHeight - triggerRect.bottom;
     const spaceAbove = triggerRect.top;
     const tooltipHeight = tooltipRect.height;
 
-    // If not enough space below, but more space above, position above
     if (spaceBelow < tooltipHeight + PADDING && spaceAbove > spaceBelow) {
       top = triggerRect.top - tooltipHeight - PADDING;
     }
 
-    // Adjust horizontal position if tooltip would go off-screen
     if (left < PADDING) {
       left = PADDING;
     } else if (left + tooltipRect.width > viewportWidth - PADDING) {
       left = viewportWidth - tooltipRect.width - PADDING;
     }
 
-    // Final check: if tooltip would still go off-screen vertically, 
-    // position it in the best available space
     if (top < PADDING) {
       top = PADDING;
     } else if (top + tooltipHeight > viewportHeight - PADDING) {
-      // If there's more space above than below, position above
       if (spaceAbove > spaceBelow) {
         top = Math.max(PADDING, triggerRect.top - tooltipHeight - PADDING);
       } else {
-        // Otherwise, position at the bottom of available space
         top = viewportHeight - tooltipHeight - PADDING;
       }
     }
 
     setPosition({ top, left });
-  }, [tooltipRef, tooltipContentRef]);
+    return true;
+  }, [tooltipRef, tooltipContentRef, cursorRef]);
 
   return { position, updatePosition };
 };

@@ -3,6 +3,7 @@
 import { OCE } from '@lib/oce';
 import React, { useEffect, useState } from 'react';
 import { useCommonCopy } from '../common/useCommonCopy';
+import { InteractiveTooltip } from '../tooltip/InteractiveTooltip';
 import { TimestampWithTooltip } from '../ui/TimestampWithTooltip';
 import './CacheStatus.css';
 
@@ -315,15 +316,24 @@ const CacheStatus: React.FC = () => {
       >
         {getCacheStatusText()}
       </span>
-      <button
-        className="cache-status__refresh"
-        onClick={refreshCache}
-        disabled={isRefreshing}
-        title={cacheStatus.refreshToLatest}
-        aria-label={cacheStatus.refreshCacheAria}
+      <InteractiveTooltip
+        content={
+          <div className="info-tooltip-content">
+            {cacheStatus.refreshToLatest}
+          </div>
+        }
+        delay={200}
+        className="interactive-tooltip--hint"
       >
-        {isRefreshing ? '⟳' : '↻'}
-      </button>
+        <button
+          className="cache-status__refresh"
+          onClick={refreshCache}
+          disabled={isRefreshing}
+          aria-label={cacheStatus.refreshCacheAria}
+        >
+          {isRefreshing ? '⟳' : '↻'}
+        </button>
+      </InteractiveTooltip>
 
       {showDetails && cacheInfo.isCached && (
         <div className="cache-status__details">

@@ -2,6 +2,7 @@
 
 import { resetOperatorSiteCaches } from '@lib/site-cache/resetOperatorSiteCaches';
 import React, { useState } from 'react';
+import { InteractiveTooltip } from '../tooltip/InteractiveTooltip';
 import './CacheStatus.css';
 
 const NoCacheStatus: React.FC = () => {
@@ -29,15 +30,24 @@ const NoCacheStatus: React.FC = () => {
         ●
       </span>
       <span className="cache-status__text">No Cache</span>
-      <button
-        className="cache-status__refresh"
-        onClick={clearAllCaches}
-        disabled={isClearing}
-        title="Sign out and clear site data and service workers (no page reload)"
-        aria-label="Sign out and clear all site data"
+      <InteractiveTooltip
+        content={
+          <div className="info-tooltip-content">
+            Sign out and clear site data and service workers (no page reload)
+          </div>
+        }
+        delay={200}
+        className="interactive-tooltip--hint"
       >
-        {isClearing ? '⟳' : '🧹'}
-      </button>
+        <button
+          className="cache-status__refresh"
+          onClick={clearAllCaches}
+          disabled={isClearing}
+          aria-label="Sign out and clear all site data"
+        >
+          {isClearing ? '⟳' : '🧹'}
+        </button>
+      </InteractiveTooltip>
     </div>
   );
 };

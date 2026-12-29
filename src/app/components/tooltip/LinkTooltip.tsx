@@ -2,7 +2,7 @@
 
 import { OCE } from '@lib/oce';
 import { useSession } from 'next-auth/react';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTooltipCache } from '../../hooks/useTooltipCache';
 import { useTooltipHandlers } from '../../hooks/useTooltipHandlers';
@@ -11,6 +11,7 @@ import { useTooltipState } from '../../hooks/useTooltipState';
 import './LinkTooltip.css';
 import { TooltipContent } from './TooltipContent';
 import { TooltipModal } from './TooltipModal';
+import type { CursorTooltipAnchor } from './resolveCursorTooltipPosition';
 
 interface LinkTooltipProps {
   url: string;
@@ -35,13 +36,16 @@ export const LinkTooltip: React.FC<LinkTooltipProps> = ({
   const tooltipContentRef = useRef<HTMLDivElement>(null);
   const modalContentRef = useRef<HTMLDivElement>(null);
   const lastSessionIdRef = useRef<string | null>(null);
+  const cursorRef = useRef<CursorTooltipAnchor | null>(null);
+  const [positioned, setPositioned] = useState(false);
 
   const { data: session } = useSession();
   const state = useTooltipState();
   const cache = useTooltipCache(url, cacheDuration);
   const { position, updatePosition } = useTooltipPosition(
     tooltipRef,
-    tooltipContentRef
+    tooltipContentRef,
+    cursorRef
   );
 
   const fetchPreview = useCallback(async () => {
@@ -125,6 +129,14 @@ export const LinkTooltip: React.FC<LinkTooltipProps> = ({
     }
   }, [url, cache, state]);
 
+  const handleClearCache = useCallback(() => {
+    cache.clearAllCache();
+    state.shouldFetchRef.current = true;
+    state.setTooltipData(null);
+    state.setError(null);
+    void fetchPreview();
+  }, [cache, state, fetchPreview]);
+
   const handlers = useTooltipHandlers({
     showTooltip: state.showTooltip,
     setShowTooltip: state.setShowTooltip,
@@ -139,7 +151,8 @@ export const LinkTooltip: React.FC<LinkTooltipProps> = ({
     updatePosition,
     fetchPreview,
     url,
-    enableCtrlClick
+    enableCtrlClick,
+    cursorRef
   });
 
   useEffect(() => {
@@ -156,6 +169,8 @@ export const LinkTooltip: React.FC<LinkTooltipProps> = ({
       if (lastSessionIdRef.current !== null) {
         // Clear cache on logout/user change
         cache.clearAllCache();
+        state.shouldFetchRef.current = true;
+        state.setTooltipData(null);
       }
       lastSessionIdRef.current = currentSessionId;
     }
@@ -188,17 +203,35 @@ export const LinkTooltip: React.FC<LinkTooltipProps> = ({
   }, [state.showTooltip, fetchPreview]);
 
   useEffect(() => {
-    if (state.showTooltip) {
-      updatePosition();
-      window.addEventListener('scroll', updatePosition);
-      window.addEventListener('resize', updatePosition);
+    if (!state.showTooltip) {
+      setPositioned(false);
+      return undefined;
     }
 
+    let frames = 0;
+    let rafId = 0;
+    const measure = () => {
+      frames += 1;
+      if (updatePosition()) {
+        setPositioned(true);
+        return;
+      }
+      if (frames >= 8) {
+        return;
+      }
+      rafId = window.requestAnimationFrame(measure);
+    };
+    rafId = window.requestAnimationFrame(measure);
+
+    window.addEventListener('scroll', updatePosition);
+    window.addEventListener('resize', updatePosition);
+
     return () => {
+      window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', updatePosition);
       window.removeEventListener('resize', updatePosition);
     };
-  }, [state.showTooltip, updatePosition]);
+  }, [state.showTooltip, state.tooltipData, state.loading, updatePosition]);
 
   useEffect(() => {
     if (state.showModal) {
@@ -237,6 +270,7 @@ export const LinkTooltip: React.FC<LinkTooltipProps> = ({
       <Wrapper
         ref={tooltipRef}
         onMouseEnter={handlers.handleMouseEnter}
+        onMouseMove={handlers.handleMouseMove}
         onMouseLeave={handlers.handleMouseLeave}
         onClick={handleWrapperClick}
         className={`${className} ${isInsideParagraph ? 'inline-block' : ''}`}
@@ -248,7 +282,7 @@ export const LinkTooltip: React.FC<LinkTooltipProps> = ({
         createPortal(
           <div
             ref={tooltipContentRef}
-            className={`link-tooltip ${enableExtendedPreview ? 'large' : ''} ${state.showTooltip ? 'visible' : ''}`}
+            className={`link-tooltip ${enableExtendedPreview ? 'large' : ''} ${state.showTooltip && positioned ? 'visible' : ''}`}
             onMouseEnter={handlers.handleTooltipMouseEnter}
             onMouseLeave={handlers.handleTooltipMouseLeave}
             style={{
@@ -280,6 +314,8 @@ export const LinkTooltip: React.FC<LinkTooltipProps> = ({
               url={url}
               onRefresh={handleRefresh}
               onClick={handlers.handleClick}
+              cacheStats={cache.getCacheStats()}
+              onClearCache={handleClearCache}
             />
           </div>,
           document.body

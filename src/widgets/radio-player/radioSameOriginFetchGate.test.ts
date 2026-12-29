@@ -1,6 +1,7 @@
 import { afterEach, vi } from 'vitest';
 import {
   fetchRadioBackgroundSameOrigin,
+  fetchRadioPlaybackSameOrigin,
   fetchRadioUserSameOrigin,
   readRadioSameOriginFetchGateForTests,
   resetRadioSameOriginFetchGateForTests,
@@ -54,5 +55,35 @@ describe('radioSameOriginFetchGate', () => {
       userInFlight: 0,
       backgroundInFlight: 0,
     });
+  });
+
+  test('when background fetches hold every allowed slot, playback playlist resolve still uses a user slot', async () => {
+    const cap = radioBackgroundSameOriginSlotCap();
+    const releases: Array<() => void> = [];
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => {
+        return new Promise<Response>((resolve) => {
+          releases.push(() => resolve(new Response('ok', { status: 200 })));
+        });
+      })
+    );
+
+    const backgroundJobs = Array.from({ length: cap }, () =>
+      fetchRadioBackgroundSameOrigin('/api/radio/playlist?url=https://example.com/a.pls')
+    );
+
+    await vi.waitFor(() => releases.length === cap);
+
+    const playbackJob = fetchRadioPlaybackSameOrigin(
+      '/api/radio/playlist?url=https://example.com/play.pls'
+    );
+    await vi.waitFor(() => releases.length === cap + 1);
+
+    releases.forEach((release) => release());
+
+    await expect(playbackJob).resolves.toBeInstanceOf(Response);
+    await expect(Promise.all(backgroundJobs)).resolves.toHaveLength(cap);
   });
 });

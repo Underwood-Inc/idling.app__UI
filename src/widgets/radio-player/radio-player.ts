@@ -1483,6 +1483,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     playGeneration += 1;
     streamBindController?.abort();
     streamBindPromise = null;
+    releasePlaybackProofForActiveStation();
     if (streamLoadPhase === 'loading') {
       setStreamLoadPhase('idle');
     }
