@@ -14,6 +14,7 @@ import { ToastViewport } from '@molecules/toast/ToastViewport';
 import type { ReactNode } from 'react';
 import type { SiteChromeSurface } from './siteChromeSurface';
 import { AuthClientSessionGuard } from '../auth/AuthClientSessionGuard';
+import { UnauthenticatedSignInModalScheduler } from '../auth/UnauthenticatedSignInModalScheduler';
 import { AmbientStarfieldProvider } from '../ambient-background';
 import { IdlingLocaleProvider } from '../locale/IdlingLocaleProvider';
 import { RadioPlayerMountWrapper } from '../radio-player/RadioPlayerMountWrapper';
@@ -45,6 +46,7 @@ export function SiteChromeProviders({
         <IdlingLocaleProvider>
         <UserPreferencesProvider>
           <OverlayProvider>
+            <UnauthenticatedSignInModalScheduler />
             <NavigationLoadingProvider>
               <GlobalLoadingProvider>
                 <UserDataBatchProvider>
