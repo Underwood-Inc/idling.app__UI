@@ -1,4 +1,10 @@
-import { MutableRefObject, useCallback } from 'react';
+import {
+  MutableRefObject,
+  RefObject,
+  useCallback,
+  type MouseEvent as ReactMouseEvent
+} from 'react';
+import type { CursorTooltipAnchor } from '../components/tooltip/resolveCursorTooltipPosition';
 
 interface UseTooltipHandlersProps {
   showTooltip: boolean;
@@ -11,10 +17,11 @@ interface UseTooltipHandlersProps {
   hideTimeoutRef: MutableRefObject<ReturnType<typeof setTimeout> | null>;
   isHoveringRef: MutableRefObject<boolean>;
   shouldFetchRef: MutableRefObject<boolean>;
-  updatePosition: () => void;
+  updatePosition: () => boolean | void;
   fetchPreview: () => void;
   url: string;
   enableCtrlClick: boolean;
+  cursorRef: RefObject<CursorTooltipAnchor | null>;
 }
 
 // Utility function to detect mobile devices
@@ -36,38 +43,59 @@ export const useTooltipHandlers = ({
   updatePosition,
   fetchPreview,
   url,
-  enableCtrlClick
+  enableCtrlClick,
+  cursorRef
 }: UseTooltipHandlersProps) => {
-  const handleMouseEnter = useCallback(() => {
-    // Don't trigger hover events on mobile devices
-    if (isMobileDevice()) return;
+  const rememberCursor = (event: { clientX: number; clientY: number }) => {
+    cursorRef.current = { x: event.clientX, y: event.clientY };
+  };
 
-    isHoveringRef.current = true;
-    if (hideTimeoutRef.current) {
-      clearTimeout(hideTimeoutRef.current);
-      hideTimeoutRef.current = null;
-    }
+  const handleMouseEnter = useCallback(
+    (event: { clientX: number; clientY: number }) => {
+      rememberCursor(event);
 
-    const timeout = setTimeout(() => {
-      setShowTooltip(true);
-      setTimeout(updatePosition, 0);
-      fetchPreview();
-    }, 300);
+      // Don't trigger hover events on mobile devices
+      if (isMobileDevice()) return;
 
-    return () => clearTimeout(timeout);
-  }, [
-    setShowTooltip,
-    updatePosition,
-    fetchPreview,
-    hideTimeoutRef,
-    isHoveringRef
-  ]);
+      isHoveringRef.current = true;
+      if (hideTimeoutRef.current) {
+        clearTimeout(hideTimeoutRef.current);
+        hideTimeoutRef.current = null;
+      }
+
+      hideTimeoutRef.current = setTimeout(() => {
+        setShowTooltip(true);
+        window.requestAnimationFrame(() => {
+          updatePosition();
+        });
+        fetchPreview();
+      }, 300);
+    },
+    [
+      setShowTooltip,
+      updatePosition,
+      fetchPreview,
+      hideTimeoutRef,
+      isHoveringRef,
+      cursorRef
+    ]
+  );
+
+  const handleMouseMove = useCallback(
+    (event: { clientX: number; clientY: number }) => {
+      rememberCursor(event);
+    },
+    [cursorRef]
+  );
 
   const handleMouseLeave = useCallback(() => {
     // Don't trigger hover events on mobile devices
     if (isMobileDevice()) return;
 
     isHoveringRef.current = false;
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+    }
     hideTimeoutRef.current = setTimeout(() => {
       if (!isHoveringRef.current) {
         setShowTooltip(false);
@@ -96,7 +124,8 @@ export const useTooltipHandlers = ({
   }, [handleMouseLeave, isHoveringRef]);
 
   const handleClick = useCallback(
-    (e: React.MouseEvent) => {
+    (e: ReactMouseEvent) => {
+      rememberCursor(e);
       const isMobile = isMobileDevice();
 
       if (isMobile) {
@@ -107,7 +136,9 @@ export const useTooltipHandlers = ({
         if (!showTooltip) {
           // Show tooltip
           setShowTooltip(true);
-          setTimeout(updatePosition, 0);
+          window.requestAnimationFrame(() => {
+            updatePosition();
+          });
           fetchPreview();
         } else {
           // Hide tooltip if already showing
@@ -135,12 +166,13 @@ export const useTooltipHandlers = ({
       showTooltip,
       updatePosition,
       fetchPreview,
-      shouldFetchRef
+      shouldFetchRef,
+      cursorRef
     ]
   );
 
   const handleModalClose = useCallback(
-    (e: React.MouseEvent) => {
+    (e: ReactMouseEvent) => {
       e.preventDefault();
       setShowModal(false);
       document.body.classList.remove('modal-open');
@@ -148,12 +180,12 @@ export const useTooltipHandlers = ({
     [setShowModal]
   );
 
-  const handleModalContentClick = useCallback((e: React.MouseEvent) => {
+  const handleModalContentClick = useCallback((e: ReactMouseEvent) => {
     e.stopPropagation();
   }, []);
 
   const handleFullscreenToggle = useCallback(
-    (e: React.MouseEvent) => {
+    (e: ReactMouseEvent) => {
       e.preventDefault();
       setIsFullscreen(!isFullscreen);
     },
@@ -161,7 +193,7 @@ export const useTooltipHandlers = ({
   );
 
   const handleControlsToggle = useCallback(
-    (e: React.MouseEvent) => {
+    (e: ReactMouseEvent) => {
       e.preventDefault();
       setShowControls(!showControls);
     },
@@ -170,6 +202,7 @@ export const useTooltipHandlers = ({
 
   return {
     handleMouseEnter,
+    handleMouseMove,
     handleMouseLeave,
     handleTooltipMouseEnter,
     handleTooltipMouseLeave,

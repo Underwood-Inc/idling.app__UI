@@ -9,7 +9,7 @@ Default export “No Cache” footer with a single 🧹 action — delegates to 
 
 ## UI
 
-Shows “No Cache” with live indicator; button disabled while `isClearing`.
+Shows “No Cache” with live indicator; button disabled while `isClearing`. The 🧹 hint uses `InteractiveTooltip` (cursor + viewport), not the native `title` attribute.
 
 ## Auth
 

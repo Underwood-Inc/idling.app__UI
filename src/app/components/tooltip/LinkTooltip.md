@@ -20,7 +20,7 @@ Wraps a link trigger; fetches Open Graph–style preview data through tooltip ho
 
 ## Hooks composed
 
-`useTooltipState`, `useTooltipCache`, `useTooltipPosition`, `useTooltipHandlers`; respects `useSession` for authenticated preview endpoints.
+`useTooltipState`, `useTooltipCache`, `useTooltipPosition` (cursor ref), `useTooltipHandlers`; respects `useSession` for authenticated preview endpoints. Pointer coords are preserved across hide/show. After cache clear, `shouldFetchRef` is reset so the next hover can fetch again. Placement waits until the panel has a size so it does not appear at `{0,0}`.
 
 ## Modal path
 

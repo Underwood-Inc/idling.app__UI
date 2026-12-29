@@ -4,6 +4,7 @@ import { createLogger } from '@lib/logging';
 import { resetOperatorSiteCaches } from '@lib/site-cache/resetOperatorSiteCaches';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useCommonCopy } from '../common/useCommonCopy';
+import { InteractiveTooltip } from '../tooltip/InteractiveTooltip';
 import { TimestampWithTooltip } from '../ui/TimestampWithTooltip';
 import './CacheStatus.css';
 
@@ -378,26 +379,45 @@ const SmartCacheStatus: React.FC = () => {
         {getCacheStatusText()}
       </span>
 
-      <button
-        className="cache-status__refresh"
-        onClick={handleRefreshCurrentPage}
-        disabled={isRefreshing || isClearing}
-        title="Re-probe cache metadata (no page reload)"
-        aria-label="Re-probe cache metadata without reloading the page"
+      <InteractiveTooltip
+        content={
+          <div className="info-tooltip-content">
+            Re-probe cache metadata (no page reload)
+          </div>
+        }
+        delay={200}
+        className="interactive-tooltip--hint"
       >
-        {isRefreshing ? '⟳' : '↻'}
-      </button>
+        <button
+          className="cache-status__refresh"
+          onClick={handleRefreshCurrentPage}
+          disabled={isRefreshing || isClearing}
+          aria-label="Re-probe cache metadata without reloading the page"
+        >
+          {isRefreshing ? '⟳' : '↻'}
+        </button>
+      </InteractiveTooltip>
 
-      <button
-        className="cache-status__refresh"
-        onClick={handleClearAllCache}
-        disabled={isRefreshing || isClearing}
-        title="Logout user, clear all site data (cache, storage, cookies), and restart service workers"
-        aria-label="Complete logout and clear all site data"
-        style={{ marginLeft: '4px' }}
+      <InteractiveTooltip
+        content={
+          <div className="info-tooltip-content">
+            Logout user, clear all site data (cache, storage, cookies), and
+            restart service workers
+          </div>
+        }
+        delay={200}
+        className="interactive-tooltip--hint"
       >
-        {isClearing ? '⟳' : '🧹'}
-      </button>
+        <button
+          className="cache-status__refresh"
+          onClick={handleClearAllCache}
+          disabled={isRefreshing || isClearing}
+          aria-label="Complete logout and clear all site data"
+          style={{ marginLeft: '4px' }}
+        >
+          {isClearing ? '⟳' : '🧹'}
+        </button>
+      </InteractiveTooltip>
 
       {showDetails && (cacheInfo.isCached || swCacheInfo) && (
         <div className="cache-status__details">

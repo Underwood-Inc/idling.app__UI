@@ -163,6 +163,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       const stationName = signal.stationName;
 
       if (signal.kind === 'intent') {
+        probeRun?.resumeAfterUserPlayback();
         probeRun?.suspendForUserPlayback();
         probeRun?.withdrawQueuedStationProbe(stationName);
         return;

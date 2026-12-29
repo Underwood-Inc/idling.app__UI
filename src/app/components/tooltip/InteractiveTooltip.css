@@ -52,6 +52,12 @@
   padding: 0;
 }
 
+.interactive-tooltip--hint {
+  min-width: 0;
+  max-width: min(22rem, 90vw);
+  padding: 10px 12px;
+}
+
 /* Special sizing for emoji tooltips */
 .interactive-tooltip--emoji {
   min-width: 340px;
