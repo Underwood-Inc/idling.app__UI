@@ -1,5 +1,5 @@
 /** Fetch header checks only — not HTMLAudioElement. Keep this below encoder-slam territory. */
-/** Match `radioBackgroundSameOriginSlotCap()` so probes queue in-app, not only in the browser. */
+/** Matches scheduler `backgroundConcurrency` in `getRadioRequestScheduler`. */
 export const RADIO_PROBE_CONCURRENCY = 4;
 export const RADIO_PROBE_MAX_RETRIES = 0;
 export const RADIO_PROBE_RETRY_DELAY_MS = 400;
