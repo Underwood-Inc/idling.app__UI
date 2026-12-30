@@ -89,7 +89,7 @@ import {
   stationSupportsTrackMetadata,
 } from './radioStationMetadata';
 import type { RadioHlsPlaybackHandle } from './radioStreamProbe.types';
-import { fetchRadioBackgroundSameOrigin } from './radioSameOriginFetchGate';
+import { getRadioRequestScheduler } from './getRadioRequestScheduler';
 import {
   signalRadioPlaybackIntent,
   signalRadioPlaybackStationProved,
@@ -895,16 +895,19 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     const stationAtFetch = activeName;
 
     try {
-      const response = await fetchRadioBackgroundSameOrigin(
-        `${nowPlayingEndpoint}?station=${encodeURIComponent(stationAtFetch)}`,
-        {
-          credentials: 'same-origin',
-          cache: 'no-store',
-          headers: {
-            'X-Background-Request': 'true',
-          },
-        }
-      );
+      const response = await getRadioRequestScheduler().schedule({
+        id: `radio:now-playing:${stationAtFetch}`,
+        priority: 'background',
+        run: (signal) =>
+          globalThis.fetch(`${nowPlayingEndpoint}?station=${encodeURIComponent(stationAtFetch)}`, {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            signal,
+            headers: {
+              'X-Background-Request': 'true',
+            },
+          }),
+      });
       if (!response.ok) {
         return;
       }
@@ -1397,7 +1400,14 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     const deferReadyUntilPlayback = options?.deferReadyUntilPlayback === true;
 
     try {
-      const resolved = await resolveRadioStreamUrl({ url: sourceUrl, signal: controller.signal });
+      const scheduler = getRadioRequestScheduler();
+      scheduler.preemptBackground();
+      const resolved = await scheduler.schedule({
+        id: 'radio:play',
+        priority: 'user',
+        signal: controller.signal,
+        run: (signal) => resolveRadioStreamUrl({ url: sourceUrl, signal }),
+      });
       if (controller.signal.aborted) {
         throw new DOMException('The operation was aborted.', 'AbortError');
       }
@@ -1587,6 +1597,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
       };
     },
     notifyUserPlaybackIntent: (stationName?: string) => {
+      getRadioRequestScheduler().preemptBackground();
       signalRadioPlaybackIntent(stationName ?? activeName);
       needsTap = false;
       void ensureAudioGraph();

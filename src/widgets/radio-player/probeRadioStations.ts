@@ -15,6 +15,8 @@ import {
   RADIO_PROBE_MAX_RETRIES,
   RADIO_PROBE_RETRY_DELAY_MS,
 } from './probeConcurrency';
+import { getRadioRequestScheduler } from './getRadioRequestScheduler';
+import type { RadioRequestScheduler } from './radioRequestScheduler.types';
 import { probeRadioStreamInBrowser } from './radioStreamProbe';
 import type { ProbeRadioStreamOptions, ProbeRadioStreamResult } from './radioStreamProbe.types';
 
@@ -59,6 +61,7 @@ export interface RunStationAvailabilityChecksOptions {
   concurrency?: number;
   maxRetries?: number;
   probeStream?: ProbeStreamFn;
+  scheduler?: RadioRequestScheduler;
   /** Do not open a second connection to the station that is already playing. */
   skipStationName?: () => string | null;
   onUpdate: (update: RadioStationAvailabilityState) => void;
@@ -241,6 +244,7 @@ async function probeStationCatalogEntries(
     withdrawnStationNames: Set<string>;
     stationAbortControllers: Map<string, AbortController>;
     isUserPlaybackSuspended: () => boolean;
+    scheduler: RadioRequestScheduler;
     onUpdate: (update: RadioStationAvailabilityState) => void;
     markPending?: boolean;
   }
@@ -277,40 +281,51 @@ async function probeStationCatalogEntries(
     options.stationAbortControllers.set(name, stationAbort);
     const stationSignal = linkProbeAbortSignal(options.signal, stationAbort);
 
-    const result = await probeSingleStationWithRetry(
-      url,
-      options.timeoutMs,
-      options.maxRetries,
-      options.probeStream,
-      stationSignal
-    );
+    try {
+      await options.scheduler.schedule({
+        id: `radio:probe:${name}`,
+        priority: 'background',
+        signal: stationSignal,
+        run: async (signal) => {
+          const result = await probeSingleStationWithRetry(
+            url,
+            options.timeoutMs,
+            options.maxRetries,
+            options.probeStream,
+            signal
+          );
 
-    options.stationAbortControllers.delete(name);
+          if (options.cancelled() || options.withdrawnStationNames.has(name)) {
+            return;
+          }
 
-    if (options.cancelled() || options.withdrawnStationNames.has(name)) {
-      return;
-    }
+          if (signal.aborted || (!result.ok && result.reason === 'aborted')) {
+            throw new DOMException('The operation was aborted.', 'AbortError');
+          }
 
-    if (!result.ok) {
-      if (result.reason === 'aborted') {
-        return;
-      }
+          if (!result.ok) {
+            failures.set(name, url);
+            options.onUpdate({
+              name,
+              url,
+              status: 'unreachable',
+              reason: result.reason,
+            });
+            return;
+          }
 
-      failures.set(name, url);
-      options.onUpdate({
-        name,
-        url,
-        status: 'unreachable',
-        reason: result.reason,
+          options.onUpdate({
+            name,
+            url,
+            status: 'available',
+          });
+        },
       });
-      return;
+    } catch {
+      /* preempt / cancel — row may stay pending */
+    } finally {
+      options.stationAbortControllers.delete(name);
     }
-
-    options.onUpdate({
-      name,
-      url,
-      status: 'available',
-    });
   });
 
   return failures;
@@ -395,6 +410,7 @@ function createStationAvailabilityProbeRun(
   const concurrency = options.concurrency ?? RADIO_PROBE_CONCURRENCY;
   const maxRetries = options.maxRetries ?? RADIO_PROBE_MAX_RETRIES;
   const probeStream = options.probeStream ?? probeRadioStreamInBrowser;
+  const scheduler = options.scheduler ?? getRadioRequestScheduler();
 
   void probeStationCatalogEntries(entries, {
     timeoutMs,
@@ -407,6 +423,7 @@ function createStationAvailabilityProbeRun(
     withdrawnStationNames,
     stationAbortControllers,
     isUserPlaybackSuspended: () => userPlaybackSuspended,
+    scheduler,
     onUpdate: options.onUpdate,
     markPending,
   });
@@ -420,6 +437,7 @@ function createStationAvailabilityProbeRun(
 
   const suspendForUserPlayback = (): void => {
     userPlaybackSuspended = true;
+    scheduler.preemptBackground();
     abortAllInFlightProbes();
   };
 

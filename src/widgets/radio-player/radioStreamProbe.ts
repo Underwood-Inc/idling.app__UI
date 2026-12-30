@@ -9,9 +9,6 @@ import {
   browserPlaylistRequestUrl,
   resolveRadioStreamUrl,
 } from './resolveRadioStreamUrl';
-import { fetchRadioBackgroundSameOrigin } from './radioSameOriginFetchGate';
-import { radioSameOriginPlaylistProxyPath } from './radioSameOriginSlotCatalog';
-import type { RadioSameOriginFetchInit } from './radioSameOriginFetchGate';
 import type { ProbeRadioStreamOptions, ProbeRadioStreamResult } from './radioStreamProbe.types';
 
 /** Catalog reachability checks run in the visitor's browser only — not on the app server. */
@@ -48,17 +45,13 @@ async function fetchPlaylistTextForProbe(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const init: RadioSameOriginFetchInit = {
+    const response = await globalThis.fetch(requestUrl, {
       signal: controller.signal,
       credentials: 'same-origin',
       headers: {
         Accept: 'application/vnd.apple.mpegurl, audio/x-mpegurl, audio/mpegurl, */*',
-        'X-Background-Request': 'true',
       },
-    };
-    const response = radioSameOriginPlaylistProxyPath(requestUrl)
-      ? await fetchRadioBackgroundSameOrigin(requestUrl, init)
-      : await globalThis.fetch(requestUrl, init);
+    });
 
     if (!response.ok) {
       throw new RadioStreamResolutionError(`Playlist fetch failed (${response.status}).`);
@@ -230,6 +223,10 @@ export async function probeRadioStreamInBrowser(
 
     return probeResolvedStreamUrl(resolved.sourceUrl, timeoutMs, options.signal);
   } catch (error) {
+    if (options.signal?.aborted) {
+      return { ok: false, reason: 'aborted' };
+    }
+
     const message = error instanceof Error ? error.message : 'Stream resolution failed';
     if (error instanceof RadioStreamResolutionError && isDefinitivePlaylistProbeFailure(message)) {
       return { ok: false, reason: message };
