@@ -77,6 +77,14 @@ export function createRadioRequestScheduler(
   const inFlight = new Map<number, RadioRequestInFlightJob>();
   let nextFlightId = 1;
   let disposed = false;
+  let userPlaybackHold = false;
+
+  const shouldRequeuePreemptedJob = (priority: RadioRequestPriorityId): boolean => {
+    if (userPlaybackHold && priority !== 'user') {
+      return false;
+    }
+    return true;
+  };
 
   const countInFlight = (priority: RadioRequestPriorityId): number => {
     let count = 0;
@@ -149,6 +157,10 @@ export function createRadioRequestScheduler(
     };
 
     for (const priority of RADIO_REQUEST_PRIORITY_ORDER) {
+      if (userPlaybackHold && priority !== 'user') {
+        continue;
+      }
+
       const blockedByHigher = RADIO_REQUEST_PRIORITY_ORDER.some(
         (candidate) =>
           radioRequestPriorityPreempts(candidate, priority) && hasQueuedOrRunning(candidate)
@@ -208,7 +220,12 @@ export function createRadioRequestScheduler(
       const current = inFlight.get(flightId);
       const wasPreempted = current?.preempted === true && !job.externalSignal?.aborted;
 
-      if (wasPreempted && isAbortError(error) && !disposed) {
+      if (
+        wasPreempted &&
+        isAbortError(error) &&
+        !disposed &&
+        shouldRequeuePreemptedJob(job.priority)
+      ) {
         job.settled = false;
         waiting.unshift(job as RadioRequestWaitingJob<unknown>);
       } else {
@@ -252,6 +269,18 @@ export function createRadioRequestScheduler(
     },
     preemptBackground(): void {
       abortPreemptedBy('user');
+      pump();
+    },
+    beginUserPlayback(): void {
+      userPlaybackHold = true;
+      abortPreemptedBy('user');
+      pump();
+    },
+    endUserPlayback(): void {
+      if (!userPlaybackHold) {
+        return;
+      }
+      userPlaybackHold = false;
       pump();
     },
     dispose(): void {

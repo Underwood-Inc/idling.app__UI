@@ -437,7 +437,6 @@ function createStationAvailabilityProbeRun(
 
   const suspendForUserPlayback = (): void => {
     userPlaybackSuspended = true;
-    scheduler.preemptBackground();
     abortAllInFlightProbes();
   };
 
