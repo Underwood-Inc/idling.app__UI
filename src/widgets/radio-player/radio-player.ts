@@ -1400,13 +1400,10 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
     const deferReadyUntilPlayback = options?.deferReadyUntilPlayback === true;
 
     try {
-      const scheduler = getRadioRequestScheduler();
-      scheduler.preemptBackground();
-      const resolved = await scheduler.schedule({
-        id: 'radio:play',
-        priority: 'user',
+      getRadioRequestScheduler().beginUserPlayback();
+      const resolved = await resolveRadioStreamUrl({
+        url: sourceUrl,
         signal: controller.signal,
-        run: (signal) => resolveRadioStreamUrl({ url: sourceUrl, signal }),
       });
       if (controller.signal.aborted) {
         throw new DOMException('The operation was aborted.', 'AbortError');
@@ -1597,7 +1594,7 @@ export function mountRadioPlayer(mountNode: ParentNode, options: RadioPlayerOpti
       };
     },
     notifyUserPlaybackIntent: (stationName?: string) => {
-      getRadioRequestScheduler().preemptBackground();
+      getRadioRequestScheduler().beginUserPlayback();
       signalRadioPlaybackIntent(stationName ?? activeName);
       needsTap = false;
       void ensureAudioGraph();

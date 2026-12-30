@@ -25,6 +25,8 @@ flowchart TD
 | `session` | 50 | `/api/version` account radio snapshot |
 | `background` | 10 | Catalog probes, ICY now-playing, debounced playback save |
 
-Caller `AbortSignal` (unmount, new catalog pass) **does not** requeue. Scheduler preemption **does**. Same job `id` replaces in-flight work (latest play wins).
+Caller `AbortSignal` (unmount, new catalog pass) **does not** requeue. Scheduler preemption **does**, except during **`beginUserPlayback` / `endUserPlayback`** (play/select): session and background work is aborted, not requeued, and the pump does not start lower-priority jobs until playback is proved or released. Stream bind/resolve for play runs **inline** (not queued behind session hydration).
+
+Same job `id` replaces in-flight work (latest play wins).
 
 **Sources:** `createRadioRequestScheduler.ts`, `radioRequestPriorityCatalog.ts`, `getRadioRequestScheduler.ts`

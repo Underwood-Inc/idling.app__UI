@@ -104,6 +104,52 @@ describe('createRadioRequestScheduler', () => {
     scheduler.dispose();
   });
 
+  test('while user playback hold is active, preempted session work is not requeued until hold ends', async () => {
+    const scheduler = createRadioRequestScheduler({
+      backgroundConcurrency: 1,
+      sessionConcurrency: 1,
+      userConcurrency: 1,
+    });
+    let hydrationAttempts = 0;
+
+    const hydration = scheduler.schedule({
+      id: 'radio:account-hydration',
+      priority: 'session',
+      run: async (signal) => {
+        hydrationAttempts += 1;
+        await waitForAbort(signal);
+        return 'hydrated';
+      },
+    });
+
+    await waitUntil(() => hydrationAttempts === 1);
+
+    scheduler.beginUserPlayback();
+
+    await expect(hydration).rejects.toMatchObject({ name: 'AbortError' });
+    expect(hydrationAttempts).toBe(1);
+
+    const secondHydration = scheduler.schedule({
+      id: 'radio:account-hydration',
+      priority: 'session',
+      run: async () => {
+        hydrationAttempts += 1;
+        return 'hydrated-again';
+      },
+    });
+
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 25);
+    });
+    expect(hydrationAttempts).toBe(1);
+
+    scheduler.endUserPlayback();
+    await expect(secondHydration).resolves.toBe('hydrated-again');
+    expect(hydrationAttempts).toBe(2);
+
+    scheduler.dispose();
+  });
+
   test('when play is scheduled, account hydration is aborted and finished after play', async () => {
     const scheduler = createRadioRequestScheduler({
       backgroundConcurrency: 1,

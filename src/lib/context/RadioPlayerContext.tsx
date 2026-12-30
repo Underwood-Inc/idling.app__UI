@@ -19,6 +19,7 @@ import {
   syncStationAvailabilityWithCatalog,
   type StationAvailabilityProbeRun,
 } from '@widgets/radio-player/probeRadioStations';
+import { getRadioRequestScheduler } from '@widgets/radio-player/getRadioRequestScheduler';
 import { readPersistedRadioStationName } from '@widgets/radio-player/radioPlayerPersistence';
 import { setRadioPlaybackIntentListener } from '@widgets/radio-player/radioPlaybackIntent';
 import {
@@ -163,6 +164,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       const stationName = signal.stationName;
 
       if (signal.kind === 'intent') {
+        getRadioRequestScheduler().beginUserPlayback();
         probeRun?.resumeAfterUserPlayback();
         probeRun?.suspendForUserPlayback();
         probeRun?.withdrawQueuedStationProbe(stationName);
@@ -170,6 +172,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       }
 
       if (signal.kind === 'released') {
+        getRadioRequestScheduler().endUserPlayback();
         probeRun?.resumeAfterUserPlayback();
         return;
       }
@@ -180,6 +183,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
         return;
       }
 
+      getRadioRequestScheduler().endUserPlayback();
       probeRun?.affirmStationAvailable(stationName, url);
       probeRun?.resumeAfterUserPlayback();
     });
